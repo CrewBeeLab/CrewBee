@@ -95,3 +95,26 @@
 G1–G6 的原记录与价值优先级不变：中国版 C 有限验证；完整 Team 适配暂缓。G1 的真实客户端 UI 部分、G2–G4、G5 的宿主升级/回滚部分、G6 原生对照均标记为 **待安排 GUI 验证**。只有用户明确安排操作时间并授权后才恢复可见操作；发现客户端或此前授权隔离实验不自动解除本限制。
 
 待安排的最小操作与预期证据见 design.md 对应表。当前可静默推进的独立事项是公开隔离配置入口及 GUI/文件资产关联机制核验；缺少公开合同仍记录未知，不读取私有存储补齐。本次只更新 TRAE 文档，未调用 computer use、未重跑测试/打包、未修改公共控制页。
+
+
+## PR #25 代码自审（2026-11-29）
+
+自审对象为 a633da87599160aa98a0c206200c2c68dd6714c1，相对公共基线 854ec247。结论仍是中国版 C / 有限验证、完整 Team 暂缓；本次自审不是外部批准，也不证明原生 UI 或运行验收通过。
+
+| 范围 | 代码路径与结论 |
+| --- | --- |
+| 原生接入 | index.ts 的 hostName / createTraeExport 只输出文档允许的项目级 name、description、tools；cli.ts 只写新 staging。2026-11-29 回读[官方 Subagent 文档](https://docs.trae.cn/ide_subagents)，目录、同名优先级、内置 Agent 调度与空 tools 合同一致。刷新时机与 GUI/文件关联仍未验证，不新增宿主支持声明 |
+| 准确加载 | loadTraeTeam 启用公共 strictBody，并继续将所有 error loadIssues 阻断；修复 Owner 路由遗漏 binding.description / delegateMode，以及 Team manifest.promptProjection fallback 未传给 normalizer 的问题。显式 Team 目录没有全局/嵌入 fallback；snapshot/digest 仍只代表已映射语义 |
+| 定制保留 | cli.ts 拒绝已有输出、链接/目录联接祖先和真实宿主配置路径，使用新目录及 wx 文件创建；没有安装、三方合并、宿主回滚或 GUI 回写。未知字段原文必须保留在原始源，公共 loader 的严格诊断缺口仍需公共层解决；并发恶意置换文件系统不属于已验证防护 |
+| 打包边界 | pack.mjs 改为 package-files.mjs 显式文件白名单，拒绝源链接、目录替代文件和覆盖目标；仅在归档检查及离线 CLI smoke 成功后把 .pending 改为最终 .tar.gz。未通过验证的文件不匹配现有 artifact 上传 glob。release workflow 仍只是人工候选 artifact，不是发布或验收门禁 |
+
+修复具有明确触发输入：无 ## 段落的角色正文此前被静默遗漏；对象式委派说明/成员 delegate_mode 或 manifest 投影定制未进入对应入口；在文档/示例目录加入未跟踪文件会被递归打包；解包或 smoke 失败后此前残留最终名称归档。现改为严格拒绝、保留对应语义、白名单复制和验证后晋升。包许可证使用与构建相同的 Node 依赖解析，支持已有祖先依赖；不安装依赖。后台 tar/CLI 子进程隐藏窗口。
+
+实际增量验证（Windows / Node v24.13.1）：
+
+- 受影响筛选 `node --test --test-name-pattern='strict TRAE|Owner routing|package whitelist|failed package|native candidate uses|offline CLI stages' tests/harnesses/trae/adapter.test.mjs`：6/6 通过，测试入口生成独占临时 bundle。
+- 继续补上 delegateMode 和 Team 投影 fallback 后，Owner routing 回归通过；Team projection 首次用固定标题的 label 作为断言未通过，改为 include 字段和唯一内容标记验证后通过。合计 7 个不同的受影响/新增用例最终通过，未重跑完整套件。
+- 现有 TypeScript 的 TRAE 独占 noEmit 检查通过；pack.mjs / package-files.mjs 的 node --check 通过。打包回归逐项复制真实白名单输入、排除额外私有占位文件、拒绝目录联接/路径穿越/目标覆盖，并注入失败验证无最终归档；这不是重新生成完整分发包。
+- 未重复完整 build/pack、12 项历史全套测试、往返实验或 G1–G6；未操作 GUI、登录、模型或真实配置。旧包不是本次修复后的新候选包。CI 状态由 PR/自审回执记录，不把历史通过外推到新 head。
+
+公共请求见 integration-requests.md。主线程已在 #12 推送 strictBody 正文/frontmatter 冲突诊断修复 1de157d7；本分支不合并/拣选公共修复，本轮本地检查仍基于 854ec247，合成树验收另记。未知 runtime/policy 字段诊断继续列为限制。没有因自审提高产品评级；继续禁止合并、自动合并或发布。

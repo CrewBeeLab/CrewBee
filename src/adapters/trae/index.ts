@@ -64,7 +64,7 @@ function hostName(team: string, agent: string): string {
 
 /** Explicit directory input avoids the OpenCode-specific global config/ensure path. */
 export function loadTraeTeam(directory: string): AgentTeamDefinition {
-  const loaded = loadTeamDefinitionFromDirectoryWithIssues(directory, directory);
+  const loaded = loadTeamDefinitionFromDirectoryWithIssues(directory, directory, { strictBody: true });
   if (loaded.issues.some((issue) => issue.level === "error")) {
     throw new Error(`Team load rejected: ${loaded.issues.map((issue) => issue.message).join("; ")}`);
   }
@@ -97,7 +97,7 @@ export function createTraeExport(team: AgentTeamDefinition, options: TraeExportO
   const members: TraeExport["manifest"]["members"] = [];
   const names = new Map(projected.map((a) => [a.sourceAgent.metadata.id, a.roleKind === "leader" ? "built-in-Agent" : hostName(team.manifest.id, a.canonicalAgentId)]));
   const teamText = renderNormalizedPromptDocument(buildTeamPromptDocument(
-    { id: team.manifest.id, name: team.manifest.name, promptProjection: team.policy.promptProjection }, team.policy,
+    { id: team.manifest.id, name: team.manifest.name, promptProjection: team.manifest.promptProjection }, team.policy,
   ));
   let leaderText = "";
   for (const agent of projected) {
@@ -134,8 +134,8 @@ export function createTraeExport(team: AgentTeamDefinition, options: TraeExportO
     }
     const route = (bindings: typeof edges) => bindings.map((binding) => {
       const ref = typeof binding === "string" ? binding : binding.agentRef;
-      return { source_id: ref, host_name: names.get(ref), responsibility: team.manifest.members[ref]?.responsibility,
-        when: team.manifest.members[ref]?.delegateWhen };
+      return { source_id: ref, host_name: names.get(ref), description: typeof binding === "string" ? undefined : binding.description, responsibility: team.manifest.members[ref]?.responsibility,
+        when: team.manifest.members[ref]?.delegateWhen, delegate_mode: team.manifest.members[ref]?.delegateMode };
     });
     const prompt = renderNormalizedPromptDocument(buildAgentPromptDocumentWithOverrides(source, {
       collaborationValue: {
@@ -164,7 +164,7 @@ export function createTraeExport(team: AgentTeamDefinition, options: TraeExportO
     teamId: team.manifest.id, teamVersion: team.manifest.version, sourceDigest: hash(serialized), runtimeVerified: false, members,
   };
   files["team.snapshot.json"] = serialized;
-  files["start.md"] = `# Start in built-in Agent\n\n${mode === "preview" ? "PREVIEW ONLY: do not install these candidates. Resolve capability-report.json errors first.\n\n" : "Native asset candidate; host acceptance still required.\n\n"}Select built-in Agent, attach this file, and provide the task. The host owns dispatch; the following is a prompt contract, not a permission policy.\n\n${leaderText}\n## Team mission / scope / workflow\n\n${JSON.stringify({ mission: team.manifest.mission, scope: team.manifest.scope, workflow: team.manifest.workflow, leader: team.manifest.leader }, null, 2)}\n\n## Member identities\n\n${members.map((m) => `- ${m.canonicalAgentId}: ${m.hostName}`).join("\n")}\n\nFor each assignment provide task ID, scope, context, allowed changes and acceptance evidence. Return results to the Owner. Ask for independent review before completion. If concurrency or review cannot be observed, report it as unverified.\n`;
+  files["start.md"] = `# Start in built-in Agent\n\n${mode === "preview" ? "PREVIEW ONLY: do not install these candidates. Resolve capability-report.json errors first.\n\n" : "Native asset candidate; host acceptance still required.\n\n"}Select built-in Agent, attach this file, and provide the task. The host owns dispatch; the following is a prompt contract, not a permission policy.\n\n${leaderText}\n## Team mission / scope / workflow\n\n${JSON.stringify({ mission: team.manifest.mission, scope: team.manifest.scope, workflow: team.manifest.workflow, leader: team.manifest.leader, members: team.manifest.members }, null, 2)}\n\n## Member identities\n\n${members.map((m) => `- ${m.canonicalAgentId}: ${m.hostName}`).join("\n")}\n\nFor each assignment provide task ID, scope, context, allowed changes and acceptance evidence. Return results to the Owner. Ask for independent review before completion. If concurrency or review cannot be observed, report it as unverified.\n`;
   files["capability-report.json"] = JSON.stringify({ ...traeCapabilities, region: options.region, diagnostics }, null, 2) + "\n";
   files["manifest.json"] = JSON.stringify(manifest, null, 2) + "\n";
   files["checksums.json"] = JSON.stringify(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, hash(text)])), null, 2) + "\n";

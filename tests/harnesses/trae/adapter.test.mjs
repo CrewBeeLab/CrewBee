@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, mkdirSync, symlinkSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { output } from '../../../scripts/harnesses/trae/build.mjs';
+import { copyPackageFile, packageSourceFiles, verifyThenPromoteArchive } from '../../../scripts/harnesses/trae/package-files.mjs';
 const require = createRequire(import.meta.url);
 const { createTraeExport, loadTraeTeam } = require(path.join(output, 'adapter.cjs'));
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -15,7 +16,7 @@ const fixture = path.join(root, 'integrations/trae/example-team');
 const native = { region: 'cn', mode: 'native', acknowledgeOwnerPolicy: true };
 function team() { return loadTraeTeam(fixture); }
 function frontmatter(file) { return parse(file.match(/^---\n([\s\S]*?)\n---\n/)[1]); }
-function cli(args) { return spawnSync(process.execPath, [path.join(output, 'cli.cjs'), ...args], { encoding: 'utf8' }); }
+function cli(args) { return spawnSync(process.execPath, [path.join(output, 'cli.cjs'), ...args], { encoding: 'utf8', windowsHide: true }); }
 
 test('native candidate uses official schema, distinct members and shared Team contract', () => {
   const bundle = createTraeExport(team(), native);
@@ -122,4 +123,95 @@ test('built-in Coding Team produces honest preview, not a full native claim', ()
   const report = JSON.parse(readFileSync(path.join(out, 'capability-report.json'), 'utf8'));
   assert.equal(report.runtimeVerified, false);
   assert.ok(report.diagnostics.some((d) => d.severity === 'error'));
+});
+
+
+test('strict TRAE entry rejects unsectioned customization and loads custom sections', () => {
+  const dir = mkdtempSync(path.join(output, 'strict-team-')); cpSync(fixture, dir, { recursive: true });
+  const profile = path.join(dir, 'structure.agent.md');
+  const original = readFileSync(profile, 'utf8');
+  writeFileSync(profile, original + '\nCB-TRAE-UNSECTIONED-CUSTOMIZATION\n');
+  assert.throws(() => loadTraeTeam(dir), /Team load rejected:.*outside ## sections/);
+  const rejected = path.join(output, 'strict-rejected');
+  const result = cli(['--team', dir, '--out', rejected, '--mode', 'native', '--acknowledge-owner-policy']);
+  assert.equal(result.status, 1);
+  assert.equal(existsSync(rejected), false);
+  writeFileSync(profile, original + '\n## Custom Evidence\nCB-TRAE-BODY-CUSTOMIZATION\n');
+  const bundle = createTraeExport(loadTraeTeam(dir), native);
+  const member = bundle.manifest.members.find(m => m.sourceId === 'structure');
+  assert.match(bundle.files[member.file], /CB-TRAE-BODY-CUSTOMIZATION/);
+});
+
+test('Owner routing preserves the binding-specific description', () => {
+  const source = team();
+  const owner = source.agents.find(a => a.metadata.id === source.manifest.leader.agentRef);
+  source.manifest.members.structure.delegateMode = 'CB-TRAE-READ-ONLY-LEAF';
+  owner.collaboration.defaultConsults = [{ agentRef: 'structure', description: 'CB-TRAE-ONLY-ON-ARCHITECTURE-QUESTION' }];
+  const bundle = createTraeExport(source, native);
+  assert.match(bundle.files['start.md'], /CB-TRAE-ONLY-ON-ARCHITECTURE-QUESTION/);
+  assert.match(bundle.files['start.md'], /CB-TRAE-READ-ONLY-LEAF/);
+  assert.match(bundle.files['start.md'], new RegExp(bundle.manifest.members.find(m => m.sourceId === 'structure').hostName));
+});
+
+test('package whitelist excludes local additions and refuses linked or existing inputs', async () => {
+  const sandbox = mkdtempSync(path.join(output, 'package-sources-'));
+  const source = path.join(sandbox, 'source');
+  const stage = path.join(sandbox, 'stage');
+  for (const [relative, target] of packageSourceFiles) {
+    // Read the real allowlisted source once; no build or full pack is needed for this boundary check.
+    const text = readFileSync(path.join(root, relative));
+    mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
+    writeFileSync(path.join(source, relative), text);
+    await copyPackageFile(source, relative, path.join(stage, target));
+    assert.deepEqual(readFileSync(path.join(stage, target)), text);
+  }
+  for (const relative of ['docs/harnesses/trae/.env', 'integrations/trae/example-team/private.txt']) {
+    writeFileSync(path.join(source, relative), 'PRIVATE-SENTINEL');
+  }
+  const secondStage = path.join(sandbox, 'second-stage');
+  for (const [relative, target] of packageSourceFiles) await copyPackageFile(source, relative, path.join(secondStage, target));
+  const actual = readdirSync(secondStage, { recursive: true, withFileTypes: true }).filter(e => e.isFile());
+  assert.equal(actual.length, packageSourceFiles.length);
+  assert.equal(existsSync(path.join(secondStage, 'docs/.env')), false);
+  assert.equal(existsSync(path.join(secondStage, 'example-team/private.txt')), false);
+  await assert.rejects(copyPackageFile(source, 'LICENSE', path.join(stage, 'LICENSE')), /EEXIST/);
+  await assert.rejects(copyPackageFile(source, '../LICENSE', path.join(stage, 'escape')), /Unsafe package/);
+  symlinkSync(path.join(source, 'docs'), path.join(source, 'linked-docs'), process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(copyPackageFile(source, 'linked-docs/harnesses/trae/status.md', path.join(stage, 'linked')), /Symlink/);
+});
+
+test('failed package verification cannot expose a final archive', async () => {
+  const sandbox = mkdtempSync(path.join(output, 'package-verification-'));
+  const candidate = path.join(sandbox, 'candidate.tar.gz.pending');
+  const archive = path.join(sandbox, 'candidate.tar.gz');
+  writeFileSync(candidate, 'unverified-candidate');
+  await assert.rejects(verifyThenPromoteArchive(candidate, archive, async () => { throw new Error('smoke failed'); }), /smoke failed/);
+  assert.equal(existsSync(archive), false);
+  assert.equal(existsSync(candidate), true);
+  await verifyThenPromoteArchive(candidate, archive, async file => {
+    assert.equal(file, candidate);
+    assert.equal(existsSync(archive), false);
+    assert.equal(readFileSync(file, 'utf8'), 'unverified-candidate');
+  });
+  assert.equal(existsSync(candidate), false);
+  assert.equal(readFileSync(archive, 'utf8'), 'unverified-candidate');
+});
+
+
+test('Team projection honors manifest fallback and policy precedence', () => {
+  const source = team();
+  source.policy.workingRules = ['CB-WORKING-PROJECTION'];
+  source.policy.forbiddenActions = ['CB-SAFETY-PROJECTION'];
+  source.manifest.promptProjection = { include: ['working_rules'] };
+  const inherited = createTraeExport(source, native);
+  for (const member of inherited.manifest.members) {
+    assert.match(inherited.files[member.file], /CB-WORKING-PROJECTION/);
+    assert.doesNotMatch(inherited.files[member.file], /CB-SAFETY-PROJECTION/);
+  }
+  source.policy.promptProjection = { include: ['approval_safety'] };
+  const overridden = createTraeExport(source, native);
+  for (const member of overridden.manifest.members) {
+    assert.match(overridden.files[member.file], /CB-SAFETY-PROJECTION/);
+    assert.doesNotMatch(overridden.files[member.file], /CB-WORKING-PROJECTION/);
+  }
 });
