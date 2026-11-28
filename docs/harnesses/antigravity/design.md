@@ -98,3 +98,9 @@ node scripts/harnesses/antigravity/host-check.mjs <生成的插件目录> --requ
 受支持的源工具映射：read/glob/grep → 原生读取与搜索；edit/write → 原生文件编辑；bash → 命令及后台任务；websearch/webfetch → 原生搜索和 URL 读取；task → 子 Agent 启动/管理。每项必须有唯一 `pattern: '*'` 的 allow/deny 规则；拒绝 ask、模式匹配及重复规则，避免错误地压平权限。示例只有只读与 Leader 委派。
 
 未绑定的 skills、memory、hooks、instructions、MCP、provider/model 覆盖及单次委派覆写均拒绝导出。此限制是原型范围，不是宣称宿主缺少对应能力。全局/项目配置优先级、资产管理 CLI 与更新安装器不在本轮切片内。
+
+## 2026-11-29 加载与输出约束修正
+
+导出启用公共 strictBody，段外正文与重复标题通过 loader issues 阻断；示例正文使用命名 `##` 段。公共校验 warning（包括声明成员缺失）也阻断本切片，不静默生成不完整 Team。consult/handoff 的描述与两类关系保留在角色提示中，路由目标只作补充，不升级成 ACL。
+
+输出仅写入本宿主独占的新目录，拒绝 output 祖先链接；归档内部白名单独立于 checksums 声明，tar 按文件列表生成并在成功后才形成最终扩展名。源文件仍不写回，也不支持完整同步/自动升级。公共映射仍存在未知嵌套字段诊断缺口，且本地固定基线的正文/frontmatter 冲突诊断等待 #12；这些限制阻止将当前切片称为任意 Team 的无损适配。现有 GUI、来源优先级和刷新路径仍需真机验收。

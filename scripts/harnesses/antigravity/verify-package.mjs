@@ -17,8 +17,10 @@ async function listFiles(directory, prefix = '') {
   return found.sort();
 }
 export async function verifyPackage(directory) {
-  const hashes = JSON.parse(await readFile(path.join(directory, 'checksums.json'), 'utf8'));
+  const rootStat = await lstat(directory);
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) throw new Error('Bundle root must be a real directory.');
   const actual = await listFiles(directory);
+  const hashes = JSON.parse(await readFile(path.join(directory, 'checksums.json'), 'utf8'));
   const expected = [...Object.keys(hashes), 'checksums.json'].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Bundle file inventory mismatch.');
   for (const name of Object.keys(hashes)) {
@@ -30,6 +32,12 @@ export async function verifyPackage(directory) {
   const projection = JSON.parse(await readFile(path.join(directory, 'crewbee/projection.json'), 'utf8'));
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(manifest.name)) throw new Error('Invalid plugin name.');
   if (projection.sourceHash !== hashes['crewbee/team.json']) throw new Error('Source provenance mismatch.');
+  const team = JSON.parse(await readFile(path.join(directory, 'crewbee/team.json'), 'utf8'));
+  const agentIds = team.agents.map(agent => agent.canonicalAgentId ?? agent.metadata.id);
+  if (!agentIds.length || new Set(agentIds).size !== agentIds.length || agentIds.some(id => typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) throw new Error('Invalid source agent inventory.');
+  const allowed = ['plugin.json', 'README.md', 'LICENSE', 'checksums.json', 'crewbee/team.json', 'crewbee/projection.json', ...agentIds.map(id => `agents/${id}.md`)].sort();
+  if (JSON.stringify(actual) !== JSON.stringify(allowed)) throw new Error('Bundle release allowlist mismatch.');
+  if (manifest.name !== `crewbee-${team.manifest.id}` || manifest.version !== team.manifest.version || projection.leader !== team.manifest.leader.agentRef) throw new Error('Bundle Team identity mismatch.');
   const agents = actual.filter(name => /^agents\/[^/]+\.md$/.test(name));
   for (const name of agents) {
     const text = await readFile(path.join(directory, name), 'utf8');

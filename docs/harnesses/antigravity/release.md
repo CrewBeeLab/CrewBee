@@ -21,3 +21,9 @@ node scripts/harnesses/antigravity/host-check.mjs <插件目录> --required
 若有限实验通过，下一阶段才增加独占 CI：类型检查 → 契约/打包往返 → 产物摘要 → 已安装固定版本宿主上的 `agy plugin validate --strict`。真实模型测试另设人工触发，不使用默认凭据或普通 PR 自动消费。CD 默认只产出候选包，正式发布需用户授权及已配置的人工审批；此处只是设计，没有创建托管环境或执行工作流。
 
 插件版本使用 Team manifest 版本（示例 0.1.0），adapterVersion 单独记录。拟议未来标签为 `harness-antigravity/vX.Y.Z`，尚未创建。市场发布还要求完整 author/logo 等字段、无未解决警告、伙伴 intake 人工提交；当前 manifest 仅用于本地实验，未完成市场材料。不存在已实现的一键市场上传脚本。[官方发布说明](https://antigravity.google/docs/build-plugins/)
+
+## 2026-11-29 自审补充
+
+候选打包先运行内部 verifyPackage，使用独立白名单（plugin.json、README、LICENSE、checksums、两个 crewbee JSON、源角色对应 agents）和 Team 身份比对；归档按明确文件列表生成，不递归收集目录。摘要不是签名，白名单也不证明受信发布者。`.partial` 和失败遗留插件目录不得作为发布候选；只使用成功返回的 `.tgz` 与摘要。输出树与校验 bundle 根拒绝符号链接/junction，不声称抵御检查后的恶意并发替换。
+
+本轮成功候选仅通过离线检查，未运行官方校验。host-check 的 `--required` 仍只验证原生 schema/加载检查命令退出状态；它不是安装、执行、GUI、权限或价值验收，更不能取代内部白名单检查。公共 parser 未知字段诊断和正文冲突修复需由 #12 解决，见 status.md。本 PR 仍为草稿，不新增工作流或发布行为。

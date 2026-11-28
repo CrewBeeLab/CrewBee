@@ -2,6 +2,21 @@
 
 更新日期：2026-11-29。**结论：有限验证，尚非正式支持宿主。** App / CLI 保留最小原型；IDE、SDK、云端为后续阶段。用户补充价值优先级后停止扩大实现，没有创建 CI/CD 工作流。
 
+## PR #20 代码自审（2026-11-29）
+
+基于 `cd7a5e86ac61e6edb55c8c00bd8357ab56483769` 的实际增量，自审不构成外部批准。评级仍为**有限验证 / 待验证**，无 GUI、登录、安装、模型或原生 CLI 验收；不合并、不发布，依赖公共 PR #12 / `harness/shared`。
+
+| 审查项 | 结果与修复 |
+| --- | --- |
+| 原生接入 | 重新按官方 [plugin schema](https://antigravity.google/schemas/v1/plugin.json)、[Build plugins](https://antigravity.google/docs/build-plugins/) 与 [Discovery](https://antigravity.google/docs/customization-discovery/) 核对原生文件布局、声明字段、选择和来源检查入口。未发现本切片需修改的原生字段；文档核对不证明实际发现、热更新或权限执行。模型继承和项目 customization 继承仍明确披露 |
+| 准确加载 | 修复未启用 `strictBody` 导致段外正文被忽略；4 个示例原有正文补为 `## Reporting requirements`，不改其内容。缺失声明成员的 warning 现在阻断导出。保留原有 consult/handoff 描述，再附加原生目标与路由；不再用目标列表覆盖交接内容 |
+| 定制保留 | 源资产不写回；输出继续使用唯一目录和独占写入。新增对输出路径祖先 junction/symlink 的拒绝，闭环实验也复用同一目录入口。原文和升级冲突实验仍不是产品升级器；并发恶意替换文件不在当前目录检查的保证范围 |
+| 打包边界 | 内部校验增加独立文件白名单、Team/版本/Leader 一致性和 bundle 根链接拒绝；即使额外文件自行加入 checksums 也不能通过。tar 只接收明确文件列表，先写 `.partial`，成功计算摘要后才改为 `.tgz`；失败遗留目录/partial 仅供诊断，不能作为可交付包 |
+
+本轮最小验证：`node --test tests/harnesses/antigravity/self-review.test.mjs` **6 passed**；宿主专属 TypeScript `--noEmit` 检查通过；闭环脚本仅语法检查；`git diff --check` 通过。新增回归包含 1 次成功候选打包及 tar 不可用失败路径，归档实际列表与白名单一致，额外 rehashed 文件被拒绝，输出 junction 目标未被改写。没有重跑既有 11 项测试、完整闭环 G1–G6、根构建或宿主验证。旧结果与旧包摘要仍仅属于下方历史轮次。
+
+**公共依赖缺口：**当前分支固定基线中的公共 parser 即使启用 strictBody，仍会过滤与 frontmatter/保留字段重名的正文段；主线程已接手 opt-in 冲突诊断，本分支通过 `loaded.issues` 统一阻断，未复制/合并公共补丁。另发现 runtime_config 的未知嵌套字段可在公共映射时被丢弃，适配器无法在映射后拒绝；已单独交主线程处理。公共问题未解决前不能声称任意定制字段均精确加载或任意 Team 均可安全导出；实际宿主与价值验证缺口保持不变。
+
 ## 当前执行限制：不干扰桌面（2026-11-29）
 
 用户正在使用电脑。立即停止主动桌面/浏览器 UI 操作，也不通过 computer use 盘点窗口或巡查截图；不抢焦点、不点击输入、不切换或打开可见窗口，不关闭现有窗口。后台帮助进程如确需启动，必须隐藏窗口。

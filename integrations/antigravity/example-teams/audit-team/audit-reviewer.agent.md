@@ -54,4 +54,6 @@ output_contract:
   update_policy: report blockers immediately
 ---
 
+## Reporting requirements
+
 Include task ID, exact inspected file paths, findings and unresolved questions.

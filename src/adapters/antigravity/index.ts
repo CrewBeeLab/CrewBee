@@ -60,7 +60,7 @@ function nativeTools(agent: AgentProfileSpec): string[] {
 }
 
 export function loadAntigravityTeam(teamDirectory: string): AgentTeamDefinition {
-  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDirectory, teamDirectory);
+  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDirectory, teamDirectory, { strictBody: true });
   // The generic loader tolerates partial loads; distribution must not hide a skipped member.
   if (loaded.issues.length) throw new Error(loaded.issues.map((issue) => `${issue.code}: ${issue.message}`).join("\n"));
   if (!loaded.team.policy) throw new Error("A complete team.policy.yaml is required.");
@@ -72,7 +72,7 @@ export function loadAntigravityTeam(teamDirectory: string): AgentTeamDefinition 
 export function projectAntigravityTeam(team: AgentTeamDefinition, options: ProjectionOptions): AntigravityBundle {
   if (!["owner-mediated", "team-defined"].includes(options.routing)) throw new Error("Select an explicit routing policy.");
   if (options.requireEnforcedRouting) throw new Error("Antigravity per-role delegation/message enforcement is not verified; refusing strict routing.");
-  const errors = validateTeamDefinition(team).filter((issue) => issue.level === "error");
+  const errors = validateTeamDefinition(team);
   if (errors.length) throw new Error(errors.map((issue) => `${issue.code}: ${issue.message}`).join("\n"));
   requireId(team.manifest.id);
   if (!/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/.test(team.manifest.version)) throw new Error("Team version must be semantic version text.");
@@ -117,7 +117,7 @@ export function projectAntigravityTeam(team: AgentTeamDefinition, options: Proje
       model: "inherit", commandExecutionPolicy: "off", tools, inheritMcp: false,
     };
     const agentBody = renderNormalizedPromptDocument(buildAgentPromptDocumentWithOverrides(agent, {
-      collaborationValue: { allowedTargets: routes[nativeId], routing: options.routing },
+      collaborationValue: { ...agent.collaboration, allowedTargets: routes[nativeId], routing: options.routing },
     }));
     files[`agents/${nativeId}.md`] = `---\n${stringify(frontmatter)}---\n\n# CrewBee identity\n\nTeam: ${team.manifest.id}@${team.manifest.version}; role: ${nativeId}; formal leader: ${leader}.\n\n## Team contract\n\n${teamPolicy}\n\n## Mission, workflow and governance\n\n${stringify(team.manifest)}\n\n## Agent contract\n\n${agentBody}\n\n## Native collaboration\n\n${collaborationProtocol(nativeId, leader, routes[nativeId], options.routing)}\n`;
   }

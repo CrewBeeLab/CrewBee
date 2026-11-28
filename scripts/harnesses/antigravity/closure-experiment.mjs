@@ -1,15 +1,14 @@
 // Bounded offline preparation experiment. Never claims native/UI/model execution.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse, stringify } from 'yaml';
-import { artifactRoot, root, buildAdapter } from './build.mjs';
+import { root, buildAdapter, createArtifactDirectory } from './build.mjs';
 import { checkHost } from './host-check.mjs';
 
-await mkdir(artifactRoot, { recursive: true });
-const directory = await mkdtemp(path.join(artifactRoot, 'closure-2026-11-28-'));
+const directory = await createArtifactDirectory('closure-2026-11-28-');
 const source = path.join(root, 'integrations/antigravity/example-teams/audit-team');
 const original = Object.fromEntries(await Promise.all((await readdir(source)).map(async name => [name, await readFile(path.join(source, name), 'utf8')])));
 const digest = files => Object.fromEntries(Object.entries(files).map(([name, text]) => [name, createHash('sha256').update(text).digest('hex')]));
