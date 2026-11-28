@@ -1,0 +1,23 @@
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { writeFile, mkdir, mkdtemp } from 'node:fs/promises';
+import { root, artifactRoot } from './build.mjs';
+
+function run(args, capture = false) {
+  const result = spawnSync(process.execPath, args, { cwd:root, encoding:'utf8', stdio:capture ? 'pipe' : 'inherit', windowsHide:true });
+  if (result.status !== 0) throw new Error(result.error?.message ?? result.stderr ?? `Command failed: ${args.join(' ')}`);
+  return result.stdout;
+}
+run(['node_modules/typescript/bin/tsc', '-p', 'integrations/codebuddy-code/tsconfig.json']);
+run(['--test', 'tests/harnesses/codebuddy-code/adapter.test.mjs']);
+const artifacts = [];
+for (const mode of ['owner', 'direct-preview']) {
+  const packed = JSON.parse(run(['scripts/harnesses/codebuddy-code/pack.mjs', '--mode', mode], true));
+  const smoke = JSON.parse(run(['scripts/harnesses/codebuddy-code/smoke.mjs', packed.report], true));
+  artifacts.push({ mode, ...packed, smoke });
+}
+await mkdir(artifactRoot, { recursive:true });
+const evidenceDir = await mkdtemp(path.join(artifactRoot, 'preflight-'));
+const results = { status:'passed', kind:'local-contract-and-artifact-checks', artifacts, support:artifacts[0].support, realHostExecuted:false, modelExecuted:false };
+await writeFile(path.join(evidenceDir, 'results.json'), JSON.stringify(results, null, 2) + '\n', { flag:'wx' });
+console.log(JSON.stringify({ ...results, evidence:path.join(evidenceDir, 'results.json') }, null, 2));

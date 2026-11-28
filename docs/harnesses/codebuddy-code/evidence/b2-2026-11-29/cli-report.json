@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-29",
+  "binarySha256": "18e19afaf995cf0a8f77e9a9d52bd76cb42b85f90f47a282a29f37e894554f22",
+  "plugin": "integrations/codebuddy-code/.artifacts/build-5UBJoP/crewbee-buddy-review-team",
+  "output": "integrations/codebuddy-code/.artifacts/host-preflight-pUfHbi",
+  "referenceVersion": "2.187.0",
+  "results": [
+    {
+      "name": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null
+    },
+    {
+      "name": "help",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null
+    },
+    {
+      "name": "plugin-help",
+      "args": [
+        "plugin",
+        "--help"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null
+    },
+    {
+      "name": "validate",
+      "args": [
+        "plugin",
+        "validate",
+        "<plugin>"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null
+    },
+    {
+      "name": "agents-help",
+      "args": [
+        "agents",
+        "--help"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null
+    },
+    {
+      "name": "discovery",
+      "args": [
+        "agents",
+        "--json",
+        "--plugin-dir",
+        "<plugin>"
+      ],
+      "exitCode": 1,
+      "signal": null,
+      "errorCode": null
+    }
+  ],
+  "isolation": "Fresh config, cwd, home, appdata and temp; environment allowlist; updater disabled",
+  "modelCallsRequested": 0,
+  "installRequested": false,
+  "guiOpened": false
+}

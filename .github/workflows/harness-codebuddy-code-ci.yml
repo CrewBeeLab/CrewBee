@@ -1,0 +1,44 @@
+name: harness-codebuddy-code-ci
+on:
+  pull_request:
+    paths:
+      - 'src/adapters/codebuddy-code/**'
+      - 'integrations/codebuddy-code/**'
+      - 'scripts/harnesses/codebuddy-code/**'
+      - 'tests/harnesses/codebuddy-code/**'
+      - 'src/core/**'
+      - 'src/agent-teams/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/harness-codebuddy-code-*.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract-and-package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/harnesses/codebuddy-code/preflight.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codebuddy-code-${{ matrix.os }}-node${{ matrix.node }}
+          path: |
+            integrations/codebuddy-code/.artifacts/build-*/*.tar.gz
+            integrations/codebuddy-code/.artifacts/build-*/pack-report.json
+            integrations/codebuddy-code/.artifacts/preflight-*/results.json
+          include-hidden-files: true
+          if-no-files-found: error
