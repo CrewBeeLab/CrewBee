@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-28",
+  "clientRegionRequested": "cn",
+  "clientVersion": null,
+  "platform": "Windows",
+  "observed": {
+    "sky.list_apps": { "inventoryCount": 40, "traeMatches": [] },
+    "Get-Command trae,trae-cn": [],
+    "UninstallRegistryDisplayNameMatch": [],
+    "LocalAppDataProgramsDirectoryNameMatch": [],
+    "Get-StartAppsNameMatch": [],
+    "Get-ProcessProcessNameMatch": []
+  },
+  "registryScopes": ["HKCU Uninstall", "HKLM Uninstall", "HKLM WOW6432Node Uninstall"],
+  "filter": "case-insensitive trae",
+  "conclusion": "No discoverable TRAE client/window in inspected public entry points; no claim that a portable installation cannot exist elsewhere.",
+  "scope": "Read-only inventory; no private config/database, credentials, installation, login, model calls or user config writes.",
+  "actualHostLoaded": false,
+  "runtimeVerified": false
+}
