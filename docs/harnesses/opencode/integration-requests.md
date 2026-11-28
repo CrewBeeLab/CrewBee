@@ -36,6 +36,6 @@ inspectOpenCodeTeams({ globalConfigRoot: string, projectWorktree: string, teamId
 
 2026-11-29 补充已以五快照和预先明确的冲突决策验证真实 2.4.1 加载及回滚指纹，G5 显式处理流程通过；通用升级/冲突产品接口仍缺失。若公共层提供编辑接口，应以原始文件及 expectedRevision 为输入，返回预览差异、冲突和新版本；保留未知字段、注释及用户定制，不能把 normalized Team 序列化回源。模板升级应区分 base/user/new-template，冲突拒绝静默写入。接口未确定前，本适配不在 GUI 实验里另造通用资产存储，不将固定实验脚本称作自动升级器。
 
-## 7. 共享宿主 smoke 的 V2 本地引用（公共维护方处理）
+## 7. 共享宿主 smoke 的 V2 本地引用（已批准本 PR 窄范围修正）
 
-PR #23 的 2.4.2 失败已定位为 file:/… 不满足官方 ConfigPluginSource 的 file:// 本地路径判定；本宿主脚本改用 pathToFileURL。共享 scripts/smoke-opencode-host.mjs 仍有相同的手拼 file: 表达式，建议公共维护方在相应分支独立修正并定向验证。本 session 不修改共享脚本或已有工作流，不把 2.2.0 的兼容成功推断为 2.4.2 行为。
+PR #23 的 2.4.2 失败已定位为 file:/… 不满足官方 ConfigPluginSource 的 file:// 本地路径判定。主维护方在 2026-11-29 明确批准本 PR 仅额外修改共享 scripts/smoke-opencode-host.mjs 的 V2 表达式，复用已有 pathToFileURL(packageRoot).href；已按此处理，不推进 harness/shared 基线、不改通用 workflow 或其他公共源。定向回归从实际共享脚本抽取 config initializer 单独求值，验证特殊字符往返与 file:// 判定；修复前准确失败，修复后通过，不运行脚本或宿主。此项窄范围请求已落实，最终验证仍看 PR 最终 head 的自动 CI。

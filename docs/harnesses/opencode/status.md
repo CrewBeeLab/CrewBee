@@ -12,6 +12,10 @@
 
 本地仅执行 3 项配置回归（V2 目录 URL/特殊字符往返、V1 入口保留、无效 major 拒绝）、脚本语法、工作流解析和 diff 检查。没有重复完整 verify、已通过版本或原 G1/G4/G5。修复后 Linux 2.4.2 的结果以本 PR 后续自动 CI 为准；不手动 rerun、也不预先宣布通过。G2/G3/G6 的 GUI/模型阻塞未改变。共享 smoke 发现同类表达式，已单列集成请求，未越界修改。
 
+后续证据：首个修复提交 9a0b61e 的 [harness CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46175121742) 三版本全部成功，2.4.2 日志明确 real-host-agent-loading-passed、modelRequest=false、101/101 tests；[通用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46175121753) 也成功。失败和成功 job 的候选 SHA 同为 d2319a1e46e1a07112c915f0e8cb2b4eb582ae3ef91a2804eea14d486e0a9257，进一步排除更换插件包掩盖错误。
+
+主维护方随后明确批准仅额外修 scripts/smoke-opencode-host.mjs 的同一 V2 表达式。新增定向测试解析共享脚本的真实 config initializer，在 VM 中仅求该表达式（无 fs/process 能力），不导入执行脚本；修复前该项失败，修复后配置回归 **4/4 通过**。共享脚本只改一行，不改变公共基线或通用 workflow。此补充不重复构建/宿主实验；最终 head 的自动 CI 结果将更新于 PR 正文与交付回执，不能将上一提交的绿灯等同于最终 head。集成请求 §7 已记录此次归属例外。
+
 ## 2026-11-29 静默子进程脚本修正
 
 本轮仅修独占脚本，不改变 G1–G6 原生验收结论。检查 scripts/harnesses/opencode、tests/harnesses/opencode、tests/opencode 的直接 child_process 调用，发现 3 处未显式隐藏窗口：verify.mjs 的 runNode，以及 host-smoke.mjs 的 tar/host spawnSync；均已补 windowsHide: true。其余 6 处已有该选项。
