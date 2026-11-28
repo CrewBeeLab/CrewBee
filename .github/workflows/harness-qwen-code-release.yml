@@ -1,0 +1,22 @@
+name: harness-qwen-code-release-preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/harnesses/qwen-code/verify.mjs
+      - run: node scripts/harnesses/qwen-code/package.mjs --team integrations/qwen-code/teams/inspection-team --binding integrations/qwen-code/inspection.binding.json --out .artifacts/harnesses/qwen-code/release-candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewbee-qwen-code-candidate-${{ github.sha }}
+          path: .artifacts/harnesses/qwen-code/release-candidate/
+      # Actual release creation/tagging/marketplace upload requires separate user approval.

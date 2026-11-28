@@ -1,0 +1,39 @@
+name: harness-qwen-code-ci
+on:
+  pull_request:
+    paths:
+      - 'src/adapters/qwen-code/**'
+      - 'src/core/**'
+      - 'src/agent-teams/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'integrations/qwen-code/**'
+      - 'scripts/harnesses/qwen-code/**'
+      - 'tests/harnesses/qwen-code/**'
+      - '.github/workflows/harness-qwen-code-*.yml'
+      - 'package*.json'
+      - 'tsconfig*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/harnesses/qwen-code/verify.mjs
+      - run: node scripts/harnesses/qwen-code/package.mjs --team integrations/qwen-code/teams/inspection-team --binding integrations/qwen-code/inspection.binding.json --out .artifacts/harnesses/qwen-code/ci-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qwen-code-preview-${{ matrix.os }}
+          path: .artifacts/harnesses/qwen-code/ci-package/
