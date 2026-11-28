@@ -1,0 +1,72 @@
+id: research-team
+version: 1.0.0
+name: Research Team
+description: Read-only research and independent review on Gemini CLI.
+mission:
+  objective: Produce verifiable repository findings with independent review.
+  success_definition:
+    - Sources support conclusions.
+    - Independent review has been addressed.
+    - Unverified claims are explicit.
+scope:
+  in_scope:
+    - repository research
+    - independent review
+  out_of_scope:
+    - file changes
+    - publishing
+leader:
+  agent_ref: leader
+  responsibilities:
+    - Intake
+    - Delegate independent research
+    - Route handoffs
+    - Review and deliver
+members:
+  explorer:
+    responsibility: Inspect implementation facts
+    delegate_when: When independent evidence is needed
+    delegate_mode: Read-only native subagent; return results to Owner
+  analyst:
+    responsibility: Analyze interfaces and constraints
+    delegate_when: When independent evidence is needed
+    delegate_mode: Read-only native subagent; return results to Owner
+  reviewer:
+    responsibility: Independently challenge conclusions and evidence
+    delegate_when: After research findings are ready
+    delegate_mode: Read-only native subagent; return results to Owner
+workflow:
+  stages:
+    - intake
+    - parallel-research
+    - synthesis
+    - independent-review
+    - delivery
+governance:
+  instruction_precedence:
+    - platform
+    - repository
+    - team
+    - agent
+    - task
+  approval_policy:
+    required_for:
+      - external side effects
+      - configuration changes
+    allow_assume_for:
+      - read-only analysis
+  forbidden_actions:
+    - fabricated evidence
+    - claiming simulated concurrency as real
+  quality_floor:
+    required_checks:
+      - source evidence
+      - independent review
+    evidence_required: true
+  working_rules:
+    - Owner holds final delivery responsibility.
+    - Independent research may run concurrently; review waits for findings.
+    - Members return addressed handoff requests to Owner.
+tags:
+  - research
+  - gemini-cli

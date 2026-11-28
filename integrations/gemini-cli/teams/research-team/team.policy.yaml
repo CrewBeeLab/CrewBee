@@ -1,0 +1,26 @@
+kind: team-policy
+version: 1.0.0
+instruction_precedence:
+  - platform
+  - repository
+  - team
+  - agent
+  - task
+approval_policy:
+  required_for:
+    - external side effects
+    - configuration changes
+  allow_assume_for:
+    - read-only analysis
+forbidden_actions:
+  - fabricated evidence
+  - claiming simulated concurrency as real
+quality_floor:
+  required_checks:
+    - source evidence
+    - independent review
+  evidence_required: true
+working_rules:
+  - Owner holds final delivery responsibility.
+  - Independent research may run concurrently; review waits for findings.
+  - Members return addressed handoff requests to Owner.

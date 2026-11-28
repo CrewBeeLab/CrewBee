@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "../../..", "outDir": "../../../integrations/gemini-cli/.artifacts/build", "declaration": false, "declarationMap": false, "sourceMap": false },
+  "include": ["../../../src/adapters/gemini-cli/**/*.ts"]
+}
