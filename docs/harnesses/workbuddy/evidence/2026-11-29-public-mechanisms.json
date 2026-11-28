@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-29",
+  "kind": "public-document-and-template-inspection",
+  "hostExecuted": false,
+  "guiUsed": false,
+  "businessApiCalled": false,
+  "client": {
+    "historicalObservedVersion": "Windows WorkBuddy 5.12.1",
+    "recheckedThisRound": false,
+    "documentFeatureMinimumVersion": "unspecified"
+  },
+  "template": {
+    "url": "https://codebuddy-platform-1258344699.cos.ap-beijing.myqcloud.com/open/static/files/trading-team.zip",
+    "method": "Python urllib.request single fetch, io.BytesIO, zipfile.ZipFile; no extraction or execution",
+    "bytes": 33126,
+    "sha256": "4935e7b86b7d32c47d03bb7c70c24adc29a41dc7d74fb9a97596e6d5a3e04345",
+    "crcError": null,
+    "settingsMatches": ["trading-team/setting.json"],
+    "settingsContent": {"agent": "trading-team-lead"},
+    "manifest": {"name": "trading-agent", "version": "1.0.0", "expertType": "team", "agentName": "trading-team-lead"},
+    "specFilename": "settings.json",
+    "parserCompatibility": "unverified; conflict persists"
+  },
+  "sources": [
+    {"url": "https://open.workbuddy.cn/docs/expert-team", "finding": "Package schema; no verified local lifecycle. Some repeated fetches timed out; earlier retrieved content and template remain evidence."},
+    {"url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project", "finding": "WorkBuddy explicitly documents project agents/rules discovery, project-over-user precedence and project switching; not full account isolation or expert-team ZIP lifecycle."},
+    {"url": "https://www.workbuddy.cn/docs/cli/codebuddy-dir", "finding": "Linked directly from WorkBuddy Project for directory/file formats. No blanket transfer of CLI runtime or permissions capabilities."},
+    {"url": "https://open.workbuddy.cn/en/docs/openapi", "finding": "Retrieved official English API reference after Chinese page timeouts. Catalog covers auth/user/local-assistant/cloud-task/ACP/artifacts/redemption; no expert-team asset lifecycle found in reviewed reference."},
+    {"url": "https://open.workbuddy.cn/en/docs/buddy-app", "finding": "App configuration JSON import/export and review-based updates; not proof of expert-team ZIP export or replacement."},
+    {"url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Cloud-Computer", "finding": "Cloud Computer currently excludes expert teams and uploads local experts before cloud use; not selected as isolated team test."}
+  ],
+  "gates": {"G1": "limited", "G2": "unverified", "G3": "unverified", "G4": "unverified", "G5": "unverified", "G6": "unverified"},
+  "decision": {
+    "fullExpertTeamZipLifecycle": "defer implementation pending official exact-ingest/readback/version/conflict protocol",
+    "nativeManualPath": "candidate; GUI validation must be scheduled by user",
+    "projectFilesPath": "bounded validation candidate; no implementation expansion",
+    "platformUnsupportedClaim": false
+  },
+  "notes": "Curated evidence summary, not raw host execution telemetry. No credentials, user UI contents or private database access. Historical adapter tests were not rerun."
+}

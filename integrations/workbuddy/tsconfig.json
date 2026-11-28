@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "outDir": "./.artifacts/types",
+    "noEmit": true
+  },
+  "include": ["../../src/adapters/workbuddy/**/*.ts"]
+}
