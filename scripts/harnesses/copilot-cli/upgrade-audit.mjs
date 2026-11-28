@@ -9,9 +9,9 @@ export function auditUpgrade(baselineRoot, localRoot, incomingRoot) {
   const incoming = inventory(incomingRoot);
   const files = [...new Set([...Object.keys(baseline), ...Object.keys(local), ...Object.keys(incoming)])].sort();
   const entries = files.map(path => {
-    const baseHash = baseline[path] ?? null;
-    const localHash = local[path] ?? null;
-    const incomingHash = incoming[path] ?? null;
+    const baseHash = Object.hasOwn(baseline, path) ? baseline[path] : null;
+    const localHash = Object.hasOwn(local, path) ? local[path] : null;
+    const incomingHash = Object.hasOwn(incoming, path) ? incoming[path] : null;
     const localChanged = localHash !== baseHash;
     const incomingChanged = incomingHash !== baseHash;
     const disposition = !localChanged && !incomingChanged ? 'unchanged'

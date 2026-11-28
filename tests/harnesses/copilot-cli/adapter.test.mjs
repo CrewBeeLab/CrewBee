@@ -38,6 +38,22 @@ test('canonical IDs, Team contract, custom body and native layout survive public
   assert.equal(projection.contract.sourceDigest, projectCopilotTeam(team, binding, '0.1.0-preview.1').contract.sourceDigest);
 });
 
+test('loaded custom Team guidance and leader responsibilities reach every projected role', () => {
+  const dir = mkdtempSync(resolve(artifactRoot, 'custom-guidance-'));
+  cpSync(teamDir, dir, { recursive: true });
+  const manifest = resolve(dir, 'team.manifest.yaml');
+  writeFileSync(manifest, readFileSync(manifest, 'utf8')
+    .replace('Partition work', 'TEAM_LEADER_GUIDANCE_SENTINEL')
+    + '\ncustom_delivery_note: TEAM_EXTENSION_SENTINEL\n');
+  const loaded = loadCopilotTeam(dir);
+  assert.equal(loaded.manifest.custom_delivery_note, 'TEAM_EXTENSION_SENTINEL');
+  const p = projectCopilotTeam(loaded, binding, '0.1.0-preview.1');
+  for (const [path, text] of Object.entries(p.files).filter(([path]) => path.endsWith('.agent.md'))) {
+    assert.match(text, /TEAM_EXTENSION_SENTINEL/, path);
+    assert.match(text, /TEAM_LEADER_GUIDANCE_SENTINEL/, path);
+  }
+});
+
 test('client fields and native peer capabilities are not generalized to cloud', () => {
   for (const target of ['vscode', 'cloud']) {
     const p = projectCopilotTeam(team, { ...binding, target }, '0.1.0-preview.1');

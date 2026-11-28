@@ -84,6 +84,8 @@ export function projectCopilotTeam(team: AgentTeamDefinition, input: unknown, ve
   };
   const files: Record<string, string> = {};
   const teamText = renderNormalizedPromptDocument(buildTeamPromptDocument(team.manifest, team.policy));
+  // Preserve loaded Team guidance, including extension fields; runtime/model settings use bindings above.
+  const teamContext = Object.fromEntries(Object.entries(team.manifest).filter(([key]) => !["agentRuntime", "promptProjection"].includes(key)));
   for (const a of projected.agents) {
     const id = a.canonicalAgentId;
     if (!safeId.test(id) || id.length > 100) throw new Error(`Unsafe Agent ID: ${id}`);
@@ -133,7 +135,7 @@ export function projectCopilotTeam(team: AgentTeamDefinition, input: unknown, ve
     const routing = binding.communication === "native-peer"
       ? "Use list_agents to obtain real runtime IDs; write_agent only to an explicitly permitted Team peer. Never guess runtime IDs or broadcast to unknown agents. If sibling communication is unavailable, return to the Owner."
       : "Return results through the native task result to the calling Owner. Do not use peer messages or emulate other roles in this context.";
-    const body = `# CrewBee ${team.manifest.name}\n\nTeam: ${team.manifest.id}@${team.manifest.version}; Agent: ${id}; Owner entry: ${contract.entryAgent}.\n\n## Team mission and workflow\n${json({ mission: team.manifest.mission, scope: team.manifest.scope, workflow: team.manifest.workflow })}\n## Team Contract\n${teamText}\n\n## Agent Contract\n${agentText}\n\n## Native collaboration\nOnly delegate to these Team IDs: ${delegates.join(", ") || "none"}. Use real native subagents with separate context. Launch independent assignments concurrently; do not serialize independent work by waiting for the first result. ${routing}\nPass task ID, objective, scope, evidence, dependencies and completion criteria. Each result must report task ID, agent ID, findings, evidence and unresolved issues. Keep user approvals in the outer session. Request an independent reviewer after results return; the implementer cannot certify their own review. Never claim parallelism or message delivery without host evidence.\n`;
+    const body = `# CrewBee ${team.manifest.name}\n\nTeam: ${team.manifest.id}@${team.manifest.version}; Agent: ${id}; Owner entry: ${contract.entryAgent}.\n\n## Team definition and guidance\n${json(teamContext)}\n## Team Contract\n${teamText}\n\n## Agent Contract\n${agentText}\n\n## Native collaboration\nOnly delegate to these Team IDs: ${delegates.join(", ") || "none"}. Use real native subagents with separate context. Launch independent assignments concurrently; do not serialize independent work by waiting for the first result. ${routing}\nPass task ID, objective, scope, evidence, dependencies and completion criteria. Each result must report task ID, agent ID, findings, evidence and unresolved issues. Keep user approvals in the outer session. Request an independent reviewer after results return; the implementer cannot certify their own review. Never claim parallelism or message delivery without host evidence.\n`;
     if (binding.target === "cloud" && body.length > 30000) throw new Error(`${id}: cloud agent prompt exceeds 30,000 characters.`);
     const dir = binding.target === "cli" ? "com.github.copilot/agents" : ".github/agents";
     files[`${dir}/${id}.agent.md`] = `---\n${stringify(head)}---\n\n${body}`;

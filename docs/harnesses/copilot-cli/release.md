@@ -22,4 +22,6 @@ CLI 包含 Agent Plugins 1.0 plugin.json、com.github.copilot/agents、hook 配�
 
 本地插件升级通过原生重新安装新目录，回滚选旧版本目录；源资产版本、适配预览版本与宿主版本分开。包不能原地覆盖已存在输出。安装/更新/卸载是用户显式操作；当前脚本不操作个人配置。
 
+PR 自审补充：输出映射在创建目录前整体校验，拒绝 Windows 路径别名/ADS 和冲突。归档先写独占 .incomplete；tar 成功及 SHA256 写入后才通过同文件系统 hard-link 无覆盖地生成正式 .tgz，再移除本次 scratch。失败诊断目录/不完整文件保留，不作为成功发布产物；不支持 hard-link 的文件系统报错，不回退到覆盖式晋升。新增小型归档失败/成功回归与受影响 packageTeam 回读均通过，不表示正式发布验收通过。
+
 若真实验收证明增益，再由主 session 集成公共入口、设计独立发布标签（建议 `copilot-cli-vX.Y.Z`），增加 Windows/Linux 类型检查、契约、归档回读及无凭据宿主 smoke CI。CD 应默认只预检，人工触发、保护环境审批后上传固定产物；市场目录、GitHub Release、远端配置都需要另外授权。本轮未创建市场条目或远端 release。
