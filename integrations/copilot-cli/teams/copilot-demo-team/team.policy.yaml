@@ -1,0 +1,15 @@
+kind: team-policy
+version: 1.0.0
+instruction_precedence: [platform, repository, team, agent, task]
+approval_policy:
+  required_for: [external side effects, modifying files]
+  allow_assume_for: [read-only investigation]
+forbidden_actions: [fabricated evidence, self-certified independent review]
+quality_floor:
+  required_checks: [source-evidence, independent-review]
+  evidence_required: true
+working_rules:
+  - Keep the leader selected throughout this run.
+  - Launch explorer and analyst on independent questions before awaiting either result.
+  - Send both results to reviewer only after they finish.
+  - Distinguish native task evidence from assumptions and simulated tests.
