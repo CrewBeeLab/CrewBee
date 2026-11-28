@@ -1,0 +1,39 @@
+name: harness-cursor-ci
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'templates/teams/**'
+      - 'integrations/cursor/**'
+      - 'scripts/harnesses/cursor/**'
+      - 'tests/harnesses/cursor/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/harness-cursor-ci.yml'
+      - '.github/workflows/harness-cursor-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract-and-package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/harnesses/cursor/verify.mjs
+      - run: node scripts/harnesses/cursor/pack.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cursor-preview-${{ matrix.os }}
+          path: |
+            .artifacts/harnesses/cursor/releases/**/*.tgz
+            .artifacts/harnesses/cursor/releases/**/*.sha256
+            .artifacts/harnesses/cursor/releases/**/pack-report.json
+          if-no-files-found: error

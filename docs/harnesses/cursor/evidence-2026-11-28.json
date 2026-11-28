@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-28",
+  "scope": "bounded-native-loop-attempt-and-offline-lifecycle",
+  "decision": "pending-native-validation",
+  "environment": {
+    "os": "Windows",
+    "shell": "PowerShell",
+    "node": "v24.13.1",
+    "cursorClientVersion": null,
+    "pathProbe": { "commands": ["cursor", "agent", "cursor-agent"], "matches": 0 },
+    "standardLocations": [
+      { "path": "%LOCALAPPDATA%/Programs/cursor/Cursor.exe", "exists": false },
+      { "path": "%LOCALAPPDATA%/Programs/Cursor/Cursor.exe", "exists": false },
+      { "path": "%ProgramFiles%/Cursor/Cursor.exe", "exists": false },
+      { "path": "%USERPROFILE%/.local/bin/agent.exe", "exists": false },
+      { "path": "%LOCALAPPDATA%/cursor-agent", "exists": false }
+    ],
+    "processProbe": { "names": ["Cursor", "cursor-agent"], "matches": 0 },
+    "uninstallRegistryProbe": { "hives": ["HKCU", "HKLM"], "displayNameFilter": "*Cursor*", "matches": 0 },
+    "nativeWindowProbe": { "api": "@oai/sky.list_apps", "applicationsReturned": 40, "cursorMatches": 0 },
+    "limitation": "Bounded discovery only; a portable or custom-path installation may exist elsewhere. No version, authentication, GUI load or model execution was obtained."
+  },
+  "nativeHostExecuted": false,
+  "localExperiments": {
+    "command": "node scripts/harnesses/cursor/lifecycle-experiment.mjs",
+    "artifactDirectory": ".artifacts/harnesses/cursor/lifecycle-20261128-qTkHKd",
+    "assertionsPassed": 12,
+    "conflictingFiles": 7,
+    "firstAttempt": {
+      "artifactDirectory": ".artifacts/harnesses/cursor/lifecycle-20261128-LRyllv",
+      "result": "fixture YAML rejected before installation",
+      "correction": "Replaced unquoted colon separators in test markers; shared parser and production adapter unchanged."
+    },
+    "verification": "node scripts/harnesses/cursor/verify.mjs",
+    "typecheck": "passed",
+    "contractTests": { "passed": 11, "failed": 0, "skipped": 0 },
+    "rollback": "Restored customized v1 package into a fresh isolated root; no overwrite and no claim of native host reload or in-place rollback.",
+    "unknownFields": "Original source field, comment and text retained byte-for-byte; not a claim that unknown fields have runtime semantics."
+  },
+  "gates": {
+    "G1": "unverified: no available native client",
+    "G2": "unverified: no actual Customize or native conversation creation",
+    "G3": "unverified: no actual members, handoff, overlap or reviewer execution",
+    "G4": "unverified: role and Team markers only checked in local projection",
+    "G5": "limited: offline conflict preservation and fresh-root rollback passed; native reload and in-place rollback unverified",
+    "G6": "unverified: no native control run, no measured UX or maintenance benefit"
+  },
+  "userAction": "Provide an already usable Cursor executable/location and complete any login manually. Existing authorization covers the bounded readonly experiment; no extra model-call approval is required unless the host demands additional permissions or purchases."
+}

@@ -1,0 +1,31 @@
+# 打包与发布边界
+
+当前为 `0.1.0-preview.1` 实验候选，编辑器/CLI 有限验证，云端后续阶段；没有已认证 Cursor 版本。2.5 是插件/异步能力的历史证据，不是本包完整最低兼容版本。Node 18+ 是构建目标，本地实际只测 Node 24.13.1，CI 计划 Node 22。
+
+## 已有本地流程
+
+```sh
+node scripts/harnesses/cursor/verify.mjs
+node scripts/harnesses/cursor/pack.mjs
+```
+
+只复用已安装的 TypeScript/esbuild/yaml/zod。构建隔离在 `.artifacts/harnesses/cursor/build`；每次 pack 用唯一 `releases/candidate-*`，不清理根 dist、不修改根依赖、不运行根 prepack。包内 CLI 打包了运行依赖，使用系统 tar 生成 tgz；无 npm publish 过程。
+
+tgz 包括：原生 `plugin/` 与 `project/` 两种投影、逐文件 receipt、源快照、诊断、单文件 CLI、general-team 可编辑模板、README、MIT LICENSE、SHA256SUMS。脚本解压实际 tgz，对 41 个文件核对哈希，并运行解压 CLI `--help`。归档本身旁存 SHA-256 与 pack-report。mtime 等归档元数据未归一，不宣称 tgz 字节可重复构建；相同输入投影文本已验证确定性。
+
+## 安装、升级、卸载
+
+使用说明见 `integrations/cursor/README.md`。IDE Import from Disk/本地目录、CLI `--plugin-dir` 属于宿主原生入口；项目 install 仅新增配置并记录收据。云端不读取本机 local plugin。
+
+升级/回滚通过新候选目录、plan-install 和旧包哈希对照；冲突时拒绝覆盖，人工审阅后替换。卸载按宿主 Customize 移除对应插件；项目文件先对照安装收据，确认无人工改动后再由用户批准删除。不自动删除、迁移或修改全局配置。
+
+## 已编写但未在远端执行的 CI/CD
+
+- `harness-cursor-ci.yml`：Ubuntu/Windows，npm ci --ignore-scripts，隔离类型/11 tests、打包及无凭据 smoke，上传候选 artifact。
+- `harness-cursor-release.yml`：手动运行默认仅候选；只有 `publish=true` 才到 `cursor-release` environment 的 GitHub prerelease job；要求已有匹配 `cursor-v<adapterVersion>` tag 与人工验收记录 URL，不创建 tag、不改变根版本、不提交代码。
+- **environment 名称不等于审批已设置**：需维护者以后明确配置 required reviewers；本轮没有远端设置修改。URL 非空校验不证明人工验收内容真实，维护者仍需阅读证据并批准。
+- 已存在同名 release 时不使用 clobber；失败后人工核对远端产物，不能凭重试覆盖。
+
+市场插件需要一个根目录正确的独立插件仓库或多插件 marketplace 入口，官方要求人工审查。当前 CrewBee 根没有 Cursor marketplace manifest，不能把 CrewBee 主仓库 URL 当成已可直接提交的单插件仓库。若后续决定发布，将审核过的 `plugin/` 内容交付专用仓库或由主 session 配置 monorepo marketplace，再到 [官方提交页](https://cursor.com/marketplace/publish) 人工提交；现阶段不实施该工作。
+
+未提交、推送、建 tag、运行远端 workflow、GitHub Release、上传市场、修改用户配置或处理密钥。新增工作流在优先级修正前已写出，保留但不因存在工作流而推动实际发布。
