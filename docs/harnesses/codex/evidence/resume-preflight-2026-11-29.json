@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-11-28T16:14:07.352Z",
+  "localDate": "2026-11-29",
+  "client": "codex-cli 0.146.0 (existing experiment baseline)",
+  "testRoot": "integrations/codex/.artifacts/loops/b1-pe98Qg",
+  "evidence": "resume-attempts/preflight-9fkaRz/report.json",
+  "sameCodexHomeReused": true,
+  "login": { "ready": false, "status": "not-logged-in", "exitCode": 1, "errorCode": null },
+  "execution": { "attempted": false },
+  "loginFlowStarted": false,
+  "credentialsReadOrCopiedByAdapter": false,
+  "configOverwritten": false,
+  "newResumeTests": { "passed": 7, "failed": 0, "realModelCalls": 0, "kind": "local fake-CLI process tests, not native collaboration certification" },
+  "conclusion": "user-login-action-required; runtime G3 remains unverified"
+}
