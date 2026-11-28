@@ -1,0 +1,100 @@
+{
+  "createdAt": "2026-11-28",
+  "projectId": "23437c43-4947-4d40-8702-cd2b043cd827",
+  "stage": "dispatched-not-validated",
+  "threads": [
+    {
+      "slug": "codex",
+      "harness": "Codex",
+      "threadId": "01a222b4-0b94-7a11-81bb-991737c3269e",
+      "hostId": "local",
+      "branch": "harness/codex"
+    },
+    {
+      "slug": "claude-code",
+      "harness": "Claude Code",
+      "threadId": "01a222b4-0e91-7660-b7b8-d3d34c67b10e",
+      "hostId": "local",
+      "branch": "harness/claude-code"
+    },
+    {
+      "slug": "workbuddy",
+      "harness": "WorkBuddy",
+      "threadId": "01a222b4-10e1-7d23-8d57-692acc28cf18",
+      "hostId": "local",
+      "branch": "harness/workbuddy"
+    },
+    {
+      "slug": "deepseek-harness",
+      "harness": "DeepSeek Harness",
+      "threadId": "01a222b4-1358-7192-b0df-a20ec1b148cb",
+      "hostId": "local",
+      "branch": "harness/deepseek-harness"
+    },
+    {
+      "slug": "kimi-code",
+      "harness": "Kimi Code",
+      "threadId": "01a222b4-37cb-7c02-b93a-07726162a4f8",
+      "hostId": "local",
+      "branch": "harness/kimi-code"
+    },
+    {
+      "slug": "qwen-code",
+      "harness": "Qwen Code",
+      "threadId": "01a222b4-3a46-7a80-97a8-1a2227392372",
+      "hostId": "local",
+      "branch": "harness/qwen-code"
+    },
+    {
+      "slug": "codebuddy-code",
+      "harness": "CodeBuddy Code",
+      "threadId": "01a222b4-3cbe-7e41-9e0b-513c4dacc70c",
+      "hostId": "local",
+      "branch": "harness/codebuddy-code"
+    },
+    {
+      "slug": "cursor",
+      "harness": "Cursor",
+      "threadId": "01a222b4-3ed2-7761-ba0e-424c61a4792a",
+      "hostId": "local",
+      "branch": "harness/cursor"
+    },
+    {
+      "slug": "gemini-cli",
+      "harness": "Gemini CLI",
+      "threadId": "01a222b4-74e8-7470-9613-8abb1b15bb17",
+      "hostId": "local",
+      "branch": "harness/gemini-cli"
+    },
+    {
+      "slug": "copilot-cli",
+      "harness": "GitHub Copilot",
+      "threadId": "01a222b4-78fa-7681-8814-d21de0a8c122",
+      "hostId": "local",
+      "branch": "harness/copilot-cli"
+    },
+    {
+      "slug": "trae",
+      "harness": "TRAE",
+      "threadId": "01a222b4-7d2f-7523-8bd9-b2f355573191",
+      "hostId": "local",
+      "branch": "harness/trae"
+    },
+    {
+      "slug": "opencode",
+      "harness": "OpenCode",
+      "threadId": "01a222b4-7fa2-7682-876d-a57767ba24b6",
+      "hostId": "local",
+      "branch": "harness/opencode"
+    },
+    {
+      "slug": "antigravity",
+      "harness": "Antigravity",
+      "threadId": "01a222b5-27da-7fc1-9f73-516d3beebe58",
+      "hostId": "local",
+      "branch": "harness/antigravity"
+    }
+  ],
+  "controlBranch": "main",
+  "sharedBranch": "harness/shared"
+}

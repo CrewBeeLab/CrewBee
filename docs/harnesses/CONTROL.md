@@ -1,0 +1,507 @@
+# CrewBee 多 Harness 适配控制与跟进
+
+> 更新日期：2026-11-29（Asia/Shanghai）。本页是任务控制入口，不是产品支持清单。
+> 汇总依据：13 个负责 session 的分项文档、线程进展快照及当前文件清单。宿主测试结果为负责人记录；主 session 本轮亲自执行的公共测试在第 0 节单列。
+> 原生能力的依据是分项调研中的官方文档/固定源码；实现、GUI、真实运行与发布证据分别记录。本次已纳入最新 UI 补充，变化与剩余验证项见第 7 节。
+> 任务原则见 [协作约定](README.md)；负责人 session ID 与项目归属见 [sessions.json](sessions.json)。本文为手工维护快照，不是自动监控页面。
+
+## 0. 最新验证结果与执行收敛（2026-11-29）
+
+本节覆盖下方 11 月 28 日初始任务表和旧账本中的过期状态。已逐一读取 13 个 session 的最新线程快照及分项 status；线程结束不等于适配完成。**本轮仍没有任何新增宿主完成全部 G1–G6，也没有完整原生 Team GUI 与升级保留定制的产品验收。**
+
+| Harness | 最新已验证事实 | 当前执行决策 | 剩余主要阻塞/下一步 |
+| --- | --- | --- | --- |
+| OpenCode | 真实 2.4.1 加载/重载 6 个角色；五快照升级实验保留定制并接受非冲突新默认，回滚源及 6 个 prompt 指纹一致；G1/G4 和限定 G5 通过 | **继续优先适配既有链路** | G5 是显式冲突处理的 Team 版本流程，不是自动升级器或插件升级；G3 入口与 3 项控制测试已完成，待隔离 provider/model 就绪；GUI/模型协作未验收 |
+| Codex | 历史发现、resume 控制测试及 strictBody 定向回归保留；不等于实际 Team 协作通过 | **暂停本机接入与验收，仅保留项目内开发** | 不构建、打包、安装、运行 host-probe/resume、登录预检、模型或 GUI 验收；不要求用户登录。旧实验授权和登录待办已撤销，恢复须用户新的明确安排 |
+| Claude Code | 完整宿主包仍缺失，历史预检已拒绝不完整包；本轮启用 strictBody、补齐 13 处直接子进程隐藏选项，6 项相关回归及新候选离线 smoke 通过 | **保留 B1；明确缺陷已修复，当前等待环境** | 新候选未做宿主验收，不移用旧证据；已有完整官方客户端才能继续无凭据 G1。当前不要求登录、不重复失败下载、不扩 GUI/CD |
+| Qwen Code | 官方 UI 函数 6 项判定通过：Extension 只读、Project/User 可编辑并发生同名遮蔽；官方 ZIP 获取仍超时，真实 API 未运行 | **单向扩展的 GUI 定制集成暂缓**；原生接入保留有限候选 | 当前源 Team 与可编辑 native 副本存在双份维护；须证明单一编辑源/显式无损导入再恢复。可用完整官方包能先解除静默接口验证，当前不要求登录 |
+| CodeBuddy Code | 单次正常重启已读到项目角色 B，源文件不变；插件 Leader 仍未进入主角色目录；settings 总表/普通键 200，主角色 dotted key 404；preview.2 的 10/10 契约及两模式包检查通过 | **Web UI/Mods/CD 集成暂缓；CLI 插件有限候选已收口** | 候选已移除未经验证的启动指引，写明重启与身份核对要求；10 处直接子进程调用显式隐藏。UI 缺口是公开绑定/保存契约不足，登录不能解决；新包未重跑真实宿主/模型 |
+| WorkBuddy | 官方项目模式支持 .codebuddy/agents/ 与规则；未确认专家团 ZIP 私有导入、导出、版本替换/冲突协议，setting/settings 冲突仍在 | **完整专家团 ZIP 导入/升级暂缓** | 原生手动创建和项目文件路径保留有限候选；当前无需用户登录，不新增第二套投影器 |
+| DeepSeek Harness | 官方 profile 保存/重启已通过；真实 v1→v2 冲突保留、非冲突默认更新、冷启动和回滚五阶段各 11 项检查通过；本地包名解析成功；strictBody 修复后 12/12 契约通过 | **继续有限适配；本轮无用户介入任务已完成** | 完整新版四角色健康后才切换未来会话默认值，旧版保留；新候选 23 文件解包校验通过。原子发布、源资产回写、模型行为与 GUI 未验收；无需用户升级/下载 |
+| GitHub Copilot | 已定位 APPLICATION_SHARED 默认共享目录；准备脚本补 shared-data 根；公共 strictBody 接入后 9 项契约及 3 项离线升级测试通过 | **本轮代码/隔离诊断收口；模型/GUI 暂缓** | 新实例三配置根仍需实际验收，不在旧实例登录；启动器已变为 1.148.0，需另核对；云端后置 |
+| Cursor | 无可用客户端证据；离线 G5 的 12 项断言、7 文件冲突拒绝和回滚保真通过；原生 G1–G4/G6 未验证 | **暂缓扩大适配**，保留有限原型 | 有客户端和具体专业 Team 场景再恢复；不因缺客户端断言平台无价值 |
+| Kimi Code | 宿主获取未完成；G5 仅离线保留/回滚，其余未验收 | **暂缓扩大适配** | 优先完成更有证据的目标；出现可用客户端/明确需求再恢复，不重复做同类离线实验 |
+| Gemini CLI | 宿主 ENOENT；G2/G4/G5 仅离线受限；$default inherit 与角色显式模型优先级定向回归 1/1 通过 | **复杂通信暂缓，本轮公共缺陷回归已收口** | Owner 中转研究 Team 保留，真实运行待客户端，不扩大实现 |
+| TRAE | 无可用客户端；G5 仅 staging 保留/回滚；自定义 Leader/完整协作机制仍不足 | **完整 Team 适配暂缓** | 需公开机制和具体场景再恢复；该 thread 最新活动已转向其他任务，本轮不打断、不把它当作 CrewBee 验证 |
+| Antigravity | App 2.36.0 存在；插件尚未被真实发现；离线 G5 受限；原生与 CrewBee 都只改 2 份文件，后者另需投影 | **暂缓扩大功能**，保留资产复用候选 | 原生 Teamwork 已覆盖编排；尚无净收益证据，待专业资产复用需求或低成本接入证据再提升 |
+
+“暂缓扩大”是投资收敛，不是断言宿主不支持，也不删除已完成原型。优先继续的新增目标仍需证实实际增益，不以技术接入成功自动升级为正式支持。
+
+### 当前试用条件、剩余阻塞与用户最小步骤
+
+**OpenCode 既有支持版本可实际试用；本轮新候选仍按其验收范围看待。DeepSeek 已有受控工程试用基础，尚非普通用户自助安装或完整 Team 产品。其余新增目标不能因已有包或离线测试而称为完整可用。** 本表不要求用户立即登录、安装全部客户端或安排桌面；仅列决定继续对应目标时的最小动作。
+
+| Harness | 当前试用条件/完成度 | 剩余阻塞 | 用户最小步骤 |
+| --- | --- | --- | --- |
+| OpenCode | 既有版本可试用；2.4.1 六角色加载/重载、限定升级回滚已通过 | 本轮模型协作缺隔离 provider/model 配置；GUI、完整版本矩阵及自动升级未验收 | 提供实际可用的 provider/model 名称；负责人准备匹配实验根后，用户按下方步骤自行认证。无需密钥进入聊天 |
+| DeepSeek Harness | 可安排受控工程试用；原生 profile 加载、API 保存、冷启动、限定升级回滚通过 | 模型路由未就绪；GUI、源资产回写、原子发布和正式安装未验收 | 若继续，选定模型；GUI 另约时间。先由负责人给出准确隔离启动/配置入口，再由用户认证，无需重装 Node/宿主 |
+| Codex | **暂停本机接入与验收**；历史发现和离线实现保留 | 用户明确暂停；并行、角色执行、GUI 等尚未验收 | **无需操作，不登录、不运行旧 resume 命令。** 仅保留项目内开发；恢复须新的明确安排 |
+| Claude Code | 本地候选、正文校验、Hook 与归档检查通过；尚非宿主内可用证明 | 缺完整官方 CLI；原生 validate/发现、模型、GUI 未验证 | 如已有完整官方 2.1.332 Windows x64 客户端，告知本地路径即可；其他版本先核对。当前无需登录或立即下载 |
+| CodeBuddy Code | CLI 插件有限候选；旧包有发现证据，新包离线检查通过 | 插件 Leader 公开绑定、保存契约、单一编辑源及真实协作未解决 | 无需操作。登录不能解决机制缺口；Web UI/Mods/CD 暂缓 |
+| GitHub Copilot | 原型、严格加载、离线升级和三配置根准备完成 | 新 VS Code 实例实际隔离、工作区信任、登录与 GUI/模型未验收 | 若继续，只需先约桌面时间；隔离核对通过后再信任测试文件夹、登录现有账户。不要在旧实例登录 |
+| Qwen Code | 离线原型与官方 UI helper 检查完成，真实宿主未运行 | 完整客户端缺失；只读扩展与可编辑副本形成两处编辑源 | 当前无需操作；若已有完整官方 Windows ZIP 可告知路径，只解除接口验证前置，不自动恢复 GUI 适配 |
+| WorkBuddy | 项目 Agent/规则路径有官方依据，完整专家团未验收 | 精确导入、导出、升级保留协议及 settings 文件名冲突 | 无需操作；完整专家团适配保持暂缓 |
+| Cursor | 离线投影、冲突保护、回滚完成 | 无新的可用客户端证据，角色执行/GUI/实际增益未验证 | 暂不要求安装；出现专业 Team 场景及可用客户端再恢复 |
+| Kimi Code | 离线原型和部分升级回滚完成 | 宿主获取未完成，真实加载/协作未验证 | 无需操作；保留原型，不重复下载或离线实验 |
+| Gemini CLI | 离线适配与默认模型继承修复完成 | 缺可用宿主及真实协作证据；复杂通信受限 | 无需操作；待明确需求和可用客户端再恢复有限验证 |
+| TRAE | 调研与离线原型完成 | 自定义 Leader、完整 Team 接入机制不足，真实宿主未验收 | 无需操作；保持暂缓，不打断已转向其他任务的线程 |
+| Antigravity | 本机 App 有历史记录，离线候选完成 | 插件真实发现未验收；未证明相对原生维护路径有净收益 | 无需操作；保持资产复用候选，不为恢复优先级重复包检查 |
+
+需要继续时，操作顺序如下：
+
+1. **OpenCode：**先给出 provider/model 名称。负责人准备匹配隔离根；用户在新终端应用该根 manual-environment.json，进入实验 project，使用官方认证入口完成 provider 配置。就绪后才执行一次有界任务。示例模型尚未证实可用，不能直接盲跑；详见 [模型配置与运行步骤](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/g3-provider-runbook.md)。
+2. **DeepSeek：**先选定可用模型；负责人复用已有环境并给出专用 profile 的准确启动/配置入口，用户再自行认证。GUI 定制另约操作时间；不重做已通过的 API 保存/升级实验，详见 [当前证据与待办](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md)。
+3. **Claude Code：**已有完整客户端时只提供文件路径；负责人核对固定版本、完整性后再进行无凭据接入验证。登录属于后续步骤，详见 [客户端前置条件](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md)。
+4. **Copilot：**先约桌面时间，核对新实例采用独立 user-data、extensions、shared-data，且没有继承非实验记录；通过后只信任测试文件夹并登录现有账户，不开启 Settings Sync。旧实例不登录，详见 [隔离核查与手动步骤](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/isolation-followup.md)。
+
+模型/账户就绪、GUI 时间、完整客户端、公开接入契约属于不同阻塞，不能互相替代。上述步骤不是立即执行授权；Codex 的旧登录/恢复待办已从本控制页移除，以 [最新暂停记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) 为准。当前不操作桌面、不处理密钥、不重复已有验证。
+
+### 本轮已经完成的公共修复
+
+- **C08 已修复并回归**：agent_runtime.$default 被公共字段校验误拒绝，与已有 runtime/validator 语义矛盾。仅在 agent_runtime 映射中允许保留键，嵌套字段与其他映射继续严格校验。
+- **C07 已复现并增加可选诊断**：无标题/首标题前正文、重复归一化 key、无有效 key 或空 section 可能未进入 prompt。新增 loadTeamDefinitionFromDirectoryWithIssues(directory, workspaceRoot, { strictBody: true })；返回既有 agent_profile_load_failed issue，调用者必须据 issue 阻断该适配。默认行为兼容，不自动重写用户 Markdown，也不声称任意 Markdown 已无损映射。
+- 主 session 实际执行 tests/harnesses/shared/loader-contract.test.mjs：**7/7 通过**；全源码 tsc --noEmit 通过。Copilot 已使用公共严格选项，9 项契约通过；Gemini 默认模型/显式角色覆盖定向回归 1 项通过（宿主测试为负责人记录）。未执行发布或根 clean。
+- G5 产品能力仍有缺口：OpenCode 已将显式冲突决策、定制/新默认并存、回滚流程推进到真实宿主验证，但这不等于通用升级器/冲突 UI。其他多个 fixture 仅离线处理。先收敛公共接口，不为 13 个宿主各造一套升级器。
+
+### 无需用户介入的续验：DeepSeek / CodeBuddy（2026-11-29）
+
+本轮不请求登录或桌面操作。沿用两个负责 session，在各自独占目录中执行；其他宿主的用户阻塞不因此被视为解除。
+
+| 目标 | 已收集的新证据 | 本轮交付 | 当前状态 |
+| --- | --- | --- | --- |
+| DeepSeek Harness | [官方 profile 保存与重启证据](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/evidence/editable-profile-2026-11-29.json)；[G5 与最终候选证据](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/evidence/upgrade-rollback-2026-11-29.json)：五阶段各 11 项断言、包名解析、旧 revision/源快照保留通过 | 启用公共 strictBody，拒绝无标题正文/重复 key；合法补充段落保留并遵循显式投影白名单。typecheck/build、12/12 契约、最终包 23 文件哈希及解包 init/project 通过 | 本轮完成；G5 是明确冲突策略下的原生副本实验，非 canonical 源回写/原子事务。最终 strictBody 包未重复原生 G5，标准 Team 摘要未变 |
+| CodeBuddy Code | [单次重启报告](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/evidence/restart-2026-11-29/report.json)；[preview.2 候选证据](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/evidence/candidate-0.1.0-preview.2.json)：10/10 契约、两模式各 12 文件检查通过 | README/Skill 移除未经验证的 --agent 指引；contract、pack/preflight 报告明确实验范围及历史证据版本；10 处直接子进程调用显式 windowsHide；生成两个新本地候选 | 本轮完成；新包没有真实宿主/模型执行。Web UI/Mods/CD 暂缓，不继续猜测接口、创建 Leader 副本 |
+
+DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web UI 结合机制仍不足，暂缓该方向，只维护有证据的 CLI 插件切片。两者模型协作和真实 GUI 均未验收；登录/模型环境、用户操作时间继续保留为独立阻塞。CodeBuddy 的主角色绑定和 dotted-key 路由属于宿主接口问题，不列为“请用户登录即可解决”。
+
+本轮不新增用户待办。DeepSeek 剩余的源资产往返、冲突呈现与非原子 staging 是产品/接口设计缺口；CodeBuddy 缺公开插件主角色绑定/保存契约，均不能靠登录解除。已有模型实验授权不重复索取，但按当前要求不处理登录或桌面；就绪后再恢复相应验收。两条 session 已完成本轮任务，未提交、推送、发布或启用 CD。
+
+主 session 独立复核：DeepSeek 最终 tarball 的大小、SHA256 及全部 23 文件与构建一致；CodeBuddy 两个最终包的 SHA256、contract.support 与生成 README 限制一致。控制页 156 个本地链接、13 个目标行、表格列数与冲突标记检查通过，git diff --check 通过。适配器测试/原生实验由各负责人执行，主 session 未重复模型或桌面验证。
+
+### 其余 session 自主推进审查（2026-11-29）
+
+本轮逐一读取其余 11 个 session 的线程快照，并结合分项记录与当前代码检查。没有重新执行已通过的登录预检、宿主发现、G5、下载或 GUI 实验；DeepSeek/CodeBuddy 上轮结果沿用，不重复验证。TRAE 线程已转向其他任务，不发送适配任务打断，也不把其新消息算入 CrewBee 证据。
+
+| 目标 | 有明确增益的工作/判断 | 本轮结果与边界 |
+| --- | --- | --- |
+| 公共层 → Codex | 配置库入口没有透传 strictBody，导致现有 export 的 loadIssues 拦截无法识别某些丢失正文；补可选透传，默认行为兼容 | 公共全局/项目来源新增 2 项定向回归、tsc --noEmit 通过；[Codex 入口修复](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) 10/10 新增定向回归、隔离类型/构建通过，非法 override 即使 guidance 也无法静默导出 fallback。不改变 OpenCode 默认加载策略 |
+| Claude Code | 直接目录加载未开启 strictBody；smoke/preflight/pack/release/verify 有子进程隐藏缺口 | [修复及候选已完成](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md)：6 项相关回归、类型检查、10 个脚本语法检查、新包离线 smoke 通过；13 处直接子进程调用显式隐藏。包有 4 Agent、11 内容文件及 checksums.json；未启动宿主或扩 GUI/CD |
+| OpenCode | 既有适配的验证脚本有 3 处直接子进程未显式 windowsHide | [已补齐并记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md)；静态检查修复前定位 3 处、修复后 9/9 通过，语法/差异检查通过；没有重跑原生 G1/G4/G5 或完整 verify，不外推第三方后代进程表现 |
+| GitHub Copilot | 三配置根准备及 strictBody/离线升级已完成；下一关是新 VS Code 实例实际隔离和 GUI | 保留阻塞，不重复离线升级、不开窗口、不登录，也不把版本漂移当作验收通过 |
+| Qwen Code / WorkBuddy / TRAE | 原生可编辑副本与源资产衔接、精确导入/升级或 Team 绑定机制仍不足 | 保持相关 GUI/完整 Team 适配暂缓；没有新接口证据，不用更多投影、拷贝或测试凑进度 |
+| Cursor / Kimi Code / Gemini CLI | 未获得新的可用客户端或具体增益证据；已有离线验证/C08 修复可沿用 | 不重复下载、构建或离线 G5；保留有限原型及宿主可用后的最小验证入口 |
+| Antigravity | 原生编排已覆盖主要运行能力；现有对照未证明 CrewBee 减少维护步骤 | 保持资产复用候选，暂缓扩大功能；无需为恢复优先级而重复包检查 |
+
+本轮不新增用户操作要求。登录/模型、GUI、完整宿主包和公开接入契约是不同阻塞，不能互相替代；未解决的产品往返/自动升级缺口仍保留。
+
+三个负责 session 均已完成本轮任务。主 session 检查公共透传补丁、两种来源的兼容/诊断测试、Codex CLI 拒绝写出目录的断言及 Claude 包门禁；另核对 Claude 新归档 SHA256 与回执一致。新增公共测试的项目 fixture 起初误用 .opencode，按既有 .crewbee 入口修正后 2/2 通过，不涉及产品目录变更。本轮只运行新增或受代码修改影响的测试，不把静态隐藏选项检查当成桌面实测；原生 G1–G6 评级不因这些修复升级。
+
+### Git 分支与提交归属（2026-11-29）
+
+用户已授权将各 harness 的适配任务提交、推送到独立分支，并将控制面文档提交到 main。主 session 负责 main 上的 CONTROL.md、README.md、sessions.json 以及公共依赖分支 harness/shared；各 harness session 在独立 worktree 提交和推送 harness/<slug>，不切换共享工作目录分支。宿主分支基于公共依赖提交，不混入其他宿主源码；源文件、测试、脚本、示例、分项文档和独占 workflow 随所属宿主提交，忽略的构建包、缓存、宿主下载及登录数据不提交。
+
+分支名称及 session 对应关系见 [线程与分支索引](sessions.json)。详细文档链接指向各宿主分支，主分支只承载控制入口。**提交/推送不等于合入 main、启用 CI/CD、发布产品或恢复暂停中的宿主验收。** Codex 只允许本次项目文件的 Git 提交/推送，本机接入与验收暂停继续生效。
+
+当前分支交付状态由本节后续记录更新；历史测试和未验收边界保持原结论，不为提交重复运行宿主实验。
+
+## 1. 当前判断与投入原则
+
+### 最新执行约束：不干扰用户桌面（2026-11-29）
+
+用户正在使用电脑执行其他工作。调研与开发优先采用官方文档、公开源码/代码接口、配置 schema、官方示例及截图/视频资料；验证优先静默 CLI、API 与隔离测试。当前不主动使用 computer use 操控或巡查桌面，不抢焦点、不点击输入、不切换或打开可见窗口，不关闭用户现有窗口；后台帮助进程隐藏启动。
+
+原生 UI 配置 Team 仍是产品目标，但资料/源码证据与真实 GUI 验收分开记录。确实只能通过 GUI 验证的项目标记“待安排 GUI 验证”，列出最小操作与预期证据，待用户明确安排后再执行；继续推进不依赖 GUI 的工作，不能把此限制解释为宿主能力不足。该约束已通知全部 13 个 session，优先于此前要求立即进行真实 UI 实验的安排；其他 G1–G6 判据和投入优先级不变。
+
+**保住 OpenCode 已有用户价值；新增宿主先证明增益与自然使用路径，再扩大开发。**
+
+- OpenCode 既有 Team 链路与明确缺陷修复优先推进；2.x 原生协作迁移、宿主内 GUI 扩展分别做有限验证。
+- 12 个新增宿主均已有调研和离线原型，当前没有一个通过完整的真实 Team 协作及 GUI 定制闭环验收。各负责人目前建议有限验证或按客户端暂缓，不宜立即列为正式支持。
+- Codex 已有真实客户端配置读取/技能发现探针；它不是角色执行、并行、权限或完整 Team 运行的证明。其他目标的本地包、类型检查和契约测试也不能代替宿主加载。
+- 多数宿主本身已有角色、插件和并行能力。CrewBee 的候选价值是：**一份可复用的专业 Team 资产、精确的政策/角色应用、可解释的能力差异，以及长期维护成本降低**。不能把宿主已有的多 Agent 能力当作新增价值。
+- 普通用户优先使用原生 GUI；GUI 能力不足时考虑官方扩展或对话辅助。文件是资产格式和高级入口，不应成为默认交互负担。
+- 发现原生 UI 不会自动提高整个宿主的优先级；必须同时验证编辑字段、保存、精确加载、升级保留定制，以及实际增益。
+
+### 投入分类
+
+| 分类 | 继续做什么 | 停止/降级条件 |
+| --- | --- | --- |
+| 优先推进 | 解决已证实的用户问题，完成真实回归和交付 | 失去明确价值、原生语义无法保留或维护成本超过收益 |
+| 有限验证 | 每次只解除一个关键不确定性；预先写明成功/失败判据 | 实验不能证明自然结合，或需持续绕过非公开接口 |
+| 后续阶段 | 保留研究、原型与重启条件，停止扩大实现 | 直到出现具体用户需求、稳定接口或新证据再评估 |
+
+这里的优先级是当前任务建议，既不按宿主热度排序，也不因已写代码/工作流而上调。暂缓是有效结论。
+
+## 2. 总览：范围、决策与下一项工作
+
+各行由对应宿主 session 负责执行；公共契约、控制页和统一入口由主 session 统筹。详细证据与判据见第 5 节。
+
+| Harness | 本轮范围/基线 | 当前投入 | 下一项关键工作 |
+| --- | --- | --- | --- |
+| [OpenCode](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) | 既有 1.x/2.x；真实实验 2.4.1，另研究 2.4.2 | 既有链路/修复：优先推进；原生协作迁移与 V2 GUI 扩展：有限验证 | 已通过限定 G1/G4/G5，脚本隐藏缺口已修复；模型协作等隔离 provider/model 就绪，GUI 另行安排。最低支持版本/新候选矩阵仍缺证据，不重复失败下载。 |
+| [Codex](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 历史 CLI 0.146.0；仅保留项目内开发 | **暂停本机接入与验收**；IDE/云端后置 | 不构建、打包、安装、host-probe/resume、登录预检或模型/GUI 验收；不要求用户动作。旧计划不作为恢复依据。 |
+| [Claude Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | CLI 实验目标 2.1.319；非已测最低版本 | CLI：有限验证；Desktop/IDE/云端运行适配：后续阶段 | 先在固定 CLI 上做 plugin validate/发现检查，再用相同任务比较原生 Agent 与 CrewBee 插件；验证并行、消息、审查、取消及越界拦截。 |
+| [WorkBuddy](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 桌面专家团；本机进程 5.12.1，非兼容承诺 | 专家团：有限验证 | 验证现有自定义 Team 能否通过官方入口导入或准确创建、保存、选用和更新；检查可导出结果及未知字段保留，再考虑真实协作。 |
+| [DeepSeek Harness](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | Web/CLI；固定源码 841f76d…；0.2.3-alpha.3 | 原生插件/profile API：有限验证；Desktop/SDK/ACP：后续阶段 | profile 保存/重启、完整新 revision 升级/冲突/回滚、本地包名解析及修复候选打包完成。下一关为真实模型/GUI 和源资产往返，不重复环境获取。 |
+| [Kimi Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) | CLI 2.8.1；Desktop 1.5.1 UI 单独调研 | CLI：有限验证；Desktop/VS Code/Web：后续阶段 | 取得完整固定版本 CLI 后确认加载/角色选择/同名遮蔽，再验证原生后台协作；Desktop 原生管理与保存往返只做调研，不外推 CLI 结果。 |
+| [Qwen Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) | CLI/Web Shell v0.29.0 研究基线 | CLI/Web Shell GUI 候选：有限验证；Desktop 安装版/IDE/云端：后续阶段 | 按已查源码在隔离 Web Shell 验证可编辑来源、保存与 reload，再试“源 Team→原生角色/Squad→单字段定制→保留源信息”。取得宿主后做 CLI 加载与消息实验。 |
+| [CodeBuddy Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) | Windows CLI/HTTP 2.187.0 | CLI 插件：有限验证；Web UI/Mods/CD：暂缓 | 已确认普通角色重启刷新；候选明确插件/子角色范围及未验证项。待官方主角色绑定与单一编辑源契约，再恢复 UI 方向，不靠副本或私有接口绕过。 |
+| [Cursor](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/status.md) | 编辑器/CLI；Customize 3.9 等 UI 证据单列 | 编辑器/CLI：有限验证；Projects/cloud：后续阶段 | 在可用编辑器确认原生入口与定制生效，再验证两成员、独立审查、人工中止和恢复；对比导出/审阅步骤与原生维护方式。 |
+| [Gemini CLI](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/status.md) | v0.71.1；预览能力按版本核对 | CLI：有限验证 | 先无凭据加载 Extension/全部角色/Hook/Policy；再验证 Owner 中转、两成员实际重叠、审查与取消。单独核查 /agents config 的 override 是否导致源与运行配置分叉。 |
+| [GitHub Copilot](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/status.md) | CLI 1.0.117；VS Code 与云端独立 | CLI/VS Code：有限验证；GitHub 云端：后续阶段 | 完成固定 CLI 的隔离加载；VS Code 验证 GUI 发现、实际 Copilot harness 字段生效和本地定制保存，再测试角色并行与交接。 |
+| [TRAE](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/status.md) | 中国版桌面；文档参考 v3.4.21 | 中国版桌面：有限验证；国际/CLI/云端/企业分发：后续阶段 | 按 host-acceptance.md 验证 CN 的成员发现、内置 Owner、GUI 定制保存和升级保留；如需越过公开接口才能组队，降为后续阶段。 |
+| [Antigravity](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/status.md) | Google Antigravity App/CLI；滚动文档 | App/CLI：有限验证；IDE/SDK/云端：后续阶段 | 先官方插件校验与 App/CLI 角色发现；比较原生插件维护和 CrewBee 复用成本。UI 仅核对原生创作/扩展能否保存准确字段。 |
+
+## 3. 原生能力与 UI：可复用什么，尚缺什么
+
+下表是文档/源码调查结论，不是 GUI 实操验收。尤其要区分“安装/选择”“单 Agent 编辑”“完整 Team 编辑”“运行观察/介入”。本轮尚无一个宿主完成 CrewBee 源资产与原生 UI 的无损双向往返验收。
+
+| Harness | 原生 UI 与结合方式 | 当前必须保留的边界 |
+| --- | --- | --- |
+| [OpenCode UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/design.md) | 原生选择/插件管理/子任务观察；完整 Team 编辑未证实；官方实验性 GUI 扩展可做最小验证。 | GUI SDK 为实验接口；子会话状态栏不能当作自由聊天入口，先通过父会话介入。 |
+| [Codex UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/design.md) | 技能/插件发现和活动观察有入口；完整 Agent/Team 表单未证实。MCP Apps 是候选扩展，未证明文件回写。 | 技能/插件选择不等于角色/Team 编辑；MCP Apps 不自动提供本地文件持久化。 |
+| [Claude Code UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/design.md) | Desktop 插件/任务 GUI、IDE Agent map 等可复用；当前未证实完整 Team 编辑器，旧 /agents 向导已过时。 | CLI /agents 旧创建向导仅适用于旧版本；插件缓存不是用户源资产。 |
+| [WorkBuddy UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/design.md) | 专家/专家团卡片；创建/修改是 GUI 入口加对话。完整 Team 表单与无损回写未证实。 | 对话生成近似专家不等于精确导入 Team；创建/修改专家与完整团队策略编辑分开。 |
+| [DeepSeek Harness UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/design.md) | preset 选择/只读配置、Creator 对话、共享任务只读看板；原生插件配置页扩展候选。 | 只读 preset viewer、Creator 对话、可扩展配置页是不同能力；当前没有 CrewBee client GUI。 |
+| [Kimi Code UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/design.md) | Desktop 插件/指令/任务 GUI；未证实具名 Profile 或完整 Team 表单；CLI/TUI 单列。 | 全局指令文本不是具名 Profile 表单；Desktop/CLI/Web 的保存与刷新不能互相推断。 |
+| [Qwen Code UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/design.md) | 固定源码确认 Web Shell Agent/Squad 表单；不是完整 CrewBee Team 编辑器，实际接入/保存待验证。 | 文件型 Agent、workspace roster、Squad 是不同对象；扩展 Agent 只读，Companion 隐藏部分入口。 |
+| [CodeBuddy Code UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/design.md) | Web 插件/主 Agent/AI 创建/同事/任务 GUI；官方 Mods 可扩展；字段和回写仍有缺口。 | Web UI 不等于 WorkBuddy 或 IDE；主 Agent 创建的保存范围、Team 策略表单未完全核实。 |
+| [Cursor UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/design.md) | Customize/任务界面可复用；Projects 团队运行不等于完整 Team 资产编辑/回写。 | Projects 原生组队和直连尚未被当前适配接入；已有任务界面不是资产回写机制。 |
+| [Gemini CLI UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/design.md) | /agents config 是参数 TUI，不能创建完整 Team；VS Code Companion 差异审阅不等于 Team GUI。 | 参数 override 与源 Team 分开保存；Companion 的 diff 审阅不是 Team 创建表单。 |
+| [GitHub Copilot UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/design.md) | VS Code 原生 Customizations 管理＋文本配置；CLI /agent → N 为 TUI；完整 Team GUI 未证实。 | VS Code GUI 入口仍可能打开文本；CLI TUI、IDE、云端要分别验收。 |
+| [TRAE UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/design.md) | 单 Agent 表单和任务观察已查证；项目规则混合文本编辑；完整 Team/同步未证实。 | GUI 宿主副本与 CrewBee 生成成员不能无提示混用；不逆向私有数据库或分享 payload。 |
+| [Antigravity UI 设计](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/design.md) | App Customizations 发现/来源；/agents 为选择/监控 TUI；MCP Apps 是未实现的补充 UI 候选。 | 来源展示与加载检查不等于创作；补充 UI 仅是候选，不自动启动独立 Studio。 |
+
+### 统一资产编辑规则
+
+1. 明确编辑源：CrewBee manifest/policy/profiles、宿主独立副本、生成投影不可混为一份。
+2. UI 若修改宿主副本，标为独立资产；没有官方导出或明确导入实现时，不承诺自动同步。
+3. 保存前核对版本/摘要，保留未知字段和原文；源、投影或 UI 值变化时显示冲突，不静默覆盖。
+4. 有官方扩展机制时，最小实验优先做“一个字段的编辑—差异—保存—加载”；不先铺开整套可视化平台。
+5. **不覆盖输出目录只是文件保护，不等于已经实现三方合并、升级保留定制或完整 UI 往返。**
+
+## 4. 实现与验证账本
+
+下列数字来自对应 status.md 的负责人记录；不是本控制页执行的全仓测试，也不汇总为一个可比较的质量分数。阶段分为：调研证据、离线实现、原生加载、真实协作、用户体验、发布。它们不能相互替代。
+
+| Harness | 离线验证记录 | 原生宿主证据与缺口 | 包/CI/CD 当前状态 |
+| --- | --- | --- | --- |
+| [OpenCode 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) | 历史 86/86、隔离构建/包审计沿用；本轮直接子进程静态检查 9/9 | 2.4.1 六角色加载/重载及限定 G5 已通过；模型/GUI 仍未验收，本轮未启动宿主 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/release.md)：既有本地 tgz 保留，本轮仅修脚本未重新打包；2 份候选工作流，既有发布链保留 |
+| [Codex 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 暂停前历史 12/12、resume 7/7、strictBody 10/10 及隔离类型/构建保留 | 历史发现通过，执行未取得成员结果；当前暂停本机接入与验收，不再把登录列作用户待办 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/release.md)：未发布；构建/打包/安装当前暂停，无 CI/CD |
+| [Claude Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | 历史 11 项沿用；本轮 6 项相关回归、类型/语法检查，新包离线 smoke，13 处直接子进程隐藏审计 | CLI 完整包未取得；新候选 realHostVerified=false，原生 validate/执行未测 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/release.md)：package-Dxt25O 新本地 preview.1 tgz，以 SHA256 区分旧包；2 份未托管执行工作流，无发布 |
+| [WorkBuddy 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 14 项；类型、ZIP、负向预检 | 仅安装/进程元数据；未完成 UI 或包加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/release.md)：本地 ZIP，publishable=false；无工作流 |
+| [DeepSeek Harness 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | 最终 12/12 契约、typecheck/build；strictBody 与两项 native schema 修复 | profile API 保存/重启及限定 G5 五阶段通过；本地包名解析通过；模型/GUI 未测，最终 strictBody 包未重跑 native G5 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md)：最终 preview.1 重建包 23 文件逐项哈希及 init/project 通过；旧包仅历史，无发布/工作流 |
+| [Kimi Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) | 21 项；CLI、ZIP、定制回读 | CLI 获取未完成，未加载；部分下载不是可用产物 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/release.md)：本地 ZIP；无工作流 |
+| [Qwen Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) | 14 项；类型、契约、归档 | 宿主下载未完成；未做真实加载/并行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/release.md)：本地 tar.gz；2 份候选工作流 |
+| [CodeBuddy Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) | 最终 10/10 契约、typecheck；两模式包 smoke；10 处直接子进程 windowsHide | preview.1 曾通过 manifest validate/插件发现及重载计数；项目角色重启读取 B；主角色缺失。preview.2 无新宿主/模型运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/release.md)：preview.2 两模式各 12 文件，支持边界已写入包与报告；2 份工作流未托管执行，Web UI/CD 暂缓 |
+| [Cursor 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/status.md) | 11 项；投影、冲突、归档 41 文件 | 未做编辑器/CLI 加载；无真实模型验收 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/release.md)：本地 tgz；2 份候选工作流 |
+| [Gemini CLI 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/status.md) | 9 项；Hook、Policy、归档回读 | 宿主下载未完成；无原生加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/release.md)：本地 tar.gz；无工作流 |
+| [GitHub Copilot 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/status.md) | 9 项；客户端分离、guard、归档 | CLI 安装下载未完成；VS Code/云端未运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/release.md)：本地 CLI tgz；无工作流 |
+| [TRAE 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/status.md) | 12 项；离线 CLI、包 22 文件 | 未打开真实 TRAE/加载；GUI 验收未做 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/release.md)：本地包；2 份未运行工作流草稿 |
+| [Antigravity 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/status.md) | 11 项；4 Agent/10 文件、归档校验 | agy 不在 PATH；原生 validate skipped，不是通过 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/release.md)：本地 tgz；无工作流 |
+
+统一边界：
+
+- 全部目标的“两个真实成员执行时间重叠 → 定向交接 → 独立 Reviewer → 用户介入/取消/恢复”共同场景，本轮均未完整验收。
+- GUI 模板复制、编辑保存、实际加载及再次升级保留定制，本轮均未完成真实闭环验收。
+- 6 个目标（OpenCode、Claude Code、CodeBuddy Code、Cursor、Qwen Code、TRAE）已存在各 2 份独占 workflow 文件；**编写/YAML 解析通过不等于托管 CI 执行通过**。其他目标未因清单要求补建工作流。
+- 部分工作流有候选发布分支，但未配置/验证完整远端环境审批，也未实际发布。现有 OpenCode 发布机制与本轮新候选分别看待。
+- 多个宿主的下载/安装实验受网络吞吐、TLS 或获取不完整影响；这是验证环境缺口，不是宿主能力否定。部分下载不可当作可执行成品。
+- UI 文档后续修正并不一定已进入之前的本地归档；重新分发前应从审核过的同一版本重建并核对文档、包和校验和。
+- 根统一 CLI/exports/安装流程尚未集成新增宿主。独占脚本可运行，不代表普通用户已得到统一产品入口。
+
+## 5. 各宿主的能力、方案、价值与跟进卡
+
+### 5.1 OpenCode
+
+**范围与投入：** 既有 1.x/2.x；本轮研究 2.4.2。既有链路/修复：优先推进；原生协作迁移与 V2 GUI 扩展：有限验证。
+
+- **宿主原生能力：** Server 插件可转换 Agent/Tool 并使用会话 hooks/API；2.x 原生 subagent 支持后台任务、结果通知与跟进。桌面可选择 Agent、管理插件、查看子任务；GUI SDK 可扩展面板/设置页，但仍为实验性接口。
+- **CrewBee 适配方案：** 保留既有双版本适配和资产加载链，修复委派状态与父会话边界；将后续原生 subagent 迁移作为独立实验。优先复用原生选择/观察界面，必要时验证宿主内最小 Team 编辑页，不建设独立运行时。
+- **目标用户与增益：** 已有 CrewBee 用户可直接受益于 Team 复制、项目覆盖、规范角色身份与权限/委派边界；本轮修复了中间回复误判完成、跨父会话查询/取消和终态被迟到事件覆盖等实际问题。任务质量与成本改善未测。
+- **主要缺口：** 当前仍覆盖部分原生工具，未完整继承原生通知/跟进交互；桌面子会话状态栏不是聊天输入框。GUI 往返、强制 review、跨进程恢复均未验收。宿主包下载失败不表示接口不支持。
+- **下一步：** 先审阅已有修复并对完整的官方 1.18.29/2.x 宿主包做隔离加载；随后比较原生 subagent 与当前实现的目标限制、通知、取消/恢复。GUI 只做源资产无损保存与刷新小实验。
+- **继续/退出判据：** 已修复的兼容路径通过真实加载；迁移后不丢 Team 边界且保留原生交互。GUI 能保存定制、拒绝陈旧覆盖并精确加载后再增加字段。
+
+负责人：`opencode` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/integration-requests.md)。
+
+### 5.2 Codex
+
+**范围与投入：** 历史 CLI 0.146.0。当前按用户要求暂停本机接入与验收，仅保留项目内开发；IDE/云端后置。
+
+- **宿主原生能力：** 原生 TOML 自定义角色、Skills、并行子 Agent、会话交互与 Hooks；子 Agent 继承父会话权限/provider/MCP。插件技能分发与项目角色注册不是同一机制。
+- **CrewBee 适配方案：** 公共加载链生成角色 TOML 与 Leader Skill；当前 guidance 模式显式保留未兑现诊断，strict 对不兼容资产阻断。优先复用原生技能/插件/会话界面，尚不增加安装器或 UI。
+- **目标用户与增益：** 面向已有多 Team 或跨宿主资产的作者，统一政策、角色、项目覆盖、来源摘要与变化校验；只有少数 Codex 角色的用户通常无需额外转换。
+- **主要缺口：** 公共 validator 要求工具/权限声明，但角色文件不能等价实现逐角色约束，现有 Team 尚不能通过本原型 strict 路径。真实角色选择、成员线程和权限未验收；不能以技能发现证明 Team 运行。
+- **下一步：** 仅在项目内维护方案与源码；不构建、打包、安装、运行宿主探针/resume/登录预检或模型/GUI 验收。无需用户登录，旧实验授权不再作为恢复依据；恢复须有新的明确安排。
+- **继续/退出判据：** 权限语义可解释且用户场景接受，定制准确生效，维护成本确实下降；否则保留导出实验，不扩大发布。
+
+负责人：`codex` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/integration-requests.md)。
+
+### 5.3 Claude Code
+
+**范围与投入：** CLI 实验目标 2.1.319；非已测最低版本。CLI：有限验证；Desktop/IDE/云端运行适配：后续阶段。
+
+- **宿主原生能力：** 原生主/子 Agent、后台任务、恢复、SendMessage、插件、Hooks/Mods；插件 Agent 与项目 Agent 字段能力不同，实验 Agent teams 另行处理。
+- **CrewBee 适配方案：** 投影为原生 Agent 插件和入口 Skill，使用插件 PreToolUse 策略检查工具/委派边界；不创建替代调度器。GUI 用于插件和任务管理，Team 定制优先对话辅助源资产变更并审阅差异。
+- **目标用户与增益：** 把跨项目重复使用的职责、协作目标、审查标准和完成约定维护为一套可验证资产；比散列原生 Agent 更易维护的实际优势仍待对照实验。
+- **主要缺口：** Hook 的身份、覆盖范围、禁用/超时与新增工具会影响约束；当前只读示例可投影，完整内置 Coding Team 附件未绑定。旧 /agents 创建向导不是当前通用入口。
+- **下一步：** 先在固定 CLI 上做 plugin validate/发现检查，再用相同任务比较原生 Agent 与 CrewBee 插件；验证并行、消息、审查、取消及越界拦截。
+- **继续/退出判据：** 真实角色/Hook 生效，Team 更新只改一份源且路径成本合理；若必须重复维护或 Hook 无法兑现必要边界，暂缓扩展。
+
+负责人：`claude-code` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/integration-requests.md)。
+
+### 5.4 WorkBuddy
+
+**范围与投入：** 桌面专家团；本机进程 5.12.1，非兼容承诺。专家团：有限验证。
+
+- **宿主原生能力：** 原生专家团格式含主理人、成员、Skills、连接器和展示信息；有原生协作及专家中心。国内文档有“我的专家”创建/修改对话及创建专家团入口；工具权限由平台分配。
+- **CrewBee 适配方案：** 导出原生专家团 ZIP，优先沿原生创建/管理/选择路径验证已有 Team 的接纳方式。保留展示元数据映射与能力诊断，不用私有数据库补接入。
+- **目标用户与增益：** 面向长期维护行业方法的 Team 作者，复用领域流程、角色分工和版本，提供完整性与迁移损失检查；普通用户直接选原生专家团可能更省事。
+- **主要缺口：** 创建入口不等于已有包能导入、完整字段能编辑或修改能回写；开发规范与官方模板 settings 文件名冲突。逐角色权限、模型和路由不能全部兑现，当前预览包不可发布。
+- **下一步：** 验证现有自定义 Team 能否通过官方入口导入或准确创建、保存、选用和更新；检查可导出结果及未知字段保留，再考虑真实协作。
+- **继续/退出判据：** 原生路径精确保留方法与定制；仅根据描述生成近似专家不算精准适配。若没有合理管理/往返机制，转后续阶段。
+
+负责人：`workbuddy` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/integration-requests.md)。
+
+### 5.5 DeepSeek Harness
+
+**范围与投入：** Web；固定源码 841f76d…；0.2.3-alpha.3。Web：有限验证；Desktop/SDK/ACP：后续阶段。
+
+- **宿主原生能力：** Cordis 插件、Agent presets、scope/tool guard、子 Agent activation、同树通信/恢复、共享任务板。Preset 卡片只读查看；Creator 对话创作；官方插件配置页有扩展机制。
+- **CrewBee 适配方案：** ESM Cordis bundle 注册 preset 和提示词，薄层调用原生启动、消息与中断；Owner 中转和显式直连按 Team 角色关系检查。UI 优先 Plugins/Creator，最小嵌入配置表单仅作后续验证候选。
+- **目标用户与增益：** 已有 CrewBee 资产跨宿主复用，保留 Team revision 与协作边界；原生已具备 Team/任务板/Creator，不应重复开发这些基础设施。
+- **主要缺口：** 开发者预览 API 可能变化；当前只接受受限工具语义，完整 Coding Team 未映射。已复用现有 Node 24.22.3 完成原生加载与可编辑 profile 保存，环境阻塞已解除。四角色逐条更新非原子事务，原生副本修改不等于 CrewBee 文档回写；模型行为、GUI、正式分发路径仍需验证。
+- **下一步：** 本轮完整新 revision 升级、显式冲突保留、冷启动及回滚已完成，最终候选已重建校验。下一阶段验证 GUI 与真实模型协作，并决定单一编辑源/显式回写契约；当前保留阻塞，不重复获取环境或把试验合并器扩成产品。
+- **继续/退出判据：** 真实原生 API 接线可靠，用户能识别 Leader/成员与源版本，保存不丢字段；真实并行/消息/恢复通过后再扩大投入。
+
+负责人：`deepseek-harness` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/integration-requests.md)。
+
+### 5.6 Kimi Code
+
+**范围与投入：** CLI 2.8.1；Desktop 1.5.1 UI 单独调研。CLI：有限验证；Desktop/VS Code/Web：后续阶段。
+
+- **宿主原生能力：** Markdown 主/子 Agent、插件、后台并行、任务观察/停止和续接；权限与身份有发现优先级。Desktop 提供插件管理、全局指令文本和任务 GUI；Tower 是另一个实验模式。
+- **CrewBee 适配方案：** 输出原生 Agent/插件包、显式工具绑定和内容校验；保留 base prompt，使用原生后台 Agent。普通用户定制优先对话草稿与差异审阅，文件编辑为高级入口。
+- **目标用户与增益：** 已有 CrewBee 用户可把多项目审查与交付方法跨宿主复用；纯 Kimi 用户维护少量原生 Agent 时收益有限。
+- **主要缺口：** 插件为用户作用域且优先级低，项目同名遮蔽、重装和 /new 默认角色带来成本；不兼容附件/模型规则会拒绝。Desktop 指令文本框不是 Team 编辑器。
+- **下一步：** 取得完整固定版本 CLI 后确认加载/角色选择/同名遮蔽，再验证原生后台协作；Desktop 原生管理与保存往返只做调研，不外推 CLI 结果。
+- **继续/退出判据：** 同一 Team 的两次定制正确生效，加载来源可解释，用户维护步骤减少且边界真实兑现。
+
+负责人：`kimi-code` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/integration-requests.md)。
+
+### 5.7 Qwen Code
+
+**范围与投入：** CLI/Web Shell v0.29.0 研究基线。CLI/Web Shell GUI 候选：有限验证；Desktop 安装版/IDE/云端：后续阶段。
+
+- **宿主原生能力：** Extension Agents、原生 /coordinate、Agent Team 并行与 send_message、Agent View；需注意实验开关。固定 v0.29.0 源码已确认 Web Shell Agent 编辑及 Squad 的 Leader/成员/角色表单；扩展 Agent 只读。Squad 的 agentCollaboration 开关与现有 CLI 切片的 agentTeam 不同。
+- **CrewBee 适配方案：** 生成 Extension、角色 Markdown、Team 入口命令和显式 binding；当前主会话约束为提示，成员使用原生工具范围。将 Web Shell 表单及 Squad 到 CrewBee Team 的差异作为下一项小实验，不直接承诺双向同步。
+- **目标用户与增益：** 持久保存跨项目工作方法和严谨能力诊断；一次性多人调查原生 /coordinate 已能完成。UI 如能复用，可减少目前重新导出/安装成本，但尚未证明。
+- **主要缺口：** 完整 Coding Team 的工具/模型/附件不能无损映射；角色边界非全面强制。Squad 不等于含 policy/review/completion 的 CrewBee Team；插件角色只读可能迫使创建本地副本。
+- **下一步：** 按已查源码在隔离 Web Shell 验证可编辑来源、保存与 reload，再试“源 Team→原生角色/Squad→单字段定制→保留源信息”。取得宿主后做 CLI 加载与消息实验。
+- **继续/退出判据：** UI 可以自然定制且不产生双份配置漂移，或有清晰低成本的单向方案；运行与维护增益成立才提升优先级。
+
+负责人：`qwen-code` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/integration-requests.md)。
+
+### 5.8 CodeBuddy Code
+
+**范围与投入：** Windows CLI/HTTP 2.187.0；CLI 插件切片有限验证；Web UI/Mods/CD 和完整 Team 往返暂缓。
+
+- **宿主原生能力：** 插件、Agents、Skills、Hooks、Agent Teams、共享任务与消息。Web UI 有插件、主 Agent 管理/AI 创建、同事/频道与任务视图，Mods 提供官方 UI 扩展。
+- **CrewBee 适配方案：** 保留原生 CLI 插件投影与 SessionStart/PreToolUse Hook；暂不建设 Mods 表单。项目普通角色保存后正常重启并核对来源是已测刷新路径，不承诺热更新或自动双向回写。
+- **目标用户与增益：** 小团队反复使用同一审查分工，统一 policy/角色/目标关系并拒绝不兼容绑定；原生已有 Agent Teams，单次多人工作不构成新增价值。
+- **主要缺口：** 插件 enabled/4 Agent 重载已实测，但插件 Leader 重启后仍未进入主角色目录；普通 mainAgent 能力不能外推插件。settings 普通键正常，主角色 dotted key 返回 404。Hook 身份不足以证明成员消息 ACL，模型协作/原生 GUI/单一编辑源往返均未验收。
+- **下一步：** 生成产物/预检支持边界、直接子进程隐藏及 preview.2 包检查已收口。只有公开插件主角色绑定/保存契约可形成合理用户路径才恢复 Web UI；新包未来须单独做宿主验收，不借用旧包结果，不要求登录修复机制缺口。
+- **继续/退出判据：** 原生用户路径减少维护负担，角色与权限有真实证据；不能可靠绑定或需私有存储操作则暂缓。
+
+负责人：`codebuddy-code` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/integration-requests.md)。
+
+### 5.9 Cursor
+
+**范围与投入：** 编辑器/CLI；Customize 3.9 等 UI 证据单列。编辑器/CLI：有限验证；Projects/cloud：后续阶段。
+
+- **宿主原生能力：** 原生插件、Skills、自定义 subagents、并行与任务观察；Customize 统一管理。Projects 已有 coordinator/worker、任务组织及特定范围直连，不应归为 CrewBee 新能力。
+- **CrewBee 适配方案：** 投影为插件或项目 assets，Leader 入口 Skill/Custom Mode，保留原生 Task；来源快照、冲突预览、模型/只读映射。优先原生 Customize 与观察 UI，完整 Team 定制走源资产辅助创作。
+- **目标用户与增益：** 跨项目维护领域方法、角色分工与审查标准，提供准确身份和安装冲突检查；尚未证明比原生插件减少实际交接遗漏。
+- **主要缺口：** 现有 strict 因 Team 边界未强制而拒绝；advisory 不能冒充 ACL。Projects 的通信未被当前切片接入；GUI 编辑投影不能自动回写 Team。
+- **下一步：** 在可用编辑器确认原生入口与定制生效，再验证两成员、独立审查、人工中止和恢复；对比导出/审阅步骤与原生维护方式。
+- **继续/退出判据：** Team 稳定生效、用户干预自然且减少重复配置；若只是额外提示层或持续修补配置，转后续阶段。
+
+负责人：`cursor` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/integration-requests.md)。
+
+### 5.10 Gemini CLI
+
+**范围与投入：** v0.71.1；预览能力按版本核对。CLI：有限验证。
+
+- **宿主原生能力：** Extensions 可分发 agents/commands/Skills/Hooks/Policy；原生调度可并发，成员独立上下文。当前研究版本没有可依赖的成员邮箱/再委派路径。
+- **CrewBee 适配方案：** Extension 投影、Owner 中转、只读工具集合、BeforeTool 与 Policy 检查；保持一个显式选用 Team，不伪造直连。复用 /agents config 的终端配置及原生观察。
+- **目标用户与增益：** 反复开展仓库研究、交叉核验和独立审查的团队，统一方法与转换损失检查；并行能力本身已由宿主提供。
+- **主要缺口：** 网页与版本源码调用接口有差异；主会话约束、Hook 身份/失效、权限覆盖未实测。当前完整 Coding Team 不能直接转换；无 GUI Team 编辑器证据。
+- **下一步：** 先无凭据加载 Extension/全部角色/Hook/Policy；再验证 Owner 中转、两成员实际重叠、审查与取消。单独核查 /agents config 的 override 是否导致源与运行配置分叉。
+- **继续/退出判据：** 定制/来源精确且用户能解释 overrides，约束不静默丢失，复用收益大于安装维护成本。
+
+负责人：`gemini-cli` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/integration-requests.md)。
+
+### 5.11 GitHub Copilot
+
+**范围与投入：** CLI 1.0.117；VS Code 与云端独立。CLI/VS Code：有限验证；GitHub 云端：后续阶段。
+
+- **宿主原生能力：** CLI 有原生 Agent、fleet、任务观察/消息和插件；VS Code 有 Agent Customizations、子 Agent 与不同配置规则；云端有仓库任务与 PR 交付，不能互相替代验收。
+- **CrewBee 适配方案：** 按 cli/vscode/cloud 分离投影；CLI 用 Agent Plugins 格式、显式工具映射和 opt-in guard；VS Code 用原生 Agent 文件和 GUI 发现/编辑入口；云端仅保留候选。
+- **目标用户与增益：** 同一 Team 在 CLI/IDE 复用角色与审查方法，降低配置漂移；云端协作是否有增益尚无证据。
+- **主要缺口：** Hook 超时 fail-open、身份与运行实例映射有条件；guard 不是沙箱。VS Code 创建入口仍打开配置文本，部分字段不会跨 harness 转发；云端需要独立权限/副作用验证。
+- **下一步：** 完成固定 CLI 的隔离加载；VS Code 验证 GUI 发现、实际 Copilot harness 字段生效和本地定制保存，再测试角色并行与交接。
+- **继续/退出判据：** 目标客户端准确应用投影、关键约束与用户介入成立；不能用 target 字段或 UI 菜单的存在替代真实运行。
+
+负责人：`copilot-cli` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/integration-requests.md)。
+
+### 5.12 TRAE
+
+**范围与投入：** 中国版桌面；文档参考 v3.4.21。中国版桌面：有限验证；国际/CLI/云端/企业分发：后续阶段。
+
+- **宿主原生能力：** 中国版单 Agent GUI 支持创建/编辑/分享，Subagent 文件承载独立成员；仅内置 Agent 调用成员。并行、成员通信和生命周期的可实现合同尚不充分。
+- **CrewBee 适配方案：** 生成 CN 成员文件和由内置 Agent 承载的 Owner 合同，明确 preview/native 边界；普通用户优先原生 GUI，宿主 GUI 副本与 CrewBee 单向投影是两条路径，不能混称同步。
+- **目标用户与增益：** 已有多项目审查 Team 的作者集中维护政策、成员与调用时机，校验输出一致性；单项目用户原生 GUI 已可能足够。
+- **主要缺口：** 自定义 CrewBee Leader 不能直接取代内置调度入口；没有官方 Team 双向机制。现有导出实验不能满足完整 Team GUI 定制目标，海外字段合同仍不充分。
+- **下一步：** 按 host-acceptance.md 验证 CN 的成员发现、内置 Owner、GUI 定制保存和升级保留；如需越过公开接口才能组队，降为后续阶段。
+- **继续/退出判据：** GUI 与源资产边界清楚、无用户修改丢失，实际协作有价值；不得用分享链接导入证明存在机器可读 Team 往返。
+
+负责人：`trae` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/integration-requests.md)。
+
+### 5.13 Antigravity
+
+**范围与投入：** Google Antigravity App/CLI；滚动文档。App/CLI：有限验证；IDE/SDK/云端：后续阶段。
+
+- **宿主原生能力：** 原生插件、自定义 Agent、并行子会话/消息、Teamwork/Swarm；App Customizations 可检查来源与加载；MCP Apps 是官方 UI 扩展候选。
+- **CrewBee 适配方案：** 严格投影原生 Agent 插件，以四角色只读 Audit Team 做实验；复用原生并行和观察，不新增消息代理。App 原生管理优先，MCP Apps 编辑页仍需验证实际文件桥接。
+- **目标用户与增益：** 已有 CrewBee 用户跨宿主复用专项审查标准、定制版本与损失诊断；原生 Teamwork 已涵盖编排/审核，不能仅为多 Agent 增加一层。
+- **主要缺口：** 消息与 review 主要是提示约束，必须强制路由的 Team 拒绝。完整 Coding Team 不兼容；CLI/插件 validate 未执行，UI 的来源列表不等于编辑表单。
+- **下一步：** 先官方插件校验与 App/CLI 角色发现；比较原生插件维护和 CrewBee 复用成本。UI 仅核对原生创作/扩展能否保存准确字段。
+- **继续/退出判据：** 独立角色被准确使用、真实并行/审查/介入与定制升级成立；没有明显收益或依赖非公开接口则暂缓。
+
+负责人：`antigravity` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/integration-requests.md)。
+
+## 6. 公共问题与依赖：先解决语义，再增加入口
+
+下列是跨宿主重复出现的需求；C07/C08 已在 2026-11-29 由主 session 独立复现并实施局部兼容修复，其余仍为候选。公共需求统一评估，不让各宿主复制 loader/schema。
+
+| ID | 问题/依赖 | 依据与影响 | 控制动作与放行条件 |
+| --- | --- | --- | --- |
+| C01 | 显式、宿主无关的 Team 来源与完整加载 | 多个适配只加载一个显式目录；现有默认来源仍偏 OpenCode | 先复用当前 loader；在真实复用场景成立后增加显式来源/严格加载选项，保留 OpenCode 默认兼容 |
+| C02 | 约束强度与宿主继承语义 | Codex strict 被逐工具权限语义阻断；其他宿主区分原生、Hook、提示约束、不支持 | 先决定 required/advisory/inherit 是否为产品允许模式；不得为使导出成功而全局放宽 validator |
+| C03 | 工具、模型与附件绑定 | Coding Team 带有 OpenCode 工具/skills/hooks/memory/instructions 等引用 | 统一描述意图与实际宿主绑定，缺失明确报错；仅在验证需要时抽公共接口 |
+| C04 | 最终来源与版本证据 | 内容哈希已普遍实现，但不能解释每段合并结果的真实来源 | 来源应随公共合并结果产生；区分源版本、适配器版本、宿主版本、产物摘要；避免输出私人绝对路径 |
+| C05 | 委派边与通信边不同 | defaultConsults/defaultHandoffs 不自动等于 SendMessage ACL；角色名也不是运行 session ID | 分别表达允许委派、消息路由、实例身份、强制程度；不先造通用消息总线 |
+| C06 | UI 编辑源与无损保存 | 13 个目标都缺完整 CrewBee GUI 往返验收 | 定义单一编辑源、显式导入、字段保留与冲突流程；原生格式不可表达的 Team 字段不能洗掉 |
+| C07 | 公共 Markdown 正文消费诊断 | 主 session 已复现正文丢弃/重复 key 覆盖；可选 strictBody 诊断已实现 | 公共 7 项回归通过；Copilot 接入及 9 项契约通过。默认兼容，调用者必须处理返回 issues，不声称自动无损转换 |
+| C08 | 公共保留键一致性 | agent_runtime.$default 错误拒绝已独立复现并修复 | 公共回归和 tsc 通过；Gemini 显式角色覆盖定向回归通过，其他位置仍拒绝非法保留键 |
+| C09 | 普通用户统一入口与成熟度 | 新适配主要是独占 CLI；HostCapabilityContract 的布尔值不足以表达验证等级 | 真实用户路径成立后再接入统一 export/inspect/doctor；能力声明保留客户端、版本及证据范围 |
+| C10 | 发布隔离与兼容门 | 现有 OpenCode 发布链与多套候选工作流并存 | 先审查根发布包是否会误带实验适配、触发未验收入口；候选不等于正式支持，不因有脚本就发版 |
+
+来源：[Codex 请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/integration-requests.md)、[Claude 请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/integration-requests.md)、[Copilot 请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/integration-requests.md)、[Gemini 请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/integration-requests.md)、[OpenCode 请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/integration-requests.md)，其余链接见各卡片。
+
+### 真实验证的共同最小场景
+
+| 步骤 | 需要留存的证据 | 不能作为替代的证据 |
+| --- | --- | --- |
+| 复制/定制 Team | 来源、角色 ID、修改 diff、源版本/摘要；优先原生 UI | 仅有模板文件或设计截图 |
+| 保存并准确加载 | 实际选中角色、定制内容、来源优先级、刷新/新会话行为 | 仅能生成配置或发现一个 Skill |
+| 两成员并行 | 独立运行 ID、开始/结束或重叠时间证据 | 顺序脚本、多角色文本、Promise mock |
+| 定向通信/交接 | 发件/收件实例、内容、时序、Owner/直连策略 | 角色名、提示词宣称或工具声明 |
+| 独立审查/用户介入 | 独立 Reviewer 会话、真实证据、用户纠正/停止的结果 | Owner 自称已审查或任务卡显示完成 |
+| 负向与恢复 | 越界/写入拒绝、取消确认、失败/恢复上下文边界 | 单元测试的模拟拒绝或旧 task ID |
+| 再编辑/升级 | 用户定制与未知字段保留、冲突展示、回退结果 | 输出目录拒绝覆盖、仅 SHA-256 一致 |
+| 对照价值 | 同一任务原生方案 vs CrewBee 的配置步骤、重复修改点、交接遗漏、恢复负担 | 宿主热度、Agent 数量、已有代码量 |
+
+对照实验不预设 CrewBee 一定更优。普通单宿主用户与已有跨宿主 Team 用户应分别评估。
+
+## 7. 待办控制表
+
+### 本轮执行令：原生用户闭环优先（2026-11-28）
+
+用户已确认按上述优先级推进。已向 sessions.json 中全部 13 个既有 session 成功发送本轮任务，未重复创建 session。下表是执行焦点与下发状态，不代表实验完成；各项上轮证据仍见第 4、5 节。
+
+初次下发时的历史快照（非当前状态，最新见第 0 节）：13 个 session 的轮次均为 inProgress，已开始环境检查或隔离实验。早期反馈中，Antigravity 找到运行中的 App（此前仅 CLI 不在 PATH）；Claude Code、CodeBuddy Code、Cursor 仍有客户端获取/发现缺口。这些是执行中线索，尚不改变正式支持或价值结论，最终以本轮 status.md 的 G1–G6 证据为准。
+
+A 为既有用户维护优先；B1/B2 为本轮最值得解除的运行与 UI 不确定性；C 只做有边界的机制/价值实验。B 类仍是有限验证，不等于正式支持或全面开发优先级上调。13 路可同时回报，但不会同时扩大实现。
+
+| 负责人 | 验证顺序/投入 | 本轮具体任务 | 本轮状态 |
+| --- | --- | --- | --- |
+| OpenCode（opencode） | A 既有用户优先 | 复核已有修复并做真实原生加载/运行回归；验证原生 subagent 通知、跟进和用户介入。Team GUI 只沿官方实验 GUI SDK 做最小编辑保存实验，不建设独立 Studio。保持现有包名和用户安装更新路径。 | 已下发，待本轮证据回报 |
+| Claude Code（claude-code） | B1 运行闭环优先 | 优先真实插件发现、角色精确选择、Hook 作用范围及两成员独立审查。核实当前原生 UI/对话修改源资产的最短路径；不要把旧 /agents 创建向导当作当前机制。 | 已下发，待本轮证据回报 |
+| Codex（codex） | 历史 B1；现暂停本机接入与验收 | 历史发现/源资产校验证据保留；仅项目内开发，不执行旧运行闭环任务、构建、安装或登录 | 用户明确暂停；无需登录/配合验收 |
+| Qwen Code（qwen-code） | B2 原生 UI 闭环优先 | 首选 Web Shell 的 Agent/Squad 表单；分别验证文件型 Agent、workspace roster、Squad 的保存、reload 与实际作用域。插件 Agent 只读时判断本地副本是否造成重复维护；区分 agentCollaboration 与 agentTeam，不把两套对象当成同一协议。 | 已下发，待本轮证据回报 |
+| CodeBuddy Code（codebuddy-code） | B2 原生 UI 闭环优先 | 首选官方 Web UI 的 Agent 创建、插件管理和任务入口，核实保存作用域与插件 Leader 实际发现；只有原生编辑不足且有明确价值，才做官方 Mods 最小编辑/差异页实验。CLI Teams、Web Jobs、Agent Home 分开验证。 | 已下发，待本轮证据回报 |
+| WorkBuddy（workbuddy） | B2 原生 UI 闭环优先 | 首先证明现有 CrewBee Team 能通过官方专家/专家团入口精确导入或创建、保存、选用、修改和更新；对话生成近似专家不算精准加载。如果没有合理导入/更新机制，明确暂缓，不扩大 ZIP/代码开发。 | 已下发，待本轮证据回报 |
+| DeepSeek Harness（deepseek-harness） | C 有限验证 | 只解除一个关键不确定性：真实插件/preset 加载及官方 Creator/配置页保存的衔接。开发者预览 API 变动和原生已有团队功能纳入成本比较；没有明显资产复用价值则暂缓。 | 已下发，待本轮证据回报 |
+| Kimi Code（kimi-code） | C 有限验证 | 优先验证插件角色发现、同名遮蔽与两次定制正确加载；Desktop UI 不外推 CLI 结果。若为少量 Agent 增加重复安装/维护成本，暂缓扩大。 | 已下发，待本轮证据回报 |
+| Cursor（cursor） | C 有限验证 | 验证原生 Customize/插件发现到准确角色执行的最短路径，检查本地定制升级是否保留；Projects/cloud 不扩大。严格边界不能兑现时说明或拒绝，不能称已支持。 | 已下发，待本轮证据回报 |
+| GitHub Copilot（copilot-cli） | C 有限验证 | 只选一个最可验证入口完成最小闭环；CLI 与 VS Code 分别记录，优先确认 Customizations 编辑后的实际字段与角色生效。云端暂缓；文本配置入口不能称完整 Team GUI。 | 已下发，待本轮证据回报 |
+| Gemini CLI（gemini-cli） | C 有限验证，复杂通信暂缓 | 验证一个 Owner 中转的研究/独立审查 Team 及 /agents config override 与源资产修改的关系。没有成员邮箱/再委派机制就不要扩建复杂通信；无合理自然路径则暂缓。 | 已下发，待本轮证据回报 |
+| TRAE（trae） | C 有限验证，完整 Team 谨慎 | 只验证中国版公开入口：单 Agent GUI、成员文件、内置 Owner 能否形成准确且可维护的 Team。不能通过公开接口实现 Leader/通信/更新闭环，完整 Team 适配暂缓；不逆向私有存储。 | 已下发，待本轮证据回报 |
+| Antigravity（antigravity） | C 有限验证，先证明增益 | 原生 Teamwork/Swarm 已具备编排，先比较专业审查资产复用的增益，再做官方插件加载与最小定制更新实验。若只是重复原生能力，暂缓；不新建通信代理或独立 UI。 | 已下发，待本轮证据回报 |
+
+统一验收与证据：
+
+| 关卡 | 必须观察的结果 | 不足以通过的证据 |
+| --- | --- | --- |
+| G1 原生接入 | 固定版本真实宿主通过官方入口发现并加载插件/Team/角色，来源明确 | 只生成文件、离线格式校验、安装包存在 |
+| G2 人类定制 | 沿真实 UI 复制、编辑和保存；记录字段、作用域、源资产与宿主副本。无表单时记录官方扩展或对话辅助路径及实际限制 | 插件列表、任务观察界面、近似对话生成被称作完整 Team 编辑器 |
+| G3 准确执行 | 独特定制值能追溯到实际角色和版本，执行行为符合配置；验证两个独立成员、交接、独立审查的实际支持范围 | 技能发现、提示中自称某角色、模拟并行 |
+| G4 修改生效 | 一项角色内容和一项 Team 规则修改后重新加载，新值实际生效 | 文件发生变化但宿主仍加载旧缓存或另一份同名配置 |
+| G5 升级保留 | 隔离 v1 定制→v2 默认值升级→冲突处理/重载→回滚；用户改动、未知字段与原文保留；冲突明确展示且不静默覆盖 | 只测试空目录安装或拒绝覆盖，未测试升级与冲突 |
+| G6 实际增益 | 同任务比较原生直接使用与 CrewBee 的步骤、重复修改点、维护负担和产出；分别判断原生用户与已有 Team 用户 | 热度、Agent 数量、已有代码量或“可接入”本身 |
+
+各 session 在自己的 status.md 增加“原生用户闭环验证轮次 2026-11-28”，逐项标记 **通过/失败/受限/未验证**，给出具体版本、入口/命令、证据路径和原因。G2 的受限路径不能被写成“原生 GUI 完整 Team 配置已通过”，CLI 结果也不外推 Desktop/IDE。
+
+决策规则：
+
+- **继续适配**：原生结合机制可成立且对目标用户有实际增益，推进该范围的最小适配；未通过关卡仍保留，不据局部成功承诺全功能支持。
+- **暂缓**：缺少合理公开结合机制、必须依赖私有存储或反复绕接口，或对照实验没有维护/任务收益。记录失败原因、适用范围和具体重启条件，保留已有成果。
+- **待验证**：因客户端、网络、登录、模型或公共依赖无法完成真实实验。记录所需动作与已完成部分，不把环境阻塞解释成平台不支持或 CrewBee 无价值。
+- 不预设每个宿主都必须做完完整闭环：发现根本机制不成立即可停止扩展；没有新增证据不反复下载或重跑测试。
+- 本轮使用临时工作区/配置根，不改真实用户配置；没有授权不提交、推送、发布、外部业务写入、购买或处理密钥。保持现有安装更新路径，不进行未经验证的包身份迁移。
+
+主 session 负责收集本轮结果、维护本页状态并处理必要的公共依赖；宿主 session 不编辑本页或 sessions.json，避免并行覆盖。旧待办 F01–F09 继续保留，但执行顺序以本轮关卡和分组为准；打包/CD 扩展不抢在真实用户路径验证之前。
+
+
+这一表是跟进顺序，不是授权自动发布或承诺完成日期。
+
+| ID | 负责人 | 下一步 | 当前状态/依赖 | 完成判据 |
+| --- | --- | --- | --- | --- |
+| F01 | 主 session + 各宿主 | 持续将新 UI 证据同步到状态/方案和本页 | 本轮最新 Qwen/OpenCode 修正已纳入；后续变更按差异记录维护 | 能力、当前实现和优先级表述一致；每项有来源 |
+| F02 | OpenCode | 保留 2.4.1 加载及 G5 证据，后续补目标版本矩阵 | 限定 G1/G4/G5 已通过；本轮脚本隐藏修复完成。其他版本取包失败不重复尝试 | 对新增版本/候选单独记录实际加载；不重复既有通过实验 |
+| F03 | Codex | 仅保留项目内方案/源码维护 | **暂停本机接入与验收**；不构建、安装、登录预检或恢复旧实验 | 无需用户动作；恢复须新的明确安排，历史证据不冒充完整运行通过 |
+| F04 | Qwen Code、CodeBuddy Code、DSH、OpenCode | 各自核实原生表单或官方 UI 扩展的最小保存路径 | UI 候选优先核验，不等于全面开发优先级提升 | 一个定制字段能保存、追踪、刷新且不破坏源资产 |
+| F05 | WorkBuddy、TRAE | 判断原生创建/修改与已有 Team 资产能否合理衔接 | 有原生创作入口，导入/完整回写存在缺口 | 不依赖私有数据库，不产生未声明副本/漂移 |
+| F06 | 各有限验证 session | 先宿主无凭据加载，再选择一个真实任务对照 | 记录环境、版本、账号/模型调用范围后安排 | 共同场景证据齐全，能得出增益或暂缓结论 |
+| F07 | 主 session + 相关宿主 | C07/C08 公共修复及按需接入 | **本轮完成**：公共原 7 项沿用，新增配置库透传 2/2 与 tsc 通过；Codex 10 项、Claude 6 项定向回归通过。Copilot/Gemini/DSH 前轮结果沿用 | 严格正文诊断可从单目录或配置库入口选择启用；非法内容不可静默导出，默认兼容保持。不为暂缓目标无差别扩建 |
+| F08 | 主 session + 发布负责人 | 审查候选产物/工作流与根发布链边界 | 全部新候选未实际发布；多数真实验收未通过 | 没有把实验适配、旧文档或未测范围当成正式支持 |
+| F09 | 主 session | 按价值与体验证据收敛下一批实际开发目标 | 不再默认 13 路同时扩大实现 | 每个保留目标明确用户、价值、自然入口、成本与退出条件 |
+
+### 最新同步与剩余验证记录
+
+- **Qwen Web Shell/Squad（已同步）：**最新 research/design/status 已补充固定源码、字段、保存与刷新。Web Shell GUI 路径列为有限验证候选；workspace roster、Squad 与文件型 Agent 不是同一对象，agentCollaboration 与 agentTeam 开关不同。保存文件也可能 reload 失败，Companion 还隐藏部分入口；这些均须真实客户端验收，当前没有 CrewBee GUI 回写。
+- **OpenCode Desktop GUI（已同步）：**最新 design/status 均已将官方实验性 GUI 最小编辑扩展改为有限验证，既有链路修复仍优先推进，独立 Studio/成员直连仍后置。此变化是原生结合机制的新证据，不代表 GUI 已实现或已验收。
+- **UI 更新与旧归档：**多个负责人本轮只改调研/设计文档，未重打包。旧包内说明可能仍要求手改文件，不能用旧归档展示新的用户路径。
+- **线程结束与任务完成：**session 回复完成，通常只表示本轮有限实验/文档修正结束；不得自动推进到“正式支持”或“可发布”。
+
+## 8. 更新规则与交付门
+
+维护方式：
+
+1. 各宿主把事实、测试命令/结果、版本、原生产物和 UI 证据写回自己的 status/research/design；不让主控制页成为唯一证据。
+2. 主 session 读取变化，更新本页的优先级、下一项实验、阻塞和账本；记录日期与改变决策的证据。线程列表从 sessions.json 取，不重复建同目标 session。
+3. 分项新增证据与本页不一致时，标“待同步”，核查后修正；旧研究版本、旧哈希和失败记录保留在分项文档，不覆盖历史来制造全通过。
+4. 降级时写具体理由及重启条件；已有原型保留。上调时需提供相对于原生方式的价值及自然用户路径证据。
+5. 没有新证据，不重复跑全套测试或反复下载宿主；本页更新不触发远端 CI、安装、发布或后台监控。
+
+正式支持前至少需要：范围/版本明确、核心 Team 定制正确应用、真实原生协作与必要边界通过、用户路径可完成、更新不丢定制、产物和文档一致。若只能支持资产导出或提示约束，应以该范围交付，不能使用“全功能 Harness 适配”标签。
+
+发布另行检查：干净可审阅候选、匹配证据、实际托管验证、审批与分发渠道、版本/回滚策略及用户授权。本轮没有执行提交、推送、上传市场或实际发布。
+
+## 9. 本次整理记录
+
+- 2026-11-28：建立本控制面，汇总 13 个宿主的能力、价值、方案、UI、验证、分发和下一步。
+- 2026-11-28：按用户确认启动原生用户闭环验证轮次，13 个既有 session 均已成功下发任务；增加 A/B1/B2/C 验证焦点、G1–G6 关卡与继续/暂缓/待验证判据。本次下发不代表实验已完成。
+- 初次整理仅编辑控制文档与总索引；2026-11-29 追加执行收敛与公共 C07/C08 修复。保留所有宿主并行修改，未提交、推送或发布。
+- 首次文档完整性检查覆盖 13 个目标、13 张跟进卡及 150 处相对文件链接；2026-11-29 的新结果、公共测试和用户阻塞已在第 0 节单列，历史离线结果不冒充真实协作/GUI 验收。
