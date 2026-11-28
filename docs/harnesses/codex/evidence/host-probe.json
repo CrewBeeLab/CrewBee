@@ -1,0 +1,13 @@
+{
+  "host": "codex-cli 0.146.0",
+  "platform": "win32",
+  "checkedAt": "2026-11-28T15:16:56.542Z",
+  "configRead": true,
+  "skillDiscovered": "crewbee-coding-team",
+  "modelCalls": 0,
+  "nativeRoleSpawnVerified": false,
+  "parallelExecutionVerified": false,
+  "permissionIsolationVerified": false,
+  "methods": ["initialize", "config/read", "skills/list"],
+  "note": "Summary of isolated real host probe; no authentication data or absolute local paths retained. Role spawning and collaboration were not tested."
+}
