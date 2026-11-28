@@ -14,7 +14,7 @@ export const BUILTIN_CODING_TEAM_FALLBACK_TO_HOST_DEFAULT = true;
  * Current config version for crewbee.json. Bump this when adding new fields
  * so that existing user configs get auto-migrated with new defaults.
  */
-export const CREWBEE_CONFIG_VERSION = 2;
+export const CREWBEE_CONFIG_VERSION = 3;
 
 export const BUILTIN_CODING_TEAM_AGENT_MODELS: Record<string, string> = {
   "coding-leader": "openai/gpt-5.5",

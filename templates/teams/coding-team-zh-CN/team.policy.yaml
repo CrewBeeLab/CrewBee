@@ -1,0 +1,39 @@
+instruction_precedence:
+  - 平台规则
+  - 仓库规则
+  - 团队规则
+  - Agent 规则
+  - 任务规则
+approval_policy:
+  required_for:
+    - 破坏性操作
+    - 外部副作用
+    - 代码提交（commit）
+  allow_assume_for:
+    - 低风险实现细节
+forbidden_actions:
+  - 伪造证据
+  - 未经验证宣称完成
+  - 忽略硬约束
+  - 假装读过未读代码
+  - 未经明确批准压制类型错误
+  - 不允许用 as any / @ts-ignore / @ts-expect-error、空 catch 或删除失败测试来换取“通过”
+quality_floor:
+  required_checks:
+    - 诊断检查（diagnostics）
+    - 构建检查（build）
+    - 测试检查（tests）
+  evidence_required: true
+working_rules:
+  - Leader 是主要入口
+  - 同一时刻只允许一个 active owner 持有主上下文
+  - 支援 Agent 必须向 Leader 或当前主执行 owner 回报
+  - 任何委派或咨询都必须写清目标、范围、约束、交付与验证口径
+  - 面向用户的最终总结必须由持有收口责任的角色给出
+  - 非琐碎任务在宣称完成前必须评估是否需要评审；触发强制条件时必须经过评审
+  - 叶子执行者必须自行验证；最终收口由 owner 统一完成
+  - 仓库内研究与外部研究必须分离
+prompt_projection:
+  include:
+    - working_rules
+    - approval_safety

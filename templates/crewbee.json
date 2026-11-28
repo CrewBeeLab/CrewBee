@@ -1,5 +1,5 @@
 {
-  "config_version": 2,
+  "config_version": 3,
   "teams": [
     {
       "id": "coding-team",
@@ -49,6 +49,11 @@
       "path": "@teams/wukong-team",
       "enabled": false,
       "priority": 3
+    },
+    {
+      "path": "@teams/coding-team-zh-CN",
+      "enabled": false,
+      "priority": 0
     }
   ]
 }

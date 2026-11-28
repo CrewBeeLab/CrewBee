@@ -100,7 +100,7 @@ test("ensureCrewBeeConfigFile adds default coding-team during install mode", () 
     enabled: true,
     priority: 3,
   });
-  assert.equal(existsSync(path.join(configRoot, "teams")), false);
+  assert.equal(existsSync(path.join(configRoot, "teams", "coding-team-zh-CN", "team.manifest.yaml")), true);
 });
 
 test("ensureCrewBeeConfigFile creates crewbee.json from the packaged template", () => {
@@ -149,6 +149,9 @@ test("npm pack dry-run includes packaged config and team templates", () => {
   assert.ok(files.includes("templates/teams/general-team/team.manifest.yaml"));
   assert.ok(files.includes("templates/teams/template-team/team.manifest.yaml"));
   assert.ok(files.includes("templates/teams/wukong-team/team.manifest.yaml"));
+  assert.ok(files.includes("templates/teams/coding-team-zh-CN/team.manifest.yaml"));
+  assert.ok(files.includes("templates/teams/coding-team-zh-CN/team.policy.yaml"));
+  assert.equal(files.filter((file) => file.startsWith("templates/teams/coding-team-zh-CN/") && file.endsWith(".agent.md")).length, 8);
 });
 
 test("ensureCrewBeeConfigFile preserves existing non-object team entries while adding coding-team", () => {
@@ -181,7 +184,7 @@ test("ensureCrewBeeConfigFile preserves existing non-object team entries while a
   for (let i = 1; i < template.teams.length; i++) {
     assert.deepEqual(written.teams[2 + i], template.teams[i]);
   }
-  assert.equal(existsSync(path.join(configRoot, "teams")), false);
+  assert.equal(existsSync(path.join(configRoot, "teams", "coding-team-zh-CN", "team.manifest.yaml")), true);
 });
 
 test("ensureCrewBeeConfigFile repairs invalid config during startup mode", () => {

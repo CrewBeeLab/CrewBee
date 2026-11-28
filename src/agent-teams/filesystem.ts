@@ -471,9 +471,13 @@ export function ensureCrewBeeConfigFile(input: {
   const configRoot = input.configRoot ?? resolveOpenCodeConfigRoot();
   const configPath = resolveCrewBeeConfigPath(configRoot);
 
+  // Also provision new or missing assets for existing installations. force:false
+  // preserves user-edited files; config migration separately registers new
+  // optional Teams without enabling them. Dry runs never create asset files.
+  ensurePackagedTeamTemplates(configRoot, input.dryRun);
+
   if (!existsSync(configPath)) {
     if (!input.dryRun) {
-      ensurePackagedTeamTemplates(configRoot);
       writeCrewBeeConfig(configPath, createDefaultCrewBeeConfig());
     }
 
@@ -491,7 +495,6 @@ export function ensureCrewBeeConfigFile(input: {
       : undefined;
 
     if (!input.dryRun) {
-      ensurePackagedTeamTemplates(configRoot);
       writeCrewBeeConfig(configPath, createDefaultCrewBeeConfig());
     }
 

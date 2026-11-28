@@ -233,8 +233,8 @@ test("CrewBee upgrades web-researcher prompt and runtime for librarian-style res
   assert.match(agent.prompt, /### Documentation Discovery/);
   assert.match(agent.prompt, /### Evidence Policy/);
   assert.match(agent.prompt, /### Output Policy/);
-  assert.match(agent.prompt, /\*\*版本 \/ 范围\*\*/);
-  assert.doesNotMatch(agent.prompt, /需要回答“如何使用某个库\/框架”“最佳实践是什么”这类概念性问题/);
+  assert.match(agent.prompt, /\*\*Version \/ Scope\*\*/);
+  assert.doesNotMatch(agent.prompt, /Conceptual questions about using a library or framework or its best practices need answers/);
 });
 
 test("CrewBee upgrades reviewer prompt and runtime for blocker-oriented approval reviews", async () => {
@@ -252,8 +252,8 @@ test("CrewBee upgrades reviewer prompt and runtime for blocker-oriented approval
   assert.match(agent.prompt, /### Review Target Policy/);
   assert.match(agent.prompt, /### Approval Bias/);
   assert.match(agent.prompt, /### Blocking Threshold/);
-  assert.match(agent.prompt, /\*\*\[OKAY\]\*\* 或 \*\*\[REJECT\]\*\*/);
-  assert.doesNotMatch(agent.prompt, /计划生成后，需要判断该计划是否已经可以交给执行者推进/);
+  assert.match(agent.prompt, /\*\*\[OKAY\]\*\* or \*\*\[REJECT\]\*\*/);
+  assert.doesNotMatch(agent.prompt, /A plan has been produced and needs assessment of whether an executor can proceed with it/);
 });
 
 test("CrewBee upgrades principal-advisor prompt and runtime for oracle-style consulting", async () => {
@@ -275,7 +275,7 @@ test("CrewBee upgrades principal-advisor prompt and runtime for oracle-style con
   assert.match(agent.prompt, /### Recommendation Policy/);
   assert.match(agent.prompt, /### High Risk Self Check/);
   assert.match(agent.prompt, /### Tool Use Policy/);
-  assert.match(agent.prompt, /\*\*结论\*\*：<2-3 句主建议>/);
+  assert.match(agent.prompt, /\*\*Conclusion\*\*: <primary recommendation in 2-3 sentences>/);
   assert.doesNotMatch(agent.prompt, /### Metadata/);
   assert.doesNotMatch(agent.prompt, /Good fit/);
 });

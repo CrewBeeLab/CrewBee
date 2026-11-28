@@ -1,0 +1,14 @@
+{
+  "description": "Pre-translation Chinese Coding Team, 2026-11-28. Definition hash preserves original content after schema normalization. The file parser groups legacy examples under fit and orders template fields; prompt hashes capture that asset representation, not byte-identical legacy rendering or model output equivalence.",
+  "definitionSha256": "6e7aac5af6a448d507921ee4732f4bc8ef7e6d18e3d25b70952b7ae62cbdc694",
+  "promptSha256": {
+    "coding-leader": "e4a25e884c822dc85d1e7fbf88f257df2d9ae411ebe66f274fd24541af99a1a2",
+    "coding-coordination-leader": "8f6db7e86792b6d5f0a4e69d4968c78a8f0f91aa2189eb142e0e08478d636472",
+    "coding-executor": "6cb072842f4c7eeb147217e2c31920ae3fda911aefb6cead022c1f1ae0513214",
+    "coding-codebase-explorer": "a380cff64f605c13429235d0c104e3fe1095c1097de030915efb147c8940d9fc",
+    "coding-multimodal-looker": "1456b4c475d25b039f7e8db4c68b47df6e2aafab08e2952f8aa1d79cabbb66b9",
+    "coding-principal-advisor": "8f18fcf3309317195aa0d001c31601c5d7831c8c7b751972f952adc8dbe346e8",
+    "coding-reviewer": "02792025ff93a9b85a412d792d960f7dd4a106c174cf6bc275b933733ab45b76",
+    "coding-web-researcher": "011e4a8346411b8b028995a03a9456049eb9bf5fe7e297738329ef34e94f8e14"
+  }
+}
