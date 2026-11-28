@@ -2,6 +2,8 @@
 
 状态：**本地候选包，未发布，停止扩展 CI/CD**。后续优先级修正要求仅解除关键不确定性；已有构建脚本保留，未新建工作流、远端环境、npm release 或市场条目。
 
+**2026-11-29 PR 自审后：下列 tarball 仅为历史候选，尚不包含源文件复制/链接保护/失败输出修复。本轮按要求只做受影响回归，未重新 build/pack 或运行宿主。下一次真正生成候选须包含本次修复并重新核对归档，不能把旧 SHA 当当前源码产物。**
+
 2026-11-29 最新：原生 CLI/profile 加载、configEditor 保存重启、v1/v2 显式选择及回滚已通过；本地 profile 的正式 package-name 解析加载通过。两处原生 schema 修复已重新构建、pack 并解包核对。旧损坏 tarball 只作历史；未发布。官方 Plugins GUI/远端 npm 安装仍未验收。
 
 当前候选路径：`.artifacts/harnesses/deepseek-harness/build-dba41773-66d7-41f4-9eb7-73944f413dae/pack-23ad86d4-37aa-4111-aa7b-71dcd35bcf09/crewbee-deepseek-harness-0.1.0-preview.1.tgz`，23 文件、174824 bytes，SHA256 `9a3d0739ae315d30fde5a889ac27851f645b4112aca79487ae606f84080404df`。同目录 `pack-result.json`、`verification.json` 保存 npm integrity、全文件哈希比对和解包 init/project 结果；脱敏摘要见 [G5/打包证据](evidence/upgrade-rollback-2026-11-29.json)。
@@ -44,3 +46,5 @@ npm pack --ignore-scripts --json --pack-destination <该次run目录>
 追加 G5 实验验证 `configEditor` 插入两代完整原生副本、接受非冲突默认/明确保留用户冲突、切换 selectedDefault、冷启动和回滚；本地包名解析通过，分发安装未验收。实验 fork digest 和诊断插件未纳入候选包；不声称实现产品级三方合并、多行事务、源资产同步或活跃会话迁移。新候选仅重建当前修复源码；无发布或 CD。
 
 候选解包后可运行 `node scripts/harnesses/deepseek-harness/verify-pack.mjs <fresh-pack-directory>`，验证 tarball 文件与同 run 构建一致并执行独立 init/project；该脚本创建新 smoke 目录与证据，拒绝重复使用已有目标。升级策略保留旧 revision，完整新 revision audit 后才切换未来会话默认值；插入中的部分新版仍可能出现在 picker，尚无原子 Team staging 保证。
+
+自审修复后的生成边界：模板与源副本只收录 `*.agent.md`（与 loader 相同，不限制 basename 大小写）、两个 Team YAML、TEAM.md/README.md 普通文件。链接源/非普通输入拒绝；字节读取后写新文件，不保留文件链接。全部输入与模板转换预检完成后才独占创建目标；Team/package 清单最后写入，build 的 latest 只在成功后更新。坏输入不会留下可用清单，运行中磁盘等 I/O 失败可能留下未完成目录，保留供检查，不自动删除。未承诺任意并发文件系统攻击下的原子性或源配置升级能力。

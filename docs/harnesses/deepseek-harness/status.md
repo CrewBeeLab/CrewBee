@@ -2,6 +2,8 @@
 
 日期：2026-11-28。决策：**有限验证**，不是正式支持。此结论遵循本轮后续优先级修正，高于最初要求全面实现、打包和 CI/CD 的交付清单。
 
+**PR #24 自审更新（2026-11-29）：修复导出文件名遗漏、复制链接可能改写原文件、失败输出及模板白名单问题。仅运行新受影响回归，4 passed / 1 skipped（Windows 无文件 symlink 创建权限）；未重跑原生/全量验证或重打包。下述 tarball 为自审前历史候选，不包含本次修复。评级保持 C 有限验证，自审不是外部批准。**
+
 **最新状态（2026-11-29）：真实 DSH `0.2.3-alpha.3` 已在隔离目录启动，复用现有 Node `v24.22.3`；修复两处原生兼容缺陷后四个 preset 激活成功。追加实验已通过官方可编辑 profile 的插入、单字段保存、角色/Team 规则修改、registry 重读、进程重启及重复 ID 冲突保护。无需用户下载 DSH 或升级 Node；GUI、模型执行、源资产往返仍待验证。保持 C 有限验证。此前未安装/未加载陈述仅代表前轮历史。**
 
 **本轮追加完成：G5 官方 profile API 的 v1 定制 → v2 合并/显式切换 → 冷启动 → 回滚 → 冷启动通过；本地 package-name 解析加载通过。当前修复源码已重建并打包，23 文件逐项解包哈希及 init/project 核对通过。最新候选见本文末，不再推荐前轮损坏 tarball。**
@@ -159,3 +161,20 @@ design.md 新增四类 UI 能力表、来源/字段/作用域/刷新核对、唯
 主 session 复核后，`projection.loadTeam()` 已启用公共 `loadTeamDefinitionFromDirectoryWithIssues(directory, directory, { strictBody: true })`，沿用现有 error issue 拒绝，不复制 parser。新增回归验证：无标题正文、归一化后重复 key 均在 load/project 阶段拒绝；合法 `Evidence Notes` 在载入资产中保留，显式加入模板的 `prompt_projection.include` 后也出现在角色投影。模板本身有投影白名单，未加入 include 的补充字段保留于资产但不呈现到 prompt，这是已有显式策略，不擅自绕过。
 
 最终 typecheck/build 通过，**12/12 契约测试通过**。初次回归将“资产保留”误等同于“模板白名单外仍投影”，断言失败后按公共 projection 语义修正 fixture；未修改公共 renderer。最终构建 `build-dba41773-66d7-41f4-9eb7-73944f413dae` 的原始四角色摘要与 G5 基线完全一致，故按主 session 要求不重复真实 G5。以上当前候选路径/字节/hash 已更新为 strictBody 修复后的包，旧本轮候选及证据仍保留。最终包 23 文件逐项哈希、解包 init/project 再次通过。
+
+## PR #24 代码自审（2026-11-29）
+
+审阅起点 `9f46467171e8984074f73e78ddc7dae6a7d89b63`，base `harness/shared`。仅修改本宿主文件；未改公共层、控制页、README 或其他宿主。没有启动宿主/GUI/模型、下载、发布或重跑旧套件。
+
+| 范围 | 结论与代码依据 |
+| --- | --- |
+| 原生接入 | `integrations/deepseek-harness/package.json:7` 的 ESM exports / `:12` bundle patch 与 `plugin.mjs:1` 原生 defineTool 对齐；`mount.mjs:16` 提示与 `:19` restrict/guard 分开。`native.ts:31` 要求绑定 preset，`:58` 检查 provider 能力。沿用固定版本加载证据；本轮无新原生执行结论，GUI/模型和无缝刷新仍未验证 |
+| 准确加载 | `projection.ts:34` strictBody errors 被入口拒绝，`:55` 拒绝缺 Leader，`:69` 等显式拒绝已映射的不支持运行策略，`:99` 绑定摘要身份。修复 CLI 原 basename 白名单与 loader `.agent.md` 规则不一致的问题；`cli.mjs:25` 现在完整保留大小写/Unicode basename 与原始文件字节。公共 parser 中被预先丢弃的字段仍需公共诊断，不能宣称全覆盖 |
+| 定制保留 | `cli.mjs:20` 拒绝链接/非普通文件，`:25` 拒绝链接目录，先读入独立字节再派生，避免复制链接后重写外部 target；`:10` 独占创建目标，既有目标/悬空链接不合并。G5 仍为探针，不是产品升级器；不承诺对敌对并发替换文件系统的沙箱隔离 |
+| 打包边界 | `cli.mjs:28` / `build.mjs:19` 仅复制公共 Team 源格式，忽略 `.env` 等无关文件；`:80` 先校验所有 runtime 输入，`:90` 最后写 package manifest，`build.mjs:27` 同样在全部生成后才写 manifest/latest。中途 I/O 失败可能留下无完整清单的目录，不自动清理。历史 tarball 不包含此轮修复，未重新声明新候选 |
+
+已修问题：P1，模板内文件 symlink 被 `cpSync` 保留后重写会追随目标；P2，合法非小写 basename 被生成包遗漏，重投影丢角色；P2，原模板递归复制会携带无关文件，且 package manifest 早于投影成功出现。修复采用输入预检、字节复制、统一资产名单与最后写清单，没有新增升级系统。
+
+新增 `self-review.test.mjs` 仅隔离编译 CLI/adapter 并执行受影响案例：junction 源拒绝、特殊 basename/未知顶层字段原字节及重投影保留、`.env` 不进入源/模板副本、既有/悬空链接目标拒绝、坏模板与缺 runtime 不产生目标。最终 **4 passed、1 skipped、0 failed**；文件 symlink 测试第一次因系统 `EPERM` 无法构造，改为明确 skip，不提升权限。`build.mjs` 语法与 `git diff --check` 通过。未重跑原 12 项契约、全量 typecheck/build/pack、G1–G6、GUI/模型；不将跳过项记为通过。
+
+共享请求：严格正文与 frontmatter/保留键冲突会先经 strict 检查再被公共 parser 过滤；主 session 已确认在 #12 处理，本入口已有 error issue 拦截，不 cherry-pick 公共修改。未知或拼错的 `runtime_config` 嵌套字段也会在公共映射中丢失，已提出严格诊断请求，等待公共语义决定。评级不提高；源资产往返、原子 revision 发布、真实成员协作和用户成本比较继续待验证。
