@@ -1,6 +1,6 @@
 # 已有打包与发布候选设计
 
-优先级为 CLI 有限验证、Web UI 集成暂缓；不继续铺开市场分发。当前本地候选版本 `0.1.0-preview.2`，参考宿主 `2.187.0`，无已认证的兼容范围。真实宿主历史证据仅对应 `.1` 的指定 owner 示例包，不认证当前候选。
+优先级为 CLI 有限验证、Web UI 集成暂缓；不继续铺开市场分发。当前源码候选版本 `0.1.0-preview.3`（本轮仅 owner 包定向 smoke；完整预检历史版本为 `.2`），参考宿主 `2.187.0`，无已认证的兼容范围。真实宿主历史证据仅对应 `.1` 的指定 owner 示例包，不认证当前候选。
 
 ## 本地预检
 
@@ -22,7 +22,7 @@ pack 默认 owner；direct-preview 只作验证候选。tar 内逐文件 SHA-256
 
 ## CI/CD 文件现状
 
-- `harness-codebuddy-code-ci.yml`：PR 路径触发 + 手动；Windows/Linux × Node 20/24；类型检查、契约测试、两种模式打包、解包校验、无凭据 Hook smoke；上传候选工件。实际 Actions 未运行。
+- `harness-codebuddy-code-ci.yml`：PR 路径触发 + 手动；Windows/Linux × Node 20/24；类型检查、契约测试、两种模式打包、解包校验、无凭据 Hook smoke；上传候选工件。初始交付没有托管运行证据；PR 自动 CI 状态另见对应提交检查，不代表原生宿主验收。
 - `harness-codebuddy-code-release.yml`：仅手动，默认 prepare。`publish_draft=true` 是明确的远端上传入口；要求已存在 `codebuddy-code-v<adapterVersion>` tag 与校验 HEAD 一致，再进入 `codebuddy-code-release` environment 创建 GitHub draft/prerelease。
 - environment 名字不等于审批已配置。本任务未配置保护规则或 token，也未执行远端动作。草稿只发布 owner 模式；没有 npm/市场自动上传。
 - `release-candidate.mjs` 只在一个干净 CI 预检候选下准备本地文件；不自行创建 tag、提交或推送。重复候选会拒绝，避免拿错版本。
@@ -36,3 +36,9 @@ pack 默认 owner；direct-preview 只作验证候选。tar 内逐文件 SHA-256
 本轮暴露 CLI `agents --json` 分派冲突、插件 Leader 未进入 Web 派发目录，以及所测 settings PUT 路由 404；尚不能把 CLI 校验通过作为发布门槛全部满足。普通项目角色编辑后的目录刷新也未闭环。保留既有候选及工作流，不扩展或运行 CD；宿主二进制、实验副本和本地日志留在忽略的 `.artifacts/`，不加入 CrewBee 发布包。
 
 后续单次重启已证明普通项目角色描述 B 可被新进程读取；仅 plugin reload 不足，模型行为与完整 Team 升级回滚仍未验收。`.2` 将这些范围写入生成 README、contract.support、pack 报告和本地预检输出；Skill 在无法确认主角色绑定时要求停止，不复制或覆盖用户角色。pack 的 validation 字段是打包当时的记录；预检另附 smoke 执行结果，不将历史原生观察转成当前包的 `realHostExecuted=true`。
+
+## 自审后的候选完整性边界
+
+pack 只传枚举出的生成文件给 tar，失败保留 `.partial`，成功后才生成最终 `.tar.gz` 与报告。`release-candidate.mjs` 要求当前 checkout 干净，选中预检记录为同一 HEAD 且全程干净；实际 archive、pack 报告、预检及 smoke 的摘要必须一致，解析真实路径后均在本宿主工件根内。写入的是已验证的同一字节快照，已有候选目录仍拒绝覆盖。
+
+旧预检缺少 sourceRevision/sourceClean 会被拒绝；不得手工补写证据绕过。将来获准准备候选时，应在干净 checkout 重新预检。本轮没有执行该完整流程或远端发布；`.3` 的定向检查不等同于发布门槛全部满足，版本对应证据见 status.md。

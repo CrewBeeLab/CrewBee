@@ -4,12 +4,13 @@ import type { AgentTeamDefinition, TeamLibrary } from "../../core";
 import { normalizeTeamAgentIds } from "../../agent-teams/canonical-agent-id";
 import { validateTeamDefinition } from "../../agent-teams/validation";
 import { loadTeamLibraryFromDirectory } from "../../agent-teams/library";
+import { listTeamDirectories, loadTeamDefinitionFromDirectoryWithIssues } from "../../agent-teams/filesystem";
 import { createTeamLibraryProjection } from "../../runtime/team-library-projection";
 import { buildTeamPromptDocument } from "../../normalize/build-team-prompt-document";
 import { buildAgentPromptDocumentWithOverrides } from "../../normalize/build-agent-prompt-document";
 import { renderNormalizedPromptDocument } from "../../render/prompt-document-renderer";
 
-export const ADAPTER_VERSION = "0.1.0-preview.2";
+export const ADAPTER_VERSION = "0.1.0-preview.3";
 export const RESEARCH_HOST_VERSION = "2.187.0";
 export const SUPPORT_BOUNDARY = {
   status: "experimental-cli-plugin-subagents",
@@ -80,6 +81,14 @@ function refs(agent: AgentTeamDefinition["agents"][number]): string[] {
 
 /** Explicit root only: never falls back to a user's OpenCode configuration. */
 export function loadCodeBuddyLibrary(teamRoot: string): TeamLibrary {
+  // The directory-library API has no strictBody option yet. Reuse the public
+  // strict parser before its normal normalization/validation path; never fork it.
+  for (const teamDir of listTeamDirectories(teamRoot)) {
+    const strict = loadTeamDefinitionFromDirectoryWithIssues(teamDir, teamRoot, { strictBody: true });
+    if (strict.issues.some((issue) => issue.level === "error")) {
+      throw new Error(`Team body validation failed: ${strict.issues.map((issue) => issue.message).join("; ")}`);
+    }
+  }
   const library = loadTeamLibraryFromDirectory(teamRoot, teamRoot);
   if (library.loadIssues?.some((issue) => issue.level === "error" || /Skipped Team/.test(issue.message))) {
     throw new Error(`Team load failed: ${library.loadIssues.map((i) => i.message).join("; ")}`);
@@ -156,7 +165,7 @@ export function projectCodeBuddyPlugin(library: TeamLibrary, options: Projection
         defaultHandoffs: profile.collaboration.defaultHandoffs.map((b) => qualified(typeof b === "string" ? b : b.agentRef)),
       },
     }));
-    const mission = stringify({ mission: team.manifest.mission, scope: team.manifest.scope, workflow: team.manifest.workflow,
+    const mission = stringify({ manifest: team.manifest,
       memberGuidance: team.manifest.members[id] ?? team.manifest.leader.responsibilities });
     files[`agents/${id}.md`] = markdown({
       name: id, description: agent.description, model: "inherit",

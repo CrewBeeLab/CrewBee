@@ -103,3 +103,9 @@ codebuddy --plugin-dir <plugin-directory>
 插件 Leader 重启后仍未进入派发目录；settings 总表和普通键可读，所测 dotted 主角色键仍 404。前端静态代码与公开 schema 不足以解释后端纳入规则和嵌套键契约。当前不以额外角色副本、私有 API 或整对象覆盖来补齐路径。
 
 因此 **Web UI 集成暂缓至后续阶段**，CLI 插件切片保留为有限验证。最小恢复条件是明确且可验证的插件主角色绑定和单一编辑源保存机制；不是安装包或登录。未满足前不开发 Mods 表单或扩展 CD。完整诊断及 G1–G6 边界见 [status.md](status.md#b2-单次重启收敛诊断2026-11-29)。
+
+## 源资产与投影的自审约束
+
+目录库入口先调用公共 `loadTeamDefinitionFromDirectoryWithIssues(..., { strictBody: true })`，拒绝 error 后再复用原库的规范化和验证，避免入口缺少透传选项时静默忽略自由正文。生成角色正文现在包括完整规范化 manifest（含 governance 与仍被保留的顶层扩展），而不是仅 mission/scope/workflow。
+
+这仍是单向投影：规范化快照不是原文备份，公共 parser 未保留的未知嵌套 runtime/mission、Team policy 字段不会因渲染完整 manifest 而恢复，更不保证未知约束生效。继续保存原始 Team/Agent 文件，不宣称无损往返或完整升级器。strictBody 的 frontmatter 同名冲突修复依赖公共 #12；通用 strict-source/unknown-field 契约另待公共层定义，适配器不复制解析器或扩大宿主权限。

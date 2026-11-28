@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { readFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, mkdtemp, writeFile, cp } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
@@ -124,4 +124,25 @@ test('file Team loading errors are surfaced; no fallback to personal config', as
   await mkdir(path.join(broken, 'bad-team'));
   await writeFile(path.join(broken, 'bad-team', 'team.manifest.yaml'), 'id: invalid');
   assert.throws(() => api.loadCodeBuddyLibrary(broken));
+});
+
+test('self-review: strict body preflight rejects prose that the directory loader would drop', async () => {
+  const source = await mkdtemp(path.join(artifactRoot, 'strict-source-'));
+  await cp(path.join(root, 'integrations/codebuddy-code/teams'), source, { recursive:true });
+  const profile = path.join(source, 'buddy-review-team/leader.agent.md');
+  const original = await readFile(profile, 'utf8');
+  await writeFile(profile, original + '\nUnheaded custom review rule that must not disappear.\n');
+  assert.throws(() => api.loadCodeBuddyLibrary(source), /Team body validation failed/);
+  assert.equal(await readFile(profile, 'utf8'), original + '\nUnheaded custom review rule that must not disappear.\n');
+});
+
+test('self-review: projected manifest retains governance and unknown top-level fields', () => {
+  const custom = project(change(t => {
+    t.manifest.governance.workingRules = ['MANIFEST-GOVERNANCE-MARKER'];
+    t.manifest.custom_review_gate = { evidence: 'UNKNOWN-MANIFEST-MARKER' };
+  }));
+  for (const [file, content] of Object.entries(custom.files).filter(([file]) => file.startsWith('agents/'))) {
+    assert.match(content, /MANIFEST-GOVERNANCE-MARKER/, file);
+    assert.match(content, /UNKNOWN-MANIFEST-MARKER/, file);
+  }
 });

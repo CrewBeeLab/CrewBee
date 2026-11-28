@@ -6,7 +6,7 @@
 
 收敛诊断更新（同日）：一次同隔离状态重启已加载角色 B；插件 Leader 仍不在派发目录，settings 普通键可读而所测 dotted key 仍 404。**暂缓该 Web UI 集成及 Mods/UI/CD 扩展**，保留 CLI 插件切片为有限验证；分类与重启条件见末节。
 
-当前候选（2026-11-29）：`0.1.0-preview.2` 已将支持范围和未验证项写入实际生成包、报告及预检输出，类型/10 项测试/双模式归档 smoke 通过；本候选未启动真实宿主或模型，详见末节产物索引。
+当前源码候选（2026-11-29）：`0.1.0-preview.3` 包含草稿 PR 自审修复，仅完成本轮 5 项定向回归、隔离类型检查和一个 owner 包的 12 文件 smoke；没有重跑完整预检或真实宿主。此前 `.2` 的 10 项测试/双模式 smoke 仍是历史结果，不能转记为 `.3` 验收。详见末节。
 
 ## 优先级判断（按用户最新修正）
 
@@ -193,3 +193,18 @@ settings 对照证据：[普通键](evidence/restart-2026-11-29/settings-model.t
 两者文件名均为 `crewbee-buddy-review-team-0.1.0-preview.2.tar.gz`，各自目录同时保留 pack-report 与解包目录。所有旧产物保留，未清理共享输出、未修改公共 parser、未提交推送或发布。无新增公共依赖请求。
 
 仅余阻塞：插件 Leader 的公开主角色绑定、嵌套 settings 键契约、原生 UI 与 CrewBee 单一编辑源的往返机制，以及真实模型并行/交接/审查、GUI 与升级回滚验收。当前无需用户动作；这些不是再次安装或登录能解决的已知问题。CLI 保持有限验证，Web UI/Mods/CD 继续暂缓。
+
+## 草稿 PR #17 代码自审（2026-11-29）
+
+本轮审阅起点为 `370d657ed933c65f9cac8badff7116c565c30511`，属于作者自审，不是外部批准。评级仍为 **CLI 有限验证、Web UI 暂缓**；未启动 UI、模型或原生宿主，未运行 CD、发布或合并。
+
+- 原生接入：保留官方插件 manifest、Agents、手动 Skill 与 Hooks 的现有切片；生成包要求精确主角色绑定，否则停止。Hook 缺少已验证调用者身份，不能强制每成员边或独立审查；`.1` 的原生加载证据没有扩大到新候选。
+- 准确加载：目录库入口原先未启用公共 `strictBody`；现在先用公开目录 WithIssues 接口严格预检并拒绝错误，再沿用库的规范化/验证。生成 Agent 正文此前遗漏规范化 manifest 的 governance 与扩展字段，现在写入完整规范化 manifest，保持 Team/角色标识和模型/工具限制的既有失败拦截。
+- 定制保留：实际 pack 路径始终使用独占新目录；已有目标及逐文件写入碰撞会失败，输出路径检查和归档符号链接检查保留。源资产不被修改。这不是产品升级器，也不构成 G5 通过。**规范化快照不是源文件备份，未知嵌套 runtime/mission、Team policy 约束未保证保留或生效**；仍须保留原文，公共 strict-source/unknown-field 契约另行处理。
+- 打包边界：归档改用枚举文件清单，tar 成功后才将 `.partial` 提升为最终包。候选准备此前只相信报告：现要求通过预检的干净源码提交与当前 HEAD 相同，实际归档、报告与 smoke 摘要一致，解析真实路径阻止越出宿主工件根；使用一次读取并验证的字节写入候选，不再复制后来可能变化的文件。已有 tag 检查不等于发布获准。
+
+新增/受影响验证：`node --test --test-name-pattern=self-review tests/harnesses/codebuddy-code/adapter.test.mjs tests/harnesses/codebuddy-code/candidate-integrity.test.mjs` **5/5 通过**，覆盖严格入口、manifest 规则保留、篡改归档/读取快照、旧提交或脏来源、模式替换与真实路径越界；隔离 `tsc -p integrations/codebuddy-code/tsconfig.json` 通过。仅新增测试运行，未重跑历史完整套件。
+
+因 tar 逻辑实际变更，另运行一次 owner pack 与对应 smoke：12 文件通过，版本 `.3`，SHA-256 `037b77448989f86dcc821604eaa651fc3953762b3f55d5fc5fbc9eee18242970`。本地证据为 `integrations/codebuddy-code/.artifacts/build-HRchhf/pack-report.json`，忽略目录不作为公共下载链接。没有重跑 direct-preview、完整 preflight、候选发布准备、G1–G6 或宿主验收；本次包不能凭历史 `.2` 预检进入 CD。候选准备的失败边界是离线测试，非实际发布端到端验证。
+
+公共依赖：#12 / `harness/shared` 已报告在 `1de157d7fb994b6f174d81c07ec7353c1af82d0e` 修复 strictBody 的 frontmatter 同名正文冲突；本分支未合入或复制公共代码、未重复公共用例。当前入口会拒绝其返回的 error。未知字段契约仍是技术事项，无需用户登录或桌面操作。插件 Leader/Web 绑定、公开 settings 嵌套键契约、真实模型协作与 UI 闭环仍未解决；本轮不扩大实现。
