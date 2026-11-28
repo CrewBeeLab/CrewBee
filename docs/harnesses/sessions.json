@@ -8,93 +8,126 @@
       "harness": "Codex",
       "threadId": "01a222b4-0b94-7a11-81bb-991737c3269e",
       "hostId": "local",
-      "branch": "harness/codex"
+      "branch": "harness/codex",
+      "commit": "296b57bcdbefa4761c41685bb52af32a46681e82",
+      "pushed": true
     },
     {
       "slug": "claude-code",
       "harness": "Claude Code",
       "threadId": "01a222b4-0e91-7660-b7b8-d3d34c67b10e",
       "hostId": "local",
-      "branch": "harness/claude-code"
+      "branch": "harness/claude-code",
+      "commit": "5b93650436df1ec2cc2a0bb526d656b397656146",
+      "pushed": true
     },
     {
       "slug": "workbuddy",
       "harness": "WorkBuddy",
       "threadId": "01a222b4-10e1-7d23-8d57-692acc28cf18",
       "hostId": "local",
-      "branch": "harness/workbuddy"
+      "branch": "harness/workbuddy",
+      "commit": "4eaf7217b4ff46f78111dba301e2b2d058961e46",
+      "pushed": true
     },
     {
       "slug": "deepseek-harness",
       "harness": "DeepSeek Harness",
       "threadId": "01a222b4-1358-7192-b0df-a20ec1b148cb",
       "hostId": "local",
-      "branch": "harness/deepseek-harness"
+      "branch": "harness/deepseek-harness",
+      "commit": "9f46467171e8984074f73e78ddc7dae6a7d89b63",
+      "pushed": true
     },
     {
       "slug": "kimi-code",
       "harness": "Kimi Code",
       "threadId": "01a222b4-37cb-7c02-b93a-07726162a4f8",
       "hostId": "local",
-      "branch": "harness/kimi-code"
+      "branch": "harness/kimi-code",
+      "commit": "ce80e24e1a95c1ac45f4015aa15be4d3a3da7afa",
+      "pushed": true
     },
     {
       "slug": "qwen-code",
       "harness": "Qwen Code",
       "threadId": "01a222b4-3a46-7a80-97a8-1a2227392372",
       "hostId": "local",
-      "branch": "harness/qwen-code"
+      "branch": "harness/qwen-code",
+      "commit": "b8011ad4c30cc6af11f504f34022834cc28c97b1",
+      "pushed": true
     },
     {
       "slug": "codebuddy-code",
       "harness": "CodeBuddy Code",
       "threadId": "01a222b4-3cbe-7e41-9e0b-513c4dacc70c",
       "hostId": "local",
-      "branch": "harness/codebuddy-code"
+      "branch": "harness/codebuddy-code",
+      "commit": "370d657ed933c65f9cac8badff7116c565c30511",
+      "pushed": true
     },
     {
       "slug": "cursor",
       "harness": "Cursor",
       "threadId": "01a222b4-3ed2-7761-ba0e-424c61a4792a",
       "hostId": "local",
-      "branch": "harness/cursor"
+      "branch": "harness/cursor",
+      "commit": "d36cbab283d1a04d8581a03bebff669e03f37125",
+      "pushed": true
     },
     {
       "slug": "gemini-cli",
       "harness": "Gemini CLI",
       "threadId": "01a222b4-74e8-7470-9613-8abb1b15bb17",
       "hostId": "local",
-      "branch": "harness/gemini-cli"
+      "branch": "harness/gemini-cli",
+      "commit": "0e7e863c68067b78461cbcb8bf8b6f038be8e068",
+      "pushed": true
     },
     {
       "slug": "copilot-cli",
       "harness": "GitHub Copilot",
       "threadId": "01a222b4-78fa-7681-8814-d21de0a8c122",
       "hostId": "local",
-      "branch": "harness/copilot-cli"
+      "branch": "harness/copilot-cli",
+      "commit": "796fc84f6aa24dff78252c0812c6678c0514307e",
+      "pushed": true
     },
     {
       "slug": "trae",
       "harness": "TRAE",
       "threadId": "01a222b4-7d2f-7523-8bd9-b2f355573191",
       "hostId": "local",
-      "branch": "harness/trae"
+      "branch": "harness/trae",
+      "commit": "a633da87599160aa98a0c206200c2c68dd6714c1",
+      "pushed": true
     },
     {
       "slug": "opencode",
       "harness": "OpenCode",
       "threadId": "01a222b4-7fa2-7682-876d-a57767ba24b6",
       "hostId": "local",
-      "branch": "harness/opencode"
+      "branch": "harness/opencode",
+      "commit": "343153115ee7cf819f0bb7696ed5cb03322ac32c",
+      "pushed": true
     },
     {
       "slug": "antigravity",
       "harness": "Antigravity",
       "threadId": "01a222b5-27da-7fc1-9f73-516d3beebe58",
       "hostId": "local",
-      "branch": "harness/antigravity"
+      "branch": "harness/antigravity",
+      "commit": "cd7a5e86ac61e6edb55c8c00bd8357ab56483769",
+      "pushed": true
     }
   ],
   "controlBranch": "main",
-  "sharedBranch": "harness/shared"
+  "sharedBranch": "harness/shared",
+  "gitDelivery": {
+    "date": "2026-11-29",
+    "status": "harness-branches-pushed",
+    "sharedCommit": "854ec247e7c6853efb51d11403e95ac0c4155088",
+    "controlBranch": "main",
+    "scope": "Git delivery only; adapter acceptance stages unchanged"
+  }
 }
