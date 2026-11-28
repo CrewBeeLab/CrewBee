@@ -1,7 +1,8 @@
 import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { CursorProjection } from "./index";
-import { sha256 } from "./index";
+import { projectCursorTeam, sha256 } from "./index";
+import { isDeepStrictEqual } from "node:util";
 
 function stat(file: string) {
   try { return lstatSync(file); } catch (error) {
@@ -16,7 +17,9 @@ export function safePath(root: string, relative: string): string {
   const dest = path.resolve(absoluteRoot, relative);
   if (!dest.startsWith(`${absoluteRoot}${path.sep}`)) throw new Error(`Path escapes root: ${relative}`);
   for (let current = dest; ; current = path.dirname(current)) {
-    if (stat(current)?.isSymbolicLink()) throw new Error(`Symlink/junction refused: ${current}`);
+    const existing = stat(current);
+    if (existing?.isSymbolicLink()) throw new Error(`Symlink/junction refused: ${current}`);
+    if (current !== dest && existing && !existing.isDirectory()) throw new Error(`Non-directory ancestor: ${current}`);
     if (path.dirname(current) === current) break;
   }
   return dest;
@@ -41,15 +44,35 @@ export function readVerifiedProjection(root: string): { metadata: Omit<CursorPro
   const receiptPath = safePath(root, "crewbee-projection.json");
   const receipt = JSON.parse(readFileSync(receiptPath, "utf8"));
   if (receipt.schemaVersion !== 1 || !receipt.hashes || typeof receipt.hashes !== "object" || Array.isArray(receipt.hashes)) throw new Error("Invalid projection receipt.");
-  const files: Record<string, string> = {};
-  for (const [name, expected] of Object.entries(receipt.hashes)) {
-    const content = readFileSync(safePath(root, name), "utf8");
-    if (typeof expected !== "string" || sha256(content) !== expected) throw new Error(`Projection drift: ${name}`);
-    files[name] = content;
+  // Hashes alone do not bind the receipt identity, options, diagnostics or file set.
+  // Recompute this adapter's projection from the portable source, then compare it all.
+  const source = JSON.parse(readFileSync(safePath(root, "crewbee-source.json"), "utf8"));
+  const { files: expectedFiles, ...expectedMetadata } = projectCursorTeam(source, receipt.options);
+  const expectedHashes = Object.fromEntries(Object.entries(expectedFiles).map(([name, text]) => [name, sha256(text)]));
+  const { hashes, ...metadata } = receipt;
+  // JSON roundtrip removes optional undefined properties from the typed projection.
+  if (!isDeepStrictEqual(metadata, JSON.parse(JSON.stringify(expectedMetadata))) || !isDeepStrictEqual(hashes, expectedHashes)) {
+    throw new Error("Projection receipt does not match source, options or expected files.");
   }
-  if (!files["crewbee-source.json"] || sha256(files["crewbee-source.json"]) !== receipt.team?.sha256) throw new Error("Source identity mismatch.");
-  const { hashes: _hashes, ...metadata } = receipt;
-  return { metadata, files };
+  const actualFiles: string[] = [];
+  const walk = (prefix = "") => {
+    const dir = prefix ? safePath(root, prefix.slice(0, -1)) : root;
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+      const name = `${prefix}${item.name}`;
+      safePath(root, name);
+      if (item.isDirectory()) walk(`${name}/`);
+      else if (item.isFile()) actualFiles.push(name);
+      else throw new Error(`Unexpected non-regular projection entry: ${name}`);
+    }
+  };
+  walk();
+  if (!isDeepStrictEqual(actualFiles.sort(), [...Object.keys(expectedFiles), "crewbee-projection.json"].sort())) {
+    throw new Error("Projection file set differs from generated assets.");
+  }
+  for (const [name, expected] of Object.entries(expectedHashes)) {
+    if (sha256(readFileSync(safePath(root, name))) !== expected) throw new Error(`Projection drift: ${name}`);
+  }
+  return { metadata: expectedMetadata, files: expectedFiles };
 }
 export function planProjectInstall(projectionRoot: string, projectRoot: string) {
   const { metadata, files } = readVerifiedProjection(projectionRoot);

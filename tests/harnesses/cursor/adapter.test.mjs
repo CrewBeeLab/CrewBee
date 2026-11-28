@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, symlinkSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { parse } from "yaml";
-import { loadCursorTeam, projectCursorTeam } from "../../../.artifacts/harnesses/cursor/build/adapter.mjs";
-import { writeProjection, readVerifiedProjection, installProject, planProjectInstall, copyTeam, safePath } from "../../../.artifacts/harnesses/cursor/build/files.mjs";
+import { loadCursorTeam, projectCursorTeam, sha256 } from "../../../.artifacts/harnesses/cursor/build/adapter.mjs";
+import { writeProjection, readVerifiedProjection, installProject, planProjectInstall, copyTeam, safePath, writeNewFiles } from "../../../.artifacts/harnesses/cursor/build/files.mjs";
+
+import { copyPackagedTemplate, createCheckedArchive, TEMPLATE_FILES } from "../../../scripts/harnesses/cursor/package-files.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const artifacts = path.join(root, ".artifacts/harnesses/cursor");
@@ -107,4 +109,80 @@ test("plugin paths, explicit model/background values and CLI no-credentials smok
   assert.equal(frontmatter(result.files["agents/coding-codebase-explorer.md"]).is_background, true);
   const cli = path.join(root, ".artifacts/harnesses/cursor/build/crewbee-cursor.mjs");
   assert.match(execFileSync(process.execPath, [cli, "--help"], { encoding: "utf8" }), /never launches models/);
+});
+
+
+test("self-review: explicit empty Team and unsectioned role body fail closed", () => {
+  assert.throws(() => loadCursorTeam(""), /must not be empty/);
+  const source = path.join(temp(), "team");
+  copyTeam(path.join(root, "templates/teams/general-team"), source);
+  const role = path.join(source, "general-researcher.agent.md");
+  const text = readFileSync(role, "utf8");
+  const end = text.indexOf("\n---", 3) + 4;
+  writeFileSync(role, `${text.slice(0, end)}\nCUSTOM-BODY-MUST-NOT-DISAPPEAR\n`);
+  assert.throws(() => loadCursorTeam(source), /Team load issues:.*outside ## sections/);
+});
+
+test("self-review: receipt identity and diagnostics are bound to regenerated source", () => {
+  for (const mutate of [r => { r.team.id = "other-team"; }, r => { r.diagnostics = []; }, r => { delete r.hashes[".cursor/agents/coding-reviewer.md"]; }]) {
+    const preview = path.join(temp(), "preview"); writeProjection(preview, coding());
+    const file = path.join(preview, "crewbee-projection.json");
+    const receipt = JSON.parse(readFileSync(file, "utf8")); mutate(receipt);
+    writeFileSync(file, JSON.stringify(receipt));
+    assert.throws(() => readVerifiedProjection(preview), /receipt does not match/);
+  }
+  const preview = path.join(temp(), "plugin");
+  writeProjection(preview, projectCursorTeam(loadCursorTeam(), { ...options, layout: "plugin" }));
+  assert.equal(readVerifiedProjection(preview).metadata.options.layout, "plugin");
+});
+
+test("self-review: extra discoverable assets and forged hashes cannot extend installation", () => {
+  for (const addHash of [false, true]) {
+    const dir = temp(), preview = path.join(dir, "preview"), project = path.join(dir, "project");
+    writeProjection(preview, coding());
+    const extra = ".cursor/mcp.json";
+    writeFileSync(path.join(preview, extra), "{}");
+    if (addHash) {
+      const file = path.join(preview, "crewbee-projection.json"), receipt = JSON.parse(readFileSync(file, "utf8"));
+      receipt.hashes[extra] = sha256("{}");
+      writeFileSync(file, JSON.stringify(receipt));
+    }
+    assert.throws(() => installProject(preview, project, true), /file set differs|receipt does not match/);
+    assert.equal(existsSync(project), false);
+  }
+});
+
+test("self-review: non-directory ancestor prevents every preflight write", () => {
+  const dir = temp(); writeFileSync(path.join(dir, "blocked"), "user data");
+  assert.throws(() => writeNewFiles(dir, { "first.txt": "must not appear", "blocked/child.txt": "x" }));
+  assert.equal(existsSync(path.join(dir, "first.txt")), false);
+  assert.equal(readFileSync(path.join(dir, "blocked"), "utf8"), "user data");
+});
+
+test("self-review: package allowlist excludes local extras and rejects template links", () => {
+  const dir = temp(), source = path.join(dir, "source"), dest = path.join(dir, "packaged");
+  mkdirSync(source);
+  for (const name of TEMPLATE_FILES) writeFileSync(path.join(source, name), name);
+  writeFileSync(path.join(source, ".env"), "PRIVATE_FIXTURE");
+  mkdirSync(path.join(source, "cache")); writeFileSync(path.join(source, "cache/notes.txt"), "PRIVATE_FIXTURE");
+  copyPackagedTemplate(source, dest);
+  assert.deepEqual(readdirSync(dest).sort(), [...TEMPLATE_FILES].sort());
+  const link = path.join(dir, "linked-template");
+  symlinkSync(source, link, process.platform === "win32" ? "junction" : "dir");
+  assert.throws(() => copyPackagedTemplate(link, path.join(dir, "refused")), /symlink refused/);
+  assert.equal(existsSync(path.join(dir, "refused")), false);
+});
+
+test("self-review: failed package validation leaves no distributable archive", () => {
+  const failed = temp(); mkdirSync(path.join(failed, "crewbee-cursor"));
+  writeFileSync(path.join(failed, "crewbee-cursor/file.txt"), "fixture");
+  assert.throws(() => createCheckedArchive(failed, "fixture.tgz", () => { throw new Error("injected verification failure"); }), /injected verification failure/);
+  assert.equal(existsSync(path.join(failed, "fixture.tgz")), false);
+  assert.equal(existsSync(path.join(failed, "fixture.tgz.pending")), true);
+  const passed = temp(); mkdirSync(path.join(passed, "crewbee-cursor"));
+  copyPackagedTemplate(path.join(root, "templates/teams/general-team"), path.join(passed, "crewbee-cursor/templates"));
+  const entries = createCheckedArchive(passed, "fixture.tgz", pending => execFileSync("tar", ["-tzf", pending], { encoding: "utf8" }).trim().split(/\r?\n/).filter(name => !name.endsWith("/")));
+  assert.deepEqual(entries.sort(), TEMPLATE_FILES.map(name => `crewbee-cursor/templates/${name}`).sort());
+  assert.equal(existsSync(path.join(passed, "fixture.tgz")), true);
+  assert.equal(existsSync(path.join(passed, "fixture.tgz.pending")), false);
 });

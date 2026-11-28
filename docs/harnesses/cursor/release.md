@@ -29,3 +29,9 @@ tgz 包括：原生 `plugin/` 与 `project/` 两种投影、逐文件 receipt、
 市场插件需要一个根目录正确的独立插件仓库或多插件 marketplace 入口，官方要求人工审查。当前 CrewBee 根没有 Cursor marketplace manifest，不能把 CrewBee 主仓库 URL 当成已可直接提交的单插件仓库。若后续决定发布，将审核过的 `plugin/` 内容交付专用仓库或由主 session 配置 monorepo marketplace，再到 [官方提交页](https://cursor.com/marketplace/publish) 人工提交；现阶段不实施该工作。
 
 未提交、推送、建 tag、运行远端 workflow、GitHub Release、上传市场、修改用户配置或处理密钥。新增工作流在优先级修正前已写出，保留但不因存在工作流而推动实际发布。
+
+## 自审后的候选边界（2026-11-29）
+
+模板改为固定 10 个文件白名单，模板目录及文件链接拒绝，额外 `.env`、缓存、笔记不会随目录递归入包。tar 先写 `.tgz.pending`；实际归档校验、解压 CLI smoke、哈希及报告完成后才改成 `.tgz`，失败数据保留供诊断，不作可分发包。小型 fixture 的内容清单与注入失败用例通过；本轮没有重打完整候选，历史 41 文件包不含自审修复。
+
+工作流定义及发布 gate 未改动，也未手动执行。Git 提交/推送和 Draft PR 已单独获授权；上文“未提交/推送”是历史切片记录。environment 审批配置与宿主验收仍非本轮证据，禁止合并、自动合并、tag 和发布。

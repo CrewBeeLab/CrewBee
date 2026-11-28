@@ -44,8 +44,9 @@ const target = (binding: CollaborationBindingInput) => typeof binding === "strin
 
 /** Explicit input only: never scans or repairs a user's OpenCode/Cursor config. */
 export function loadCursorTeam(teamDir?: string): AgentTeamDefinition {
-  if (!teamDir) return createEmbeddedCodingTeam();
-  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDir, teamDir);
+  if (teamDir === undefined) return createEmbeddedCodingTeam();
+  if (!teamDir.trim()) throw new Error("Explicit Team directory must not be empty.");
+  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDir, teamDir, { strictBody: true });
   if (loaded.issues.length) throw new Error(`Team load issues: ${loaded.issues.map(x => x.message).join("; ")}`);
   if (!loaded.team.policy) throw new Error("A standalone Team requires team.policy.yaml.");
   return { ...loaded.team, policy: loaded.team.policy };
