@@ -1,5 +1,16 @@
 # Codex：有限验证
 
+## 草稿 PR 自审：2026-11-29
+
+基于 `296b57bcdbefa4761c41685bb52af32a46681e82` 的实际代码与 `854ec24` 公共基线静态自审；这是作者自审，不是外部批准或运行验收。暂停边界继续生效。
+
+- **原生接入**：当日复核官方 [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) 与 [Plugin packaging](https://developers.openai.com/plugins/build/plugins)：原生 TOML 必需字段、项目目录、portable plugin.json/skills 布局与原型一致。插件只分发技能，不安装角色；父权限继承及指令式 Team 图仍不能成为逐成员强制能力。刷新/选择与 GUI 仅有文档依据，无新宿主证据。
+- **准确加载**：显式 roots/Team id、canonical id 验证、strictBody 透传和 CLI export 的 loadIssues 阻断仍在。发现公共 mapper 对部分已知对象内的未知键（例如 `mission.x_review_policy`、`runtime_config.x_required_capability`）没有保留或诊断；顶层扩展与正文 extraSections 的保留不能证明所有嵌套字段无损。已发公共请求，未改 parser；投影新增 `normalized-source-not-lossless` 警告。当前不能承诺未知嵌套字段进入执行文本或快照。
+- **定制保留**：新目录导出、既有目录拒绝、wx 写入、路径与符号链接检查未发现需要本轮改动的确定性覆盖路径。原始源文件不写回；fixture 升级/回滚继续仅算受限证据，不是产品升级器。
+- **打包边界**：修复 build 与生成 bundle 的静态导入解析顺序；改为 build 完成后动态 import。显式选择并校验唯一 coding-team。文档改为固定白名单并拒绝链接输入；技能从投影清单写出，不递归纳入额外文件。补候选包专用说明，避免仓库相对链接/命令被误当便携安装步骤。归档以 `.pending` 生成，逐字节摘要、精确文件集与既有 smoke 全部通过后才改为 `.tgz`，失败不会留下正式候选文件名。
+
+本轮仅执行 `node --check scripts/harnesses/codex/pack.mjs`、`node --check tests/harnesses/codex/adapter.test.mjs` 和 Git 差异/暂存检查。新增警告断言已写但**未运行**；没有编译 TypeScript，没有 build/pack/install/host-probe/resume/login/model/GUI，也没有复跑历史测试或 G1–G6。这些修复尚待用户另行安排验证，历史通过结果不升级为新候选验收。
+
 ## 当前执行边界：2026-11-29 用户暂停环境接入
 
 用户明确要求：后续修改仅限项目内，不操作或影响现有本机 Codex 运行环境；目前不需要 Codex 的构建、安装和验收。因此暂停 build、pack、host-probe、resume、登录预检、模型与 GUI 验收，**不再要求用户登录或继续实验**。下文既有运行证据保留为历史记录；旧的继续实验授权及用户动作已被本条覆盖，不能据此恢复执行。

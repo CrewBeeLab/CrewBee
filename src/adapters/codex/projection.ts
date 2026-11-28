@@ -70,6 +70,7 @@ export function projectCodexTeam(team: AgentTeamDefinition, options: {
     diagnostics.push({ code: "delegation-enforcement-unavailable", level: "error", message: "Codex native role discovery does not enforce the Team's delegation graph." });
   }
   diagnostics.push({ code: "native-runtime-not-certified", level: "warning", message: "Native parallel execution and member messaging require a real host acceptance run; this artifact is not that evidence." });
+  diagnostics.push({ code: "normalized-source-not-lossless", level: "warning", message: "team.json is a normalized projection, not a source backup. The shared parser can omit unknown nested fields and comments. Keep original YAML/Markdown authoritative; do not use this snapshot for source editing or round-trip upgrades." });
   diagnostics.push({ code: "delegation-is-guidance", level: "warning", message: "Team collaboration edges are instructions, not a host-enforced allowlist. Member direct messaging remains capability-dependent." });
   const files: Record<string, string> = {};
   const contracts = new Map<string, string>();

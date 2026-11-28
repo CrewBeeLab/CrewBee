@@ -2,6 +2,12 @@
 
 当前“有限验证”。以下是继续投入的前置问题；没有修改任何公共文件。
 
+## 静态自审新增：已知对象内的未知嵌套字段（2026-11-29）
+
+公共基线 `854ec24` 的 `src/agent-teams/parsers.ts` 中，`mapTeamManifest` 重建 mission 等对象、`mapRuntimeConfig` 重建 runtime_config，只返回已知字段。合法源增加 `mission.x_review_policy` 或 `runtime_config.x_required_capability` 后，这些键不会进入返回模型，且没有相应诊断；顶层 extraContent 保留不涵盖此路径。Codex 的 `team.json` 因而不是完整源资产备份。此结论来自静态代码路径，未运行新的 loader 测试。
+
+请公共负责人决定保留未知嵌套字段或提供来源明确的诊断，并补定向回归；本适配不复制 parser。当前仅新增 normalized-source-not-lossless 警告，不假装已恢复未知内容或将其应用到角色。原始 YAML/Markdown 不改写，继续作为唯一编辑源；完整往返仍阻塞。
+
 ## 已解决：default library 严格正文选项（2026-11-29）
 
 公共负责人在 `LoadDefaultTeamLibraryOptions` 增加可选 `strictBody`，并向 global/project 配置来源的目录加载传递；默认兼容原调用者。Codex 现已在 `loadCodexLibrary` 显式启用，不再请求额外公共补丁。

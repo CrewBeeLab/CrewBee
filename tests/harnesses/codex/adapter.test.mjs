@@ -34,6 +34,7 @@ test('explicit guidance produces native roles, Leader entry, original requiremen
   const { team, base } = fixture();
   const p = projectCodexTeam(team, { mode: 'guidance' });
   assert.equal(p.diagnostics.some((d) => d.level === 'error'), false);
+  assert.ok(p.diagnostics.some((d) => d.code === 'normalized-source-not-lossless' && d.level === 'warning'));
   assert.equal(p.sourceDigest, projectCodexTeam(team, { mode: 'guidance' }).sourceDigest);
   assert.equal(p.agentIds.length, team.agents.length);
   for (const id of p.agentIds) {
