@@ -11,7 +11,7 @@
 
 | Harness | 最新已验证事实 | 当前执行决策 | 剩余主要阻塞/下一步 |
 | --- | --- | --- | --- |
-| OpenCode | 真实 2.4.1 加载/重载 6 个角色；五快照升级实验保留定制并接受非冲突新默认，回滚源及 6 个 prompt 指纹一致；G1/G4 和限定 G5 通过 | **继续优先适配既有链路** | G5 是显式冲突处理的 Team 版本流程，不是自动升级器或插件升级；G3 入口与 3 项控制测试已完成，待隔离 provider/model 就绪；GUI/模型协作未验收 |
+| OpenCode | 真实 2.4.1 加载/重载 6 个角色；五快照升级实验保留定制并接受非冲突新默认，回滚源及 6 个 prompt 指纹一致；G1/G4 和限定 G5 通过；本轮 CI 的 1.18.29/2.2.0/2.4.2 无模型加载矩阵通过 | **继续优先适配既有链路** | G5 是显式冲突处理的 Team 版本流程，不是自动升级器或插件升级；G3 入口与 3 项控制测试已完成，待隔离 provider/model 就绪；GUI/模型协作未验收 |
 | Codex | 历史发现、resume 控制测试及 strictBody 定向回归保留；不等于实际 Team 协作通过 | **暂停本机接入与验收，仅保留项目内开发** | 不构建、打包、安装、运行 host-probe/resume、登录预检、模型或 GUI 验收；不要求用户登录。旧实验授权和登录待办已撤销，恢复须用户新的明确安排 |
 | Claude Code | 完整宿主包仍缺失，历史预检已拒绝不完整包；本轮启用 strictBody、补齐 13 处直接子进程隐藏选项，6 项相关回归及新候选离线 smoke 通过 | **保留 B1；明确缺陷已修复，当前等待环境** | 新候选未做宿主验收，不移用旧证据；已有完整官方客户端才能继续无凭据 G1。当前不要求登录、不重复失败下载、不扩 GUI/CD |
 | Qwen Code | 官方 UI 函数 6 项判定通过：Extension 只读、Project/User 可编辑并发生同名遮蔽；官方 ZIP 获取仍超时，真实 API 未运行 | **单向扩展的 GUI 定制集成暂缓**；原生接入保留有限候选 | 当前源 Team 与可编辑 native 副本存在双份维护；须证明单一编辑源/显式无损导入再恢复。可用完整官方包能先解除静默接口验证，当前不要求登录 |
@@ -33,7 +33,7 @@
 
 | Harness | 当前试用条件/完成度 | 剩余阻塞 | 用户最小步骤 |
 | --- | --- | --- | --- |
-| OpenCode | 既有版本可试用；2.4.1 六角色加载/重载、限定升级回滚已通过 | 本轮模型协作缺隔离 provider/model 配置；GUI、完整版本矩阵及自动升级未验收 | 提供实际可用的 provider/model 名称；负责人准备匹配实验根后，用户按下方步骤自行认证。无需密钥进入聊天 |
+| OpenCode | 既有版本可试用；2.4.1 加载/重载与限定升级回滚通过；新增 Ubuntu CI 三版本无模型加载通过 | 本轮模型协作缺隔离 provider/model 配置；GUI、跨平台完整兼容及自动升级未验收 | 提供实际可用的 provider/model 名称；负责人准备匹配实验根后，用户按下方步骤自行认证。无需密钥进入聊天 |
 | DeepSeek Harness | 可安排受控工程试用；原生 profile 加载、API 保存、冷启动、限定升级回滚通过 | 模型路由未就绪；GUI、源资产回写、原子发布和正式安装未验收 | 若继续，选定模型；GUI 另约时间。先由负责人给出准确隔离启动/配置入口，再由用户认证，无需重装 Node/宿主 |
 | Codex | **暂停本机接入与验收**；历史发现和离线实现保留 | 用户明确暂停；并行、角色执行、GUI 等尚未验收 | **无需操作，不登录、不运行旧 resume 命令。** 仅保留项目内开发；恢复须新的明确安排 |
 | Claude Code | 本地候选、正文校验、Hook 与归档检查通过；尚非宿主内可用证明 | 缺完整官方 CLI；原生 validate/发现、模型、GUI 未验证 | 如已有完整官方 2.1.332 Windows x64 客户端，告知本地路径即可；其他版本先核对。当前无需登录或立即下载 |
@@ -118,10 +118,10 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 | Gemini CLI | [harness/gemini-cli](https://github.com/CrewBeeLab/CrewBee/tree/harness/gemini-cli) | [0e7e863](https://github.com/CrewBeeLab/CrewBee/commit/0e7e863c68067b78461cbcb8bf8b6f038be8e068) | 23 | [#19](https://github.com/CrewBeeLab/CrewBee/pull/19) |
 | GitHub Copilot | [harness/copilot-cli](https://github.com/CrewBeeLab/CrewBee/tree/harness/copilot-cli) | [796fc84](https://github.com/CrewBeeLab/CrewBee/commit/796fc84f6aa24dff78252c0812c6678c0514307e) | 30 | [#18](https://github.com/CrewBeeLab/CrewBee/pull/18) |
 | TRAE | [harness/trae](https://github.com/CrewBeeLab/CrewBee/tree/harness/trae) | [a633da8](https://github.com/CrewBeeLab/CrewBee/commit/a633da87599160aa98a0c206200c2c68dd6714c1) | 28 | [#25](https://github.com/CrewBeeLab/CrewBee/pull/25) |
-| OpenCode | [harness/opencode](https://github.com/CrewBeeLab/CrewBee/tree/harness/opencode) | [3431531](https://github.com/CrewBeeLab/CrewBee/commit/343153115ee7cf819f0bb7696ed5cb03322ac32c) | 31 | [#23](https://github.com/CrewBeeLab/CrewBee/pull/23) |
+| OpenCode | [harness/opencode](https://github.com/CrewBeeLab/CrewBee/tree/harness/opencode) | [bb83bf7](https://github.com/CrewBeeLab/CrewBee/commit/bb83bf748858cc608c709a4a66b84d92caa81911) | 34 | [#23](https://github.com/CrewBeeLab/CrewBee/pull/23) |
 | Antigravity | [harness/antigravity](https://github.com/CrewBeeLab/CrewBee/tree/harness/antigravity) | [cd7a5e8](https://github.com/CrewBeeLab/CrewBee/commit/cd7a5e86ac61e6edb55c8c00bd8357ab56483769) | 24 | [#20](https://github.com/CrewBeeLab/CrewBee/pull/20) |
 
-仅 DeepSeek 两份文档及 Copilot 四份示例 Agent Markdown 作了最小空白整理，其余提交内容与冻结快照一致。构建产物、缓存和凭据未提交；分支交付时尚未创建 PR，本轮已按下述授权创建草稿；未创建 tag/release，未手动执行 CI/CD 或重复宿主验收。前文各轮“未提交/推送”属于分支交付前的历史记录，当前 Git 交付以本节为准；不据此提升任何适配的验收评级。
+初次分支交付时，仅 DeepSeek 两份文档及 Copilot 四份示例 Agent Markdown 作了最小空白整理，其余提交内容与冻结快照一致；本轮 OpenCode 的后续修复见下节。构建产物、缓存和凭据未提交；分支交付时尚未创建 PR，随后已按授权创建草稿；未创建 tag/release，未手动执行 CI/CD。前文各轮“未提交/推送”属于分支交付前的历史记录，当前 Git 交付以本节为准；不据此提升任何适配的验收评级。
 
 ### 草稿 PR 审阅状态（2026-11-29）
 
@@ -131,7 +131,44 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 - 13 个宿主 PR：harness/<slug> → harness/shared，正文均明确依赖 #12；以公共分支为 base，仅审阅该宿主增量，避免重复混入公共修改。
 - 本轮不合并、不标 Ready、不启用自动合并、不发布、不手动触发工作流。未来公共依赖获准合入后，才另行安排将宿主 PR 的 base 调整为 main；当前不自动调整。
 - Codex [#14](https://github.com/CrewBeeLab/CrewBee/pull/14) 仅用于项目代码审阅；本机接入、构建、安装、登录预检、模型与 GUI 验收继续暂停，不要求用户登录。
-- 本轮没有新增代码提交或重复已有验证。PR 若自动触发 GitHub Actions，其结果需单独核对，不计入本文已有通过项，也不代表宿主验收完成。
+- 创建草稿 PR 时未新增代码提交或重复已有验证；随后自动触发的 GitHub Actions 已按下节单独核对。托管 CI 与宿主验收分开记录。
+
+### 草稿 PR 的 CI 与审查跟进（2026-11-29）
+
+核对时间：2026-11-29T02:24:30+08:00。直接读取 GitHub 的当前 head、检查项、正式 review、PR 评论和行内审查线程；共 **14 个 OPEN Draft PR**，均未启用自动合并，13 个宿主 PR 继续依赖 [harness/shared #12](https://github.com/CrewBeeLab/CrewBee/pull/12)。
+
+**当前没有正式 review、PR 评论或行内审查线程；没有待处理审查意见不等于已批准。** 本轮只将已证实的 OpenCode CI 失败交给原负责 session 修复；其他 session 没有新增可执行问题，不唤醒重跑已有验证。
+
+检查项统计：143 成功、0 失败、2 跳过；其余状态 0。跳过项属于公共 PR 的发布条件，不记为测试通过。以下为各 PR 当前 head 对应的托管结果；SHA 与工作流链接也保存于 sessions.json。
+
+| PR / 目标 | 当前 head | 检查项 | 实际覆盖范围 |
+| --- | --- | --- | --- |
+| [#12 公共依赖](https://github.com/CrewBeeLab/CrewBee/pull/12) | `854ec24` | 2 SKIPPED、9 SUCCESS | 通用 9 项；release-ci、prepare-release 按条件跳过 |
+| [#13 WorkBuddy](https://github.com/CrewBeeLab/CrewBee/pull/13) | `4eaf721` | 9 SUCCESS | 通用 CI；无本宿主专用运行证据 |
+| [#14 Codex](https://github.com/CrewBeeLab/CrewBee/pull/14) | `296b57b` | 9 SUCCESS | 通用 CI；不涉及 Codex 本机接入与验收 |
+| [#15 Kimi Code](https://github.com/CrewBeeLab/CrewBee/pull/15) | `ce80e24` | 9 SUCCESS | 通用 CI；无本宿主专用运行证据 |
+| [#16 Claude Code](https://github.com/CrewBeeLab/CrewBee/pull/16) | `5b93650` | 11 SUCCESS | 通用 CI + Ubuntu/Windows 离线验证、打包 |
+| [#17 CodeBuddy Code](https://github.com/CrewBeeLab/CrewBee/pull/17) | `370d657` | 13 SUCCESS | 通用 CI + Ubuntu/Windows × Node 20/24 契约、打包 |
+| [#18 GitHub Copilot](https://github.com/CrewBeeLab/CrewBee/pull/18) | `796fc84` | 9 SUCCESS | 通用 CI；无新 VS Code 实例或模型/GUI 证据 |
+| [#19 Gemini CLI](https://github.com/CrewBeeLab/CrewBee/pull/19) | `0e7e863` | 9 SUCCESS | 通用 CI；无 Gemini 真实运行证据 |
+| [#20 Antigravity](https://github.com/CrewBeeLab/CrewBee/pull/20) | `cd7a5e8` | 9 SUCCESS | 通用 CI；不解除原生发现/增益证据阻塞 |
+| [#21 Qwen Code](https://github.com/CrewBeeLab/CrewBee/pull/21) | `b8011ad` | 11 SUCCESS | 通用 CI + Ubuntu/Windows 离线验证、打包 |
+| [#22 Cursor](https://github.com/CrewBeeLab/CrewBee/pull/22) | `d36cbab` | 11 SUCCESS | 通用 CI + Ubuntu/Windows 契约、打包 |
+| [#23 OpenCode](https://github.com/CrewBeeLab/CrewBee/pull/23) | `bb83bf7` | 12 SUCCESS | 通用 CI + 官方宿主 1.18.29 / 2.2.0 / 2.4.2 无凭据加载矩阵 |
+| [#24 DeepSeek Harness](https://github.com/CrewBeeLab/CrewBee/pull/24) | `9f46467` | 9 SUCCESS | 通用 CI；既有 profile/G5 证据沿用，未重复实验 |
+| [#25 TRAE](https://github.com/CrewBeeLab/CrewBee/pull/25) | `a633da8` | 13 SUCCESS | 通用 CI + Ubuntu/Windows × Node 20/22 离线验证、打包 |
+
+**范围说明：**通用 CI 包含构建、类型检查、通用测试、模拟、doctor、包检查及既有 OpenCode 1.18.29/2.2.0 加载；不等于对应新增 harness 已真实执行 Team。专用离线 CI 通过也不等于 UI 定制、模型并行协作或升级往返验收。Codex 的本机接入、构建、打包、安装、登录预检、模型与 GUI 验收继续暂停；本轮只读取其远端通用 CI 结果。
+
+**OpenCode 修复已收口：**初始 [2.4.2 失败 job](https://github.com/CrewBeeLab/CrewBee/actions/runs/46173476843/job/141066883432) 的 98 项测试与包检查通过，但只发现内置 Agent，报 Missing coding-leader。负责 session 查明脚本手拼的 `file:/…` / `file:F:/…` 不满足 2.4.2 的 `file://` 本地插件判定，改用 `pathToFileURL`；同时修正通用 OpenCode smoke 的同一处表达式，保留原 Agent 断言和三版本矩阵，补充失败日志采集。通用脚本的一行修改经主维护方明确作为本 PR 的归属例外处理，未推进 harness/shared 或修改通用 workflow。
+
+修复提交为 [9a0b61e](https://github.com/CrewBeeLab/CrewBee/commit/9a0b61e8661eb12ec2090a2f06e16bb318b34f93) 与 [bb83bf7](https://github.com/CrewBeeLab/CrewBee/commit/bb83bf748858cc608c709a4a66b84d92caa81911)。本地仅做 4 项配置回归及相关语法/YAML/差异检查；共享表达式回归在修复前失败、修复后通过。沿用失败 artifact，另一次无凭据 2.4.2 复现只用于定位，没有本地重跑完整 verify、已通过版本、G4/G5、模型或 GUI。
+
+最终 head 的 [专用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46175339672) 三版本均成功，[通用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46175339776) 9 项成功。主 session 独立读取 [2.4.2 job](https://github.com/CrewBeeLab/CrewBee/actions/runs/46175339672/job/141072630787) 日志，确认 **102/102 tests、real-host-agent-loading-passed、modelRequest=false**；修复前后 CI 候选 SHA256 相同，符合验证配置问题的定位。以上为提交后自动 CI，未手动 rerun。产品代码与 G2/G3/G6 的 GUI/模型阻塞未改变，不能将三版本无模型加载当作完整 Team 验收。
+
+收尾发现 #23 的 Draft 标志曾变为 false，负责人已恢复；更新 PR 正文后再次核对 OPEN、Draft、auto-merge 关闭。Timeline 只提供同一账号的 ready/draft 事件，调用来源无法确认，不归因于用户。最终 14 个 PR 全部保持草稿。
+
+**剩余阻塞与用户最小步骤不变：**本轮不新增登录、下载、模型或桌面操作要求。继续采用上方“当前试用条件、剩余阻塞与用户最小步骤”；没有合理接入机制的方向保持暂缓。未合并、未发布、未启用自动合并或手动重跑工作流；草稿状态以最终复核为准。
 
 ## 1. 当前判断与投入原则
 
@@ -166,7 +203,7 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 
 | Harness | 本轮范围/基线 | 当前投入 | 下一项关键工作 |
 | --- | --- | --- | --- |
-| [OpenCode](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) | 既有 1.x/2.x；真实实验 2.4.1，另研究 2.4.2 | 既有链路/修复：优先推进；原生协作迁移与 V2 GUI 扩展：有限验证 | 已通过限定 G1/G4/G5，脚本隐藏缺口已修复；模型协作等隔离 provider/model 就绪，GUI 另行安排。最低支持版本/新候选矩阵仍缺证据，不重复失败下载。 |
+| [OpenCode](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) | 既有 1.x/2.x；真实实验 2.4.1；CI 加载覆盖 1.18.29/2.2.0/2.4.2 | 既有链路/修复：优先推进；原生协作迁移与 V2 GUI 扩展：有限验证 | 已通过限定 G1/G4/G5，脚本隐藏缺口已修复；模型协作等隔离 provider/model 就绪，GUI 另行安排。Ubuntu CI 的 1.18.29/2.2.0/2.4.2 无模型加载矩阵已通过；跨平台完整兼容仍未验收，不重复既有实验。 |
 | [Codex](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 历史 CLI 0.146.0；仅保留项目内开发 | **暂停本机接入与验收**；IDE/云端后置 | 不构建、打包、安装、host-probe/resume、登录预检或模型/GUI 验收；不要求用户动作。旧计划不作为恢复依据。 |
 | [Claude Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | CLI 实验目标 2.1.319；非已测最低版本 | CLI：有限验证；Desktop/IDE/云端运行适配：后续阶段 | 先在固定 CLI 上做 plugin validate/发现检查，再用相同任务比较原生 Agent 与 CrewBee 插件；验证并行、消息、审查、取消及越界拦截。 |
 | [WorkBuddy](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 桌面专家团；本机进程 5.12.1，非兼容承诺 | 专家团：有限验证 | 验证现有自定义 Team 能否通过官方入口导入或准确创建、保存、选用和更新；检查可导出结果及未知字段保留，再考虑真实协作。 |
@@ -214,25 +251,25 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 
 | Harness | 离线验证记录 | 原生宿主证据与缺口 | 包/CI/CD 当前状态 |
 | --- | --- | --- | --- |
-| [OpenCode 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) | 历史 86/86、隔离构建/包审计沿用；本轮直接子进程静态检查 9/9 | 2.4.1 六角色加载/重载及限定 G5 已通过；模型/GUI 仍未验收，本轮未启动宿主 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/release.md)：既有本地 tgz 保留，本轮仅修脚本未重新打包；2 份候选工作流，既有发布链保留 |
-| [Codex 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 暂停前历史 12/12、resume 7/7、strictBody 10/10 及隔离类型/构建保留 | 历史发现通过，执行未取得成员结果；当前暂停本机接入与验收，不再把登录列作用户待办 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/release.md)：未发布；构建/打包/安装当前暂停，无 CI/CD |
-| [Claude Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | 历史 11 项沿用；本轮 6 项相关回归、类型/语法检查，新包离线 smoke，13 处直接子进程隐藏审计 | CLI 完整包未取得；新候选 realHostVerified=false，原生 validate/执行未测 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/release.md)：package-Dxt25O 新本地 preview.1 tgz，以 SHA256 区分旧包；2 份未托管执行工作流，无发布 |
-| [WorkBuddy 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 14 项；类型、ZIP、负向预检 | 仅安装/进程元数据；未完成 UI 或包加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/release.md)：本地 ZIP，publishable=false；无工作流 |
-| [DeepSeek Harness 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | 最终 12/12 契约、typecheck/build；strictBody 与两项 native schema 修复 | profile API 保存/重启及限定 G5 五阶段通过；本地包名解析通过；模型/GUI 未测，最终 strictBody 包未重跑 native G5 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md)：最终 preview.1 重建包 23 文件逐项哈希及 init/project 通过；旧包仅历史，无发布/工作流 |
-| [Kimi Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) | 21 项；CLI、ZIP、定制回读 | CLI 获取未完成，未加载；部分下载不是可用产物 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/release.md)：本地 ZIP；无工作流 |
-| [Qwen Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) | 14 项；类型、契约、归档 | 宿主下载未完成；未做真实加载/并行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/release.md)：本地 tar.gz；2 份候选工作流 |
-| [CodeBuddy Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) | 最终 10/10 契约、typecheck；两模式包 smoke；10 处直接子进程 windowsHide | preview.1 曾通过 manifest validate/插件发现及重载计数；项目角色重启读取 B；主角色缺失。preview.2 无新宿主/模型运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/release.md)：preview.2 两模式各 12 文件，支持边界已写入包与报告；2 份工作流未托管执行，Web UI/CD 暂缓 |
-| [Cursor 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/status.md) | 11 项；投影、冲突、归档 41 文件 | 未做编辑器/CLI 加载；无真实模型验收 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/release.md)：本地 tgz；2 份候选工作流 |
-| [Gemini CLI 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/status.md) | 9 项；Hook、Policy、归档回读 | 宿主下载未完成；无原生加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/release.md)：本地 tar.gz；无工作流 |
-| [GitHub Copilot 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/status.md) | 9 项；客户端分离、guard、归档 | CLI 安装下载未完成；VS Code/云端未运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/release.md)：本地 CLI tgz；无工作流 |
-| [TRAE 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/status.md) | 12 项；离线 CLI、包 22 文件 | 未打开真实 TRAE/加载；GUI 验收未做 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/release.md)：本地包；2 份未运行工作流草稿 |
-| [Antigravity 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/status.md) | 11 项；4 Agent/10 文件、归档校验 | agy 不在 PATH；原生 validate skipped，不是通过 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/release.md)：本地 tgz；无工作流 |
+| [OpenCode 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/status.md) | 历史 86/86、隔离构建/包审计沿用；历史子进程静态检查 9/9；本轮配置回归 4/4、最终 2.4.2 CI 102/102 | 2.4.1 加载/重载与限定 G5 沿用；新增 Ubuntu 三版本无模型加载成功，模型/GUI 未验收 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/release.md)：本地未重复打包；最终 head 的专用 CI 及通用 9 项全部通过，CI 包哈希与修复前一致；候选发布工作流未运行，未发布 |
+| [Codex 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 暂停前历史 12/12、resume 7/7、strictBody 10/10 及隔离类型/构建保留 | 历史发现通过，执行未取得成员结果；当前暂停本机接入与验收，不再把登录列作用户待办 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/release.md)：未发布；本机构建/打包/安装当前暂停；远端通用 CI 9 项通过，无独占 CI/CD |
+| [Claude Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | 历史 11 项沿用；本轮 6 项相关回归、类型/语法检查，新包离线 smoke，13 处直接子进程隐藏审计 | CLI 完整包未取得；新候选 realHostVerified=false，原生 validate/执行未测 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/release.md)：package-Dxt25O 新本地 preview.1 tgz，以 SHA256 区分旧包；Ubuntu/Windows 专用离线 CI 已通过；候选发布工作流未运行，无发布 |
+| [WorkBuddy 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 14 项；类型、ZIP、负向预检 | 仅安装/进程元数据；未完成 UI 或包加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/release.md)：本地 ZIP，publishable=false；无本宿主独占工作流 |
+| [DeepSeek Harness 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | 最终 12/12 契约、typecheck/build；strictBody 与两项 native schema 修复 | profile API 保存/重启及限定 G5 五阶段通过；本地包名解析通过；模型/GUI 未测，最终 strictBody 包未重跑 native G5 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md)：最终 preview.1 重建包 23 文件逐项哈希及 init/project 通过；旧包仅历史，无发布/独占工作流 |
+| [Kimi Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) | 21 项；CLI、ZIP、定制回读 | CLI 获取未完成，未加载；部分下载不是可用产物 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/release.md)：本地 ZIP；无本宿主独占工作流 |
+| [Qwen Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) | 14 项；类型、契约、归档 | 宿主下载未完成；未做真实加载/并行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/release.md)：Ubuntu/Windows 专用验证与候选打包 CI 已通过；候选发布工作流未运行 |
+| [CodeBuddy Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) | 最终 10/10 契约、typecheck；两模式包 smoke；10 处直接子进程 windowsHide | preview.1 曾通过 manifest validate/插件发现及重载计数；项目角色重启读取 B；主角色缺失。preview.2 无新宿主/模型运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/release.md)：preview.2 两模式各 12 文件，支持边界已写入包与报告；Ubuntu/Windows × Node 20/24 专用 CI 已通过；Web UI/CD 暂缓 |
+| [Cursor 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/status.md) | 11 项；投影、冲突、归档 41 文件 | 未做编辑器/CLI 加载；无真实模型验收 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/cursor/docs/harnesses/cursor/release.md)：Ubuntu/Windows 专用契约与打包 CI 已通过；候选发布工作流未运行 |
+| [Gemini CLI 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/status.md) | 9 项；Hook、Policy、归档回读 | 宿主下载未完成；无原生加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/gemini-cli/docs/harnesses/gemini-cli/release.md)：本地 tar.gz；无本宿主独占工作流 |
+| [GitHub Copilot 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/status.md) | 9 项；客户端分离、guard、归档 | CLI 安装下载未完成；VS Code/云端未运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/release.md)：本地 CLI tgz；无本宿主独占工作流 |
+| [TRAE 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/status.md) | 12 项；离线 CLI、包 22 文件 | 未打开真实 TRAE/加载；GUI 验收未做 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/trae/docs/harnesses/trae/release.md)：Ubuntu/Windows × Node 20/22 专用 CI 已通过；候选发布工作流未运行 |
+| [Antigravity 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/status.md) | 11 项；4 Agent/10 文件、归档校验 | agy 不在 PATH；原生 validate skipped，不是通过 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/antigravity/docs/harnesses/antigravity/release.md)：本地 tgz；无本宿主独占工作流 |
 
 统一边界：
 
 - 全部目标的“两个真实成员执行时间重叠 → 定向交接 → 独立 Reviewer → 用户介入/取消/恢复”共同场景，本轮均未完整验收。
 - GUI 模板复制、编辑保存、实际加载及再次升级保留定制，本轮均未完成真实闭环验收。
-- 6 个目标（OpenCode、Claude Code、CodeBuddy Code、Cursor、Qwen Code、TRAE）已存在各 2 份独占 workflow 文件；**编写/YAML 解析通过不等于托管 CI 执行通过**。其他目标未因清单要求补建工作流。
+- 6 个目标（OpenCode、Claude Code、CodeBuddy Code、Cursor、Qwen Code、TRAE）的独占 CI 已在各自 PR head 托管执行成功；对应候选发布工作流仍未运行。其他目标仅有通用 CI，不因清单要求补建工作流。完整检查项、SHA 与范围见第 0 节。
 - 部分工作流有候选发布分支，但未配置/验证完整远端环境审批，也未实际发布。现有 OpenCode 发布机制与本轮新候选分别看待。
 - 多个宿主的下载/安装实验受网络吞吐、TLS 或获取不完整影响；这是验证环境缺口，不是宿主能力否定。部分下载不可当作可执行成品。
 - UI 文档后续修正并不一定已进入之前的本地归档；重新分发前应从审核过的同一版本重建并核对文档、包和校验和。
@@ -498,7 +535,7 @@ A 为既有用户维护优先；B1/B2 为本轮最值得解除的运行与 UI �
 | ID | 负责人 | 下一步 | 当前状态/依赖 | 完成判据 |
 | --- | --- | --- | --- | --- |
 | F01 | 主 session + 各宿主 | 持续将新 UI 证据同步到状态/方案和本页 | 本轮最新 Qwen/OpenCode 修正已纳入；后续变更按差异记录维护 | 能力、当前实现和优先级表述一致；每项有来源 |
-| F02 | OpenCode | 保留 2.4.1 加载及 G5 证据，后续补目标版本矩阵 | 限定 G1/G4/G5 已通过；本轮脚本隐藏修复完成。其他版本取包失败不重复尝试 | 对新增版本/候选单独记录实际加载；不重复既有通过实验 |
+| F02 | OpenCode | 保留 2.4.1 加载及 G5 证据，补齐固定版本无模型加载矩阵 | Ubuntu CI 1.18.29/2.2.0/2.4.2 已通过；文件 URL 缺陷已修复。跨平台、模型和 GUI 另行验收 | 对新增版本/候选单独记录实际加载；不重复既有通过实验 |
 | F03 | Codex | 仅保留项目内方案/源码维护 | **暂停本机接入与验收**；不构建、安装、登录预检或恢复旧实验 | 无需用户动作；恢复须新的明确安排，历史证据不冒充完整运行通过 |
 | F04 | Qwen Code、CodeBuddy Code、DSH、OpenCode | 各自核实原生表单或官方 UI 扩展的最小保存路径 | UI 候选优先核验，不等于全面开发优先级提升 | 一个定制字段能保存、追踪、刷新且不破坏源资产 |
 | F05 | WorkBuddy、TRAE | 判断原生创建/修改与已有 Team 资产能否合理衔接 | 有原生创作入口，导入/完整回写存在缺口 | 不依赖私有数据库，不产生未声明副本/漂移 |
