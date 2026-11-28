@@ -945,6 +945,7 @@ function createSkippedAgentIssue(filePath: string, message: string): TeamValidat
 export function loadTeamDefinitionFromDirectoryWithIssues(
   teamDir: string,
   workspaceRoot: string = process.cwd(),
+  options: { strictBody?: boolean } = {},
 ): { team: TeamSourceDefinition; issues: TeamValidationIssue[] } {
   const manifest = mapTeamManifest(path.join(teamDir, TEAM_MANIFEST_FILE));
   const policyPath = path.join(teamDir, TEAM_POLICY_FILE);
@@ -962,7 +963,7 @@ export function loadTeamDefinitionFromDirectoryWithIssues(
     const agentPath = path.join(teamDir, entry);
 
     try {
-      return [mapAgentProfile(agentPath)];
+      return [mapAgentProfile(agentPath, options)];
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       issues.push(createSkippedAgentIssue(agentPath, message));
