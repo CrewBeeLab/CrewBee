@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
-import { adapter, artifacts, materialize, root, run } from "../../../scripts/harnesses/gemini-cli/lib.mjs";
+import { adapter, artifacts, materialize, packExtension, root, run } from "../../../scripts/harnesses/gemini-cli/lib.mjs";
 
 if (!process.env.CREWBEE_GEMINI_BUILD) throw new Error("Run scripts/harnesses/gemini-cli/verify.mjs for isolated compilation.");
 const api = adapter(process.env.CREWBEE_GEMINI_BUILD);
@@ -139,4 +139,70 @@ test("tar packaging round trip preserves extension contents without credentials 
   run("tar", ["-xzf", archive, "-C", extracted]);
   const hashes = JSON.parse(readFileSync(path.join(extracted, "crewbee-files.json"), "utf8"));
   for (const [name, hash] of Object.entries(hashes)) assert.equal(createHash("sha256").update(readFileSync(path.join(extracted, name))).digest("hex"), hash);
+});
+
+
+test("self-review strict bodies reject lost prose and retain custom sections and Team guidance", () => {
+  for (const [label, body] of [
+    ['unheaded', 'Important unheaded instruction'],
+    ['preamble', 'Lost preamble\n## Local Guidance\nKeep this'],
+    ['duplicate', '## Local Guidance\nFirst\n## Local Guidance\nSecond'],
+  ]) {
+    const copy = path.join(scratch, label); cpSync(source, copy, { recursive: true });
+    const file = path.join(copy, 'reviewer.agent.md');
+    writeFileSync(file, readFileSync(file, 'utf8') + '\n' + body + '\n');
+    assert.throws(() => api.loadGeminiTeam(copy), /agent_profile_load_failed/);
+  }
+  const copy = path.join(scratch, 'valid-body'); cpSync(source, copy, { recursive: true });
+  const file = path.join(copy, 'reviewer.agent.md');
+  writeFileSync(file, readFileSync(file, 'utf8') + '\n## Local Guidance\nCB-BODY-RETAINED-991\n');
+  const team = api.loadGeminiTeam(copy);
+  team.manifest.scope.outOfScope.push('CB-SCOPE-RETAINED-991');
+  team.manifest.members['research-reviewer'].delegateWhen = 'CB-GUIDANCE-RETAINED-991';
+  const output = project(team);
+  for (const name of ['GEMINI.md', 'agents/research-reviewer.md']) {
+    assert.match(output.files[name], /CB-SCOPE-RETAINED-991/);
+    assert.match(output.files[name], /CB-GUIDANCE-RETAINED-991/);
+  }
+  assert.match(output.files['agents/research-reviewer.md'], /CB-BODY-RETAINED-991/);
+  for (const tool of ['constructor', 'toString', '__proto__']) {
+    const invalid = load(); invalid.agents[0].runtimeConfig.requestedTools.push(tool);
+    assert.throws(() => project(invalid), /Unsupported Gemini tool/);
+  }
+});
+
+test("self-review packaging rejects extras, modified files, linked paths and failed tar publication", () => {
+  const output = path.join(scratch, 'review-pack');
+  materialize(project(load()), output);
+  const badOutput = path.join(scratch, 'unexpected-output');
+  assert.throws(() => materialize({files: {'../outside.txt': 'no'}}, badOutput), /Unexpected package path/);
+  assert.equal(existsSync(badOutput), false);
+  const partial = path.join(scratch, 'partial-projection');
+  assert.throws(() => materialize({files: {'gemini-extension.json': '{}', 'GEMINI.md': null}}, partial));
+  assert.equal(existsSync(path.join(partial, 'gemini-extension.json')), false);
+  const dirty = path.join(scratch, 'dirty-package'); cpSync(output, dirty, { recursive: true });
+  writeFileSync(path.join(dirty, '.env'), 'fixture only');
+  assert.throws(() => packExtension(dirty, dirty + '.tar.gz'), /inventory/);
+  assert.equal(existsSync(dirty + '.tar.gz'), false);
+  const edited = path.join(scratch, 'edited-package'); cpSync(output, edited, { recursive: true });
+  writeFileSync(path.join(edited, 'GEMINI.md'), 'user customization');
+  assert.throws(() => packExtension(edited, edited + '.tar.gz'), /content changed/);
+  assert.equal(readFileSync(path.join(edited, 'GEMINI.md'), 'utf8'), 'user customization');
+  const linked = path.join(scratch, 'linked-parent');
+  symlinkSync(output, linked, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.throws(() => materialize(project(load()), path.join(linked, 'child')), /Linked output path/);
+  assert.throws(() => packExtension(linked, path.join(scratch, 'linked.tar.gz')), /Linked output path/);
+  const failed = path.join(scratch, 'failed.tar.gz');
+  assert.throws(() => packExtension(output, failed, (_command, args) => {
+    writeFileSync(args[1], 'partial fixture'); throw new Error('injected tar failure');
+  }), /injected tar failure/);
+  assert.equal(existsSync(failed), false);
+  assert.equal(existsSync(failed + '.sha256'), false);
+  const archive = path.join(scratch, 'review-only.tar.gz');
+  const hash = packExtension(output, archive);
+  assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'), hash);
+  const listing = run('tar', ['-tzf', archive]).trim().split(/\r?\n/).sort();
+  const hashes = JSON.parse(readFileSync(path.join(output, 'crewbee-files.json'), 'utf8'));
+  assert.deepEqual(listing, [...Object.keys(hashes), 'crewbee-files.json'].sort());
+  assert.throws(() => packExtension(output, archive), /Archive already exists/);
 });

@@ -9,3 +9,8 @@
 5. **C08 公共 `$default` 解析一致性——已解决（2026-11-29）**：原先 `agent_runtime: { $default: { model: inherit } }` 被 snake_case 检查拒绝。主 session 已修复公共 parser；本 session 核对当前源码并完成一次 Gemini 定向回归：真实文件 fixture 经公共 loader 保留 `$default.model=inherit`，成员投影继承该值；额外声明 reviewer 模型后，canonical reviewer 投影采用角色显式值，其余成员仍 inherit。测试名 `C08 filesystem default inherit projects and explicit role model takes precedence`，1/1 通过。子字段/其他位置的 snake_case 回归由主 session 负责，本 session 未改公共层。此项不再是加载阻塞；真实 Gemini 宿主与模型可用性仍未验收。
 
 不请求引入通用消息服务、DAG runtime 或将 Gemini 接到 OpenCode delegation store。
+
+## 自审发现的公共加载限制（2026-11-29）
+
+- Gemini 已启用 `strictBody: true` 并拒绝所有 `loadIssues`。原基线 `parsers.ts` 对正文与 frontmatter/reserved keys 同名章节仍会过滤；主线程已宣布在 #12 修复 strictBody 的冲突诊断。本分支不复制公共补丁，后续合成树验证由主线程统一记录。
+- `mapTeamPolicy` 和 `mapRuntimeConfig` 只映射已知字段；例如 policy 的自定义规则字段或 runtime 的未知限制字段可被静默丢弃。请求公共层提供严格诊断/保留策略，避免适配器重复解析原始 YAML 来绕过公共 loader。当前不能承诺所有未知字段进入运行提示或权限；源资产未被重写。此问题作为正式接入前阻塞保留，不因离线投影通过而关闭。

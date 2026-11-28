@@ -121,3 +121,16 @@ node --test --test-name-pattern="^C08 filesystem" tests/harnesses/gemini-cli/ada
 同一测试使用两个全新文件 fixture：仅含 `agent_runtime.$default.model: inherit` 时，公共 loader 成功解析且三名成员模型均投影为 inherit；增加 `reviewer.model: gemini-test-explicit` 后，规范化的 research-reviewer 采用显式值，其余成员仍 inherit。`gemini-test-explicit` 只是离线优先级探针，不是真实可用模型声明。原模板和已有 fixture 均未覆盖。
 
 已同步关闭 [integration-requests.md](integration-requests.md) 的 C08 请求。真实宿主发现、UI、override 有效值及多成员执行仍未验收；G1–G6 状态不变，继续保持 C 有限验证 / 待验证。本轮没有改公共层、下载、GUI 操作、模型调用或扩大通信；完成该定向回归后收口。
+
+## PR #19 代码自审（2026-11-29）
+
+本次是作者自审，不是外部批准；仍为 **C 有限验证 / 原生待验证**。审阅基线为 `0e7e863`，共享基线为 `854ec24`。仅审阅本宿主增量，未改公共层。
+
+- **原生接入**：核对官方 `v0.71.1` Agent frontmatter schema 与 Extension reference；manifest/context、agents、commands、hooks、policies 目录一致。发现、选择、刷新及 UI override 仍只有文档/源码证据；审核和并发要求仍是提示约定，未提升为强制运行能力。
+- **准确加载修复**：显式启用公共 `strictBody`，所有加载 issues 均阻断输出；未分节正文、前言和重复正文标题不再静默丢失。补入先前遗漏的 Team scope、Leader 职责和成员委派说明；未知工具名命中 JavaScript 原型属性（如 `constructor`）现在明确拒绝。canonical IDs、模型优先级与不兼容 runtime 拒绝路径沿用既有代码和历史回归。
+- **定制保留修复**：在写出前检查包路径白名单和输出路径祖先的符号链接/junction；已有目录仍拒绝。原生入口 manifest 最后写出，前序写出失败不产生可发现入口。未增加更新器或回写；未知 Team 字段仍保留于源资产，不表示均参与运行，fixture 回滚不等于产品升级器。
+- **打包修复**：归档前核对清单、逐文件哈希、实际文件集合并拒绝链接；仅将清单内的明确文件交给 tar。tar 写唯一 `.crewbee-pack-incomplete-*` 暂存目录，成功后使用不覆盖已有目标的硬链接发布完整归档。失败暂存仅用于诊断，不作候选包；不支持硬链接的文件系统会报错，不降级为覆盖写入。校验和先发布，归档最后发布；中断可能只留下校验和，重试必须选择新目标。
+
+**本轮新增验证**：已有依赖上的一次隔离 TypeScript 编译通过；`node --test --test-name-pattern='^self-review' tests/harnesses/gemini-cli/adapter.test.mjs` 的新增 2/2 通过；随后为 manifest 最后写出补充失败用例，仅重跑受影响 packaging 一项，1/1 通过。包括真实 tar 的白名单列表和 SHA 校验、注入 tar 失败不生成最终包、文件定制/额外文件拒绝、Windows junction 拒绝、正文与 Team 独特标记核对。CLI `node --check` 及 diff 空白检查通过。未重跑完整 verify/build/pack、历史 9 项/C08、G1–G6、宿主/模型/GUI；测试归档不是发行候选。
+
+**公共剩余问题**：原共享基线的严格正文仍过滤与 frontmatter/reserved keys 同名的段落；主线程已通知将于 #12 修复，本分支不复制、不合入且未在更新后的合成树重测。另发现未知 policy/runtime 字段可能被公共 mapper 丢弃，已提交具体集成请求供公共层判断；不能宣称所有未知字段均精确加载。公开接口、完整客户端和真实协作验收缺口保持不变。

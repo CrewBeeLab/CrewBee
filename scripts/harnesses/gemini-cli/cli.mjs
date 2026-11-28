@@ -1,7 +1,6 @@
 import path from "node:path";
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { adapter, artifacts, build, materialize, root, run } from "./lib.mjs";
+import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
+import { adapter, artifacts, build, materialize, packExtension } from "./lib.mjs";
 
 const [command = "help", ...args] = process.argv.slice(2);
 try {
@@ -27,9 +26,7 @@ try {
       if (command === "pack") {
         const archive = `${output}.tar.gz`;
         if (existsSync(archive) || existsSync(`${archive}.sha256`)) throw new Error("Archive already exists.");
-        run("tar", ["-czf", archive, "-C", output, "."]);
-        const hash = createHash("sha256").update(readFileSync(archive)).digest("hex");
-        writeFileSync(`${archive}.sha256`, `${hash}  ${path.basename(archive)}\n`, { flag: "wx" });
+        const hash = packExtension(output, archive);
         console.log(JSON.stringify({ output, archive, sha256: hash, ...projection.report }, null, 2));
       } else console.log(JSON.stringify({ output, ...projection.report }, null, 2));
     }

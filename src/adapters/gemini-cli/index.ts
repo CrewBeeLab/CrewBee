@@ -24,7 +24,7 @@ const slug = (value: string) => {
   return value;
 };
 function mapTool(name: string): string {
-  const value = tools[name] ?? (nativeTools.has(name) ? name : undefined);
+  const value = Object.hasOwn(tools, name) ? tools[name] : (nativeTools.has(name) ? name : undefined);
   if (!value) throw new Error(`Unsupported Gemini tool: ${name}. Explicit mapping required.`);
   return value;
 }
@@ -41,7 +41,7 @@ export interface GeminiProjection {
 
 /** Explicit source directory only: never scans or repairs OpenCode/user settings. */
 export function loadGeminiTeam(teamDirectory: string): AgentTeamDefinition {
-  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDirectory, teamDirectory);
+  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDirectory, teamDirectory, { strictBody: true });
   if (loaded.issues.length) throw new Error(loaded.issues.map(i => `${i.code}: ${i.message}`).join("\n"));
   if (!loaded.team.policy) throw new Error("team.policy.yaml is required for an explicit Team directory.");
   const normalized = normalizeTeamAgentIds({ team: { ...loaded.team, policy: loaded.team.policy }, usedCanonicalIds: new Set() });
@@ -119,7 +119,7 @@ export function projectGeminiTeam(team: AgentTeamDefinition, options: GeminiProj
       collaborationValue: { defaultConsults: a.collaboration.defaultConsults, defaultHandoffs: a.collaboration.defaultHandoffs,
         transport: agent.roleKind === "leader" ? "invoke_agent(agent_name, prompt); only declared targets" : "Return addressed handoff requests to Owner; no peer message API" },
     }));
-    return `# CrewBee ${team.manifest.id} / ${agent.canonicalAgentId}\n\n## Team mission\n${team.manifest.mission.objective}\n${team.manifest.mission.successDefinition.map(s => `- ${s}`).join("\n")}\n\n## Workflow\n${team.manifest.workflow.stages.join(" -> ")}\n\n## Team Contract\n${teamText}\n\n## Agent Contract\n${body}\n\n## Native execution contract\n${agent.roleKind === "leader" ? `You are the Owner (${agent.canonicalAgentId}) in the main session. Delegate only to: ${ownerTargets.join(", ") || "none"}. For independent tasks, issue multiple invoke_agent calls in one tool batch; the host may run them concurrently. Do not claim parallel execution without observed overlapping calls. Await results before dependent work or review.` : `You run in an independent native subagent context. Report results to ${owner.canonicalAgentId}; do not invoke agents or simulate peers.`}\nEvery handoff must carry task ID, sender, recipient, scope, relevant evidence, expected output and completion criteria. Return findings, evidence, limitations and addressed follow-up requests. Owner relays only along declared edges. Keep user approvals in the main session. Stop and report blocked/cancelled/failed work honestly. Review must be performed by an independent reviewer after the implementation result; final delivery includes review and verification evidence.\n`;
+    return `# CrewBee ${team.manifest.id} / ${agent.canonicalAgentId}\n\n## Team mission\n${team.manifest.mission.objective}\n${team.manifest.mission.successDefinition.map(s => `- ${s}`).join("\n")}\n\n## Team scope and delegation guidance\n${json({ scope: team.manifest.scope, leader: team.manifest.leader, members: team.manifest.members })}\n## Workflow\n${team.manifest.workflow.stages.join(" -> ")}\n\n## Team Contract\n${teamText}\n\n## Agent Contract\n${body}\n\n## Native execution contract\n${agent.roleKind === "leader" ? `You are the Owner (${agent.canonicalAgentId}) in the main session. Delegate only to: ${ownerTargets.join(", ") || "none"}. For independent tasks, issue multiple invoke_agent calls in one tool batch; the host may run them concurrently. Do not claim parallel execution without observed overlapping calls. Await results before dependent work or review.` : `You run in an independent native subagent context. Report results to ${owner.canonicalAgentId}; do not invoke agents or simulate peers.`}\nEvery handoff must carry task ID, sender, recipient, scope, relevant evidence, expected output and completion criteria. Return findings, evidence, limitations and addressed follow-up requests. Owner relays only along declared edges. Keep user approvals in the main session. Stop and report blocked/cancelled/failed work honestly. Review must be performed by an independent reviewer after the implementation result; final delivery includes review and verification evidence.\n`;
   };
   const files: Record<string, string> = {};
   const name = `crewbee-${team.manifest.id}`;
