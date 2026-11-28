@@ -2,6 +2,29 @@
 
 日期：2026-11-28。结论：**CLI 有限验证；桌面、VS Code、Web 为后续阶段**。这是依据本轮用户补充优先级规则做出的范围调整，不以已写代码作为继续扩张的理由。
 
+## PR #15 代码自审（2026-11-29）
+
+审阅起点 `ce80e24`，本地公共基线 `854ec24`；仅审阅并修复 Kimi 增量，没有合并、cherry-pick 或修改公共层。以下是开发者自审，不是外部批准或原生验收。评级保持 **C 有限验证**。
+
+| 范围 | 结论与代码位置 |
+| --- | --- |
+| 原生接入 | `src/adapters/kimi-code/index.ts` 的 header/plugin/start 生成路径保持 Markdown Agent、用户级插件和具名新会话入口。`start` 不会切换主身份；后台协作是提示约定，严格 Team 边界仍拒绝。未新增发现、遮蔽、刷新实测 |
+| 准确加载 | `loadKimiTeam` 启用公共 `strictBody` 并拒绝全部 load issues；修复非标题正文/重复标题可能静默丢失。`projectKimiTeam` 传入 manifest 的 `promptProjection`，补齐 Leader 职责和治理信息；未知 manifest 扩展保留源文件并明确诊断不生效。工具映射用 own-property 检查，拒绝 `constructor` 等原型属性名称 |
+| 定制保留 | `writeKimiBundle` 保持新目录 + `wx`，拒绝既有目标与路径穿越，不写源资产。验证/打包增加根与内层链接检查，Python 同时拒绝 Windows junction；碰到已有 ZIP 或 `.sha256` 保留原字节。没有新增升级器、同步或托管副本漂移检测 |
+| 打包边界 | `verifyKimiBundle` / `package.py` 不再允许 hash manifest 任意扩展归档集合：只允许声明的角色和固定入口文件，校验 Leader、唯一 ID 与 native manifest。ZIP 在独占临时目录完成回读后，以 create-only 硬链接写出，最终 ZIP 最后出现；故障清理只针对本次创建的临时内容/回执 |
+
+本次实际检查：
+
+- 宿主独占 `tsconfig.json` 的 `tsc --noEmit` 通过；esbuild 只编译本次回归所需的 adapter，不构建完整 CLI/发行候选。Node `v24.13.1`，既有依赖，无安装或下载。
+- 新增 `self-review.test.mjs`：最终 **9 项通过**，分 8 项回归和 1 项 junction 检查运行。包含正文丢失、字段投影、原型属性、白名单扩展、错误原生声明、ZIP/回执碰撞、写入/发布故障注入及链接目录。
+- 初始新增 8 项在旧实现上均失败；修复后的第一轮有 1 项测试误用了公共 renderer 的固定顶层标题标签，改用受支持的子字段标签后通过。这是测试断言修正，不改公共 renderer；最终新增 junction 用例未在旧实现重跑。
+- 仅重跑 3 项受影响既有测试：定制重载、既有目录/手改检测、ZIP 字节一致/拒绝覆盖。junction 防护补齐后只再跑其中 1 项打包检查，通过。
+- 本轮日志保存在忽略目录 `.artifacts/pr-self-review-20261129-a2f84e1b/`，不属于公开 PR 产物。公共 frontmatter/body 冲突修复由 #12 负责；本地回归没有把尚未合成的公共修复当作已验收。
+
+未重跑完整 `verify.mjs`、根构建/测试/打包、G1–G6、模型、安装、环境探测或 GUI。历史 21 项和离线 7 项仍是历史证据，不等于当前完整套件结果。PR 自动 CI 不等于原生验收。
+
+剩余限制：公共 parser 对已知结构内的未知字段尚无完整诊断（例如 `runtime_config.network_policy`、未知 policy 字段），原文件未改但不能宣称该策略生效；已提交独立公共请求，未在宿主复制 parser。`check-user-loop.mjs` 是依赖历史下载残片的实验脚本，非全新环境的一键原生验收入口，本轮未重跑。未解决原生宿主、同名遮蔽、GUI/双向回写及实际收益缺口，不扩大发布范围。
+
 ## 价值与自然入口判断
 
 1. **用户/任务**：已维护 CrewBee Coding/领域 Team、需要在 OpenCode 与 Kimi 间复用工作方法的开发者；尤其关注专项实现、独立审查和交付证据。仅使用 Kimi 的基线已经有 Markdown Agent、插件分发、后台并行、隔离上下文、结果回传、任务观察与取消；实验性 Tower 还提供分支与审查。因此再建调度器没有明确增益。

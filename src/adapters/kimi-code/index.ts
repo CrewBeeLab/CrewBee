@@ -42,7 +42,7 @@ const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 function fail(code: string, message: string): never { throw new Error(`${code}: ${message}`); }
 function toolNames(tool: string): string[] {
-  return TOOL_MAP[tool] ?? fail("unsupported_tool", `No reviewed Kimi mapping for '${tool}'.`);
+  return Object.hasOwn(TOOL_MAP, tool) ? TOOL_MAP[tool] : fail("unsupported_tool", `No reviewed Kimi mapping for '${tool}'.`);
 }
 function safePrompt(text: string): string {
   // Kimi interprets ${...} at prompt rebuild. Source assets are literal data, not host templates.
@@ -52,7 +52,7 @@ function safePrompt(text: string): string {
 
 /** Explicit Team directory only: never reads or repairs OpenCode/Kimi user configuration. */
 export function loadKimiTeam(teamDir: string): AgentTeamDefinition {
-  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDir, teamDir);
+  const loaded = loadTeamDefinitionFromDirectoryWithIssues(teamDir, teamDir, { strictBody: true });
   if (loaded.issues.length) fail("team_load_issues", loaded.issues.map((i) => i.message).join("; "));
   if (!loaded.team.policy) fail("missing_policy", "A standalone Team needs team.policy.yaml.");
   return { ...loaded.team, policy: loaded.team.policy };
@@ -89,8 +89,11 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
     { code: "exposure_not_enforced", message: "Kimi can select any discovered Agent as main; internal-only is a usage convention." },
   ];
   if (team.manifest.agentRuntime || team.modelConfigOverride) diagnostics.push({ code: "host_model", message: "Explicit inherit-host binding replaces non-strict Team model preferences. Configure Kimi's model/pool separately." });
+  const manifestFields = new Set(["id", "version", "name", "description", "mission", "scope", "leader", "members", "workflow", "governance", "agentRuntime", "tags", "promptProjection"]);
+  const extensions = Object.keys(team.manifest).filter((key) => !manifestFields.has(key));
+  if (extensions.length) diagnostics.push({ code: "unprojected_manifest_extensions", message: `Manifest extensions remain in source only, with no native behavior: ${extensions.join(", ")}.` });
   const teamContract = safePrompt(renderNormalizedPromptDocument(buildTeamPromptDocument(
-    { id: team.manifest.id, name: team.manifest.name }, team.policy,
+    team.manifest, team.policy,
   )));
   const files: Record<string, string> = {};
   const agents = projected.agents.map((agent) => {
@@ -137,7 +140,7 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
       collaborationValue: { requested_targets: targets, transport: "owner-relay", delegation_targets: header.subagents },
     })));
     const context = name === leader ? "${base_prompt}" : "Workspace: ${cwd}\n${agents_md}\n${windows_notes}";
-    const mission = safePrompt(stringify({ mission: team.manifest.mission, scope: team.manifest.scope, workflow: team.manifest.workflow, members: team.manifest.members }));
+    const mission = safePrompt(stringify({ mission: team.manifest.mission, scope: team.manifest.scope, leader: team.manifest.leader, governance: team.manifest.governance, workflow: team.manifest.workflow, members: team.manifest.members }));
     files[`agents/${name}.md`] = `---\n${stringify(header)}---\n\n${context}\n\n# CrewBee ${team.manifest.id}\n\n## Mission and work structure\n\n${mission}\n\n## Team Contract\n\n${teamContract}\n\n## Agent Contract\n\n${agentContract}\n\n## Native collaboration\n\n${name === leader ? leaderInstructions(header.subagents) : memberInstructions(leader)}\n`;
     return { id: name, sourceId: profile.metadata.sourceId, role: agent.roleKind, tools: header.tools, subagents: header.subagents };
   });
@@ -177,7 +180,18 @@ export function writeKimiBundle(bundle: KimiBundle, outputDir: string): void {
 }
 
 export function verifyKimiBundle(directory: string): void {
-  const manifest = JSON.parse(readFileSync(path.join(directory, "crewbee.projection.json"), "utf8"));
+  if (lstatSync(directory).isSymbolicLink()) fail("symlink_in_bundle", directory);
+  const provenancePath = path.join(directory, "crewbee.projection.json");
+  if (lstatSync(provenancePath).isSymbolicLink()) fail("symlink_in_bundle", "crewbee.projection.json");
+  const manifest = z.object({
+    schemaVersion: z.literal(1), teamId: id, adapterVersion: z.string().min(1), leader: id,
+    agents: z.array(z.object({ id })).min(1),
+    fileSha256: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)),
+  }).parse(JSON.parse(readFileSync(provenancePath, "utf8")));
+  const agentIds = manifest.agents.map((agent) => agent.id);
+  if (new Set(agentIds).size !== agentIds.length || !agentIds.includes(manifest.leader)) fail("invalid_bundle_identity", "Agent ids must be unique and include the Leader.");
+  const allowed = new Set(["kimi.plugin.json", "README.md", "commands/start.md", ...agentIds.map((name) => `agents/${name}.md`)]);
+  if (Object.keys(manifest.fileSha256).length !== allowed.size || Object.keys(manifest.fileSha256).some((name) => !allowed.has(name))) fail("invalid_bundle_inventory", "Only declared Agent profiles and adapter-owned entry files may be packaged.");
   const expected = new Set(["crewbee.projection.json", ...Object.keys(manifest.fileSha256)]);
   function walk(root: string, prefix = ""): void {
     for (const entry of readdirSync(root)) {
@@ -194,4 +208,6 @@ export function verifyKimiBundle(directory: string): void {
   }
   walk(directory);
   if (expected.size) fail("missing_bundle_file", [...expected].join(", "));
+  z.object({ name: z.literal(`crewbee-${manifest.teamId}`), version: z.literal(manifest.adapterVersion), description: z.string(), agents: z.literal("./agents/"), commands: z.literal("./commands/") }).strict()
+    .parse(JSON.parse(readFileSync(path.join(directory, "kimi.plugin.json"), "utf8")));
 }

@@ -14,6 +14,10 @@ python scripts/harnesses/kimi-code/package.py <generated-plugin-directory> <new-
 
 ZIP 文件名排序、固定 entry 时间戳；同一输入在当前 Python/zlib 环境连续打包字节一致。打包前严格检查哈希与文件集合，拒绝符号链接、缺文件、额外文件、手改产物和已存在的 ZIP。产出 `.sha256`。跨 Python/zlib 版本不保证压缩字节一致。
 
+2026-11-29 自审修正：归档集合限制为声明的 `agents/<id>.md`、固定 plugin/command/README/provenance 文件；修改 hash manifest 不能把任意配置、测试或私有文件加入归档。原生 plugin 的名称、版本、发现入口及字段集合一起检查。根/内部符号链接和 Windows reparse point（含 junction）均拒绝。内容哈希仍不是签名，不证明源资产可信或原生已经加载。
+
+打包在目标父目录下新建独占临时目录，验证 ZIP 后先创建回执、最后创建最终 ZIP；目标和回执都使用不可覆盖的硬链接。文件系统不支持硬链接时直接失败，不降级覆盖。正常异常清理只移除本次临时内容及仍指向本次内容的回执；进程被强杀可能留下临时目录或孤立回执，重试应使用新输出名并由人审阅残留。不存在自动清理用户目录或安装副本的行为。
+
 基线：Kimi Code CLI 2.8.1 / Node >=22.19.0。开发构建使用仓库已有 TypeScript、esbuild、yaml、zod；ZIP 用 Python 标准库。生成后的插件不需要 Node CrewBee 服务或 Python 常驻程序。
 
 ## 将来升为优先推进后的流程（未实施）

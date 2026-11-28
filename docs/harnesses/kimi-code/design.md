@@ -24,6 +24,8 @@ node <build>/cli.mjs verify --directory <new-existing-parent>/reviewed-plugin
 
 输出目录必须不存在，父目录必须存在。碰到已有目录即报错，不覆盖、不自动清理。
 
+加载入口启用公共 `strictBody`：正文不能因无二级标题、重复标题等问题静默丢失，任何 load issue 都阻止导出。Team `prompt_projection` 传给公共 renderer（policy 自身配置优先），Leader 职责和 manifest 治理信息进入协作上下文，仍不是机械审批门禁。未知 manifest 扩展只留在源资产并给出诊断，不自动塞入 native 配置；公共 mapper 对部分未知嵌套字段的诊断仍待补齐，不能宣称任意源字段都有 native 效果。源文件原文不由导出器重写。
+
 ## 人类完整路径
 
 | 环节 | 人类操作/宿主入口 | CrewBee 行为及限制 |
