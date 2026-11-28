@@ -694,7 +694,7 @@
     "sharedCommit": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
     "controlBranch": "main",
     "scope": "Git delivery only; adapter acceptance stages unchanged",
-    "reviewStatus": "author-self-review-complete-draft-not-merged",
+    "reviewStatus": "shared-merged-adapters-draft",
     "reviewCheckedDate": "2026-11-29",
     "ciReviewCheckedAt": "2026-11-29T05:03:37+08:00",
     "originalSharedCommit": "854ec247e7c6853efb51d11403e95ac0c4155088",
@@ -703,8 +703,8 @@
   "sharedPullRequest": {
     "number": 12,
     "url": "https://github.com/CrewBeeLab/CrewBee/pull/12",
-    "state": "OPEN",
-    "isDraft": true,
+    "state": "MERGED",
+    "isDraft": false,
     "baseRefName": "main",
     "headRefName": "harness/shared",
     "headRefOid": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
@@ -742,6 +742,20 @@
       "sharedDependencyHead": null,
       "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/12",
       "localSharedBaseline": null
+    },
+    "mergedAt": "2026-11-29T05:14:22+08:00",
+    "mergeMethod": "merge",
+    "mergeCommit": "3d7ff9084f712a94bb9643b3bc2837f5f550134d",
+    "postMergeCi": {
+      "branch": "main",
+      "commit": "3d7ff9084f712a94bb9643b3bc2837f5f550134d",
+      "conclusion": "SUCCESS",
+      "successfulJobs": 9,
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46190557809",
+      "releaseTagCheck": {
+        "outcome": "skipped-tag-no-version-file-change",
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46190557841"
+      }
     }
   }
 }
