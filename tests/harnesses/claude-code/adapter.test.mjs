@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { mkdtempSync, cpSync, writeFileSync, readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { mkdtempSync, cpSync, writeFileSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
+import childProcess, { spawnSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import { parse } from "yaml";
 import { buildAdapter, root } from "../../../scripts/harnesses/claude-code/build.mjs";
 import { packTeam } from "../../../scripts/harnesses/claude-code/pack.mjs";
@@ -153,4 +154,73 @@ test("packaged archive roundtrip, checksums and spawned Hook process pass withou
   assert.match(malformed.stderr, /tool blocked/);
   const missing = spawnSync(process.execPath, [path.join(packed.plugin, "scripts/guard.mjs")], { windowsHide: true, input: "{}", encoding: "utf8", env: { ...process.env, CLAUDE_PLUGIN_ROOT: path.join(built, "nonexistent") } });
   assert.equal(missing.status, 2);
+});
+
+test("self-review: preserve binding descriptions and projected collaboration paths", () => {
+  const team = source();
+  const leader = team.agents.find(a => a.metadata.id === "leader");
+  leader.collaboration.defaultConsults = [{ agentRef: "explorer", description: "CONSULT_CUSTOM_MARKER" }];
+  leader.collaboration.defaultHandoffs = [{ agentRef: "reviewer", description: "HANDOFF_CUSTOM_MARKER" }];
+  leader.promptProjection = { include: ["collaboration.default_consults", "collaboration.default_handoffs"] };
+  const text = api.projectClaudePlugin(team).files["agents/native-review-leader.md"].split("## Agent Contract")[1];
+  assert.match(text, /CONSULT_CUSTOM_MARKER/);
+  assert.match(text, /HANDOFF_CUSTOM_MARKER/);
+  assert.match(text, /crewbee-native-review-team:native-review-explorer/);
+  assert.match(text, /crewbee-native-review-team:native-review-reviewer/);
+});
+
+test("self-review: reject source file symlinks before consuming outside content", t => {
+  const copy = mkdtempSync(path.join(path.dirname(built), "source-link-test-"));
+  cpSync(example, copy, { recursive: true, errorOnExist: true });
+  try { symlinkSync(path.join(example, "explorer.agent.md"), path.join(copy, "outside.agent.md")); }
+  catch (error) { if (error.code === "EPERM") return t.skip("Windows file symlink privilege unavailable"); throw error; }
+  assert.throws(() => api.loadClaudeTeam(copy), /regular file.*symlink/);
+});
+
+test("self-review: failed tar leaves no candidate and repeated packs preserve user edits", async () => {
+  const parent = path.dirname(built);
+  const candidates = () => readdirSync(parent).filter(name => name.startsWith("package-")).sort();
+  const before = candidates();
+  const oldPath = process.env.PATH;
+  try {
+    process.env.PATH = path.join(built, "no-executables");
+    await assert.rejects(packTeam(example), /tar failed/);
+  } finally {
+    if (oldPath === undefined) delete process.env.PATH; else process.env.PATH = oldPath;
+  }
+  assert.deepEqual(candidates(), before);
+  const first = await packTeam(example);
+  const custom = path.join(first.plugin, "user-note.txt");
+  writeFileSync(custom, "PRESERVE_EXISTING_CUSTOMIZATION", { flag: "wx" });
+  const second = await packTeam(example);
+  assert.notEqual(first.plugin, second.plugin);
+  assert.equal(readFileSync(custom, "utf8"), "PRESERVE_EXISTING_CUSTOMIZATION");
+  assert.equal(smokeArchive(second.archive, second.sha256).agents, 4);
+});
+
+test("self-review: preflight isolates environment without launching a host", async t => {
+  const argv = process.argv;
+  const oldSentinel = process.env.CREWBEE_PRIVATE_ENV_SENTINEL;
+  process.env.CREWBEE_PRIVATE_ENV_SENTINEL = "synthetic-test-value";
+  const calls = [];
+  const mock = t.mock.method(childProcess, "spawnSync", (command, args, options) => {
+    calls.push({ command, args, options });
+    assert.equal(options.env.CREWBEE_PRIVATE_ENV_SENTINEL, undefined);
+    assert.equal(options.env.HOME, path.join(options.env.CLAUDE_CONFIG_DIR, "home"));
+    assert.equal(options.env.USERPROFILE, options.env.HOME);
+    assert.equal(options.env.DISABLE_UPDATES, "1");
+    assert.equal(options.windowsHide, true);
+    return { status: 0, stdout: args[0] === "--version" ? "2.1.332" : "synthetic validation only", stderr: "" };
+  });
+  syncBuiltinESMExports();
+  try {
+    process.argv = [process.execPath, "preflight.mjs", built];
+    await import("../../../scripts/harnesses/claude-code/preflight.mjs");
+    assert.deepEqual(calls.map(call => call.args[0]), ["--version", "plugin"]);
+  } finally {
+    process.argv = argv;
+    if (oldSentinel === undefined) delete process.env.CREWBEE_PRIVATE_ENV_SENTINEL; else process.env.CREWBEE_PRIVATE_ENV_SENTINEL = oldSentinel;
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
 });

@@ -142,3 +142,18 @@ node scripts/harnesses/claude-code/pack.mjs integrations/claude-code/example-tea
 - archive SHA-256：`bb22f2438787736eb34ece2a666237704223adeaeb6fa165b4c6db22789312ac`。
 
 候选使用修复后的 loader 构建；strictBody 属于源加载/打包门禁，不是声称在插件运行时新增 parser。公共 parser 的当前工作树版本只作为依赖读取，摘要已录入回执，本 session 未修改公共文件。所有旧候选和 B1 环境证据保留，**不能视为新候选的真实宿主验收**；新回执 `realHostVerified=false`、smoke `hostValidated=false`，G1–G6 状态维持上一节。没有下载、启动真实宿主、读取认证、模型、GUI、提交、推送或发布。
+
+### 2026-11-29 PR #16 代码自审
+
+本节是对初始 head `5b93650` 的代码自审及有限修复，不是外部批准。产品评级仍为有限验证，G1–G6 不提升；本轮不启动宿主、不读取认证、不操作桌面、不下载或发布。
+
+| 审查面 | 代码路径与结论 |
+| --- | --- |
+| 原生接入 | `index.ts` 的 `.claude-plugin/plugin.json`、`agents/`、`hooks/hooks.json` 与 [官方 manifest 默认布局](https://code.claude.com/docs/en/plugins/manifest-reference) 相符；`--plugin-dir` + scoped `--agent`，新会话加载候选。插件 Hook 是全局组件，因此 `guard.ts` 对非本插件身份不处理，不输出 allow。没有把提示规则当成 reviewer 独立性或消息 ACL 的强制保证；真实身份/刷新仍待验证。预检原来继承整个进程环境，现改为 OS 白名单、独立 home/config、关闭更新，避免将已有认证环境传给宿主 |
+| 准确加载 | 单一显式 Team 路径，无来源搜索/自动 fallback；strictBody issues 使入口拒绝整个 Team。发现 collaboration override 丢掉 binding description 和 `default_consults/default_handoffs` 投影路径，现保留分组、说明及规范 scoped 引用。公共 parser 对 frontmatter/body 同名节仍有静默过滤问题，已提交共享请求；主 session 通知将在 #12 修复，未复制 parser、rebase 或 cherry-pick |
+| 定制保留 | 源资产不写回；源 manifest/policy/Agent 现在仅接受普通文件，拒绝符号链接及目录，避免自动读取所选 Team 外的内容。新候选始终使用新目录，重复打包不覆盖既有候选及其手改文件；后者不会自动合并进新包。显式输入目录本身可解析到用户选择的真实目录，不承诺抵抗文件系统并发替换攻击。没有产品升级/回滚器 |
+| 打包边界 | 文件来自投影加固定 guard/README/LICENSE 清单，不复制源目录或其他宿主。修复原来 tar 失败也可能留在 `package-*` 的问题：先写 `.pending-package-*`，archive 和摘要成功后才重命名为候选；失败保留待诊断目录且不匹配 CI 候选 glob。release 仍需显式 publish、干净树、既有 tag、同代码版本的人工真机证据；布尔证据校验不是独立认证 |
+
+**本轮验证**：仅新增/受影响测试，合计 **3 通过、1 跳过、0 失败**（分两次执行）；限定 TypeScript 检查通过。通过项为 binding 说明/投影路径、模拟 tar 不可用时不生成候选且重复打包保留旧文件、模拟预检子进程环境。Windows 未授予文件 symlink 权限，因此 symlink 回归跳过；保留跨平台测试由正常 CI 执行，本地不宣称通过。预检 mock 的 `nativePluginValidation=true` 是模拟返回，绝非原生验证。测试内生成的第二份候选完成摘要/tar/Hook 离线检查，SHA-256 `763b643767a548a45ab2fe1b60f8d5a4cb5a97ace52856822fbef9a1fd9a7c52`；旧候选证据不转用于本次。
+
+复现命令为 `node --test --test-name-pattern=self-review tests/harnesses/claude-code/adapter.test.mjs`，本轮先运行前三项、增加预检修复后仅运行第四项，未重复已通过的前三项。未重跑完整 verify、旧 11/6 项套件、G1–G6 或宿主实验。初始 PR head 的自动 CI（含 Ubuntu/Windows 离线任务）曾通过；新 head 的 CI 结果需单独读取，不沿用初始结论。共享冲突的本地只读复现确认正文 marker 丢失；收到主 session 修复通知后不再重复该公共用例。

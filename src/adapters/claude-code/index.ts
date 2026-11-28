@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { lstatSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { stringify } from "yaml";
 import type { AgentTeamDefinition } from "../../core";
 import { normalizeTeamAgentIds } from "../../agent-teams/canonical-agent-id";
@@ -37,6 +39,10 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Explicit source only: never scan another host's user configuration. */
 export function loadClaudeTeam(directory: string): AgentTeamDefinition {
+  // Only consume regular source files, not links to assets outside the chosen Team.
+  for (const name of readdirSync(directory).filter(name => name === "team.manifest.yaml" || name === "team.policy.yaml" || name.endsWith(".agent.md"))) {
+    if (!lstatSync(path.join(directory, name)).isFile()) throw new Error(`Team source must be a regular file, not a symlink or directory: ${name}`);
+  }
   const loaded = loadTeamDefinitionFromDirectoryWithIssues(directory, directory, { strictBody: true });
   if (loaded.issues.length || !loaded.team.policy) {
     throw new Error(`Incomplete Team: ${loaded.issues.map(i => i.message).join("; ") || "missing policy"}`);
@@ -96,7 +102,12 @@ export function projectClaudePlugin(source: AgentTeamDefinition, options: Claude
     const role: RolePolicy = { tools: [...tools], ask: [...ask], delegates };
     policy.roles[scoped(a.metadata.id)] = role;
     const teamText = renderNormalizedPromptDocument(buildTeamPromptDocument({ id: team.manifest.id, name: team.manifest.name, promptProjection: team.policy.promptProjection }, team.policy));
-    const agentText = renderNormalizedPromptDocument(buildAgentPromptDocumentWithOverrides(a, { collaborationValue: { targets: targets.map(scoped), delegation: delegates } }));
+    const scopeBinding = (binding: typeof bindings[number]) => typeof binding === "string" ? scoped(binding) : { ...binding, agentRef: scoped(binding.agentRef) };
+    const agentText = renderNormalizedPromptDocument(buildAgentPromptDocumentWithOverrides(a, { collaborationValue: {
+      defaultConsults: a.collaboration.defaultConsults.map(scopeBinding),
+      defaultHandoffs: a.collaboration.defaultHandoffs.map(scopeBinding),
+      targets: targets.map(scoped), delegation: delegates,
+    } }));
     const protocol = [
       `Identity: ${scoped(a.metadata.id)}. Team: ${team.manifest.id}@${team.manifest.version}. Formal Owner: ${policy.leader}.`,
       `Mission: ${team.manifest.mission.objective} Workflow: ${team.manifest.workflow.stages.join(" -> ")}.`,
