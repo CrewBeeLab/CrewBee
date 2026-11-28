@@ -69,17 +69,19 @@ export function assertSnakeCaseOnly(value: unknown, label: string = "document"):
     }
 
     const allowsPathKeys = label.endsWith(".labels");
+    // The runtime resolver and Team validator reserve this key for fallback settings.
+    const isRuntimeDefault = label.endsWith(".agent_runtime") && key === "$default";
     const allowsIdentifierKeys =
       label.endsWith(".members") ||
       label.endsWith(".agent_runtime") ||
       label.endsWith(".capability_bindings") ||
       label.endsWith(".workflow_override") ||
       label.endsWith(".ops");
-    const isAllowed = allowsPathKeys
+    const isAllowed = isRuntimeDefault || (allowsPathKeys
       ? isSnakeCasePath(key)
       : allowsIdentifierKeys
         ? isIdentifierKey(key)
-        : isSnakeCaseKey(key);
+        : isSnakeCaseKey(key));
 
     if (!isAllowed) {
       throw new Error(

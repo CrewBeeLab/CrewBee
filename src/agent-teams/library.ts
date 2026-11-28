@@ -29,6 +29,8 @@ function createSkippedTeamIssue(teamDir: string, message: string): TeamValidatio
 export interface LoadDefaultTeamLibraryOptions {
   globalConfigRoot?: string;
   projectWorktree?: string;
+  /** Report Markdown body loss in configured file sources; callers must handle loadIssues. */
+  strictBody?: boolean;
 }
 
 /**
@@ -197,7 +199,9 @@ export function loadDefaultTeamLibrary(input: string | LoadDefaultTeamLibraryOpt
     pendingTeams.push({
       loader: () => {
         try {
-          const loaded = loadTeamDefinitionFromDirectoryWithIssues(source.teamDir, baseDir);
+          const loaded = loadTeamDefinitionFromDirectoryWithIssues(source.teamDir, baseDir, {
+            strictBody: typeof input === "string" ? false : input.strictBody,
+          });
           return {
             team: { ...loaded.team, modelConfigOverride: source.modelConfigOverride },
             issues: loaded.issues,

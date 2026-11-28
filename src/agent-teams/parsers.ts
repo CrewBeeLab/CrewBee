@@ -801,7 +801,7 @@ const KNOWN_TEAM_TOP_LEVEL_KEYS = [
   "prompt_projection",
 ] as const;
 
-export function mapAgentProfile(filePath: string): AgentProfileSpec {
+export function mapAgentProfile(filePath: string, options: { strictBody?: boolean } = {}): AgentProfileSpec {
   const { data, body } = parseFrontmatter(filePath);
   rejectRemovedAgentProfileFields(data, filePath);
   const personaCore = asRecord(data.persona_core, "persona_core");
@@ -811,8 +811,15 @@ export function mapAgentProfile(filePath: string): AgentProfileSpec {
 
   const extraContent = omitKeys(data, KNOWN_AGENT_TOP_LEVEL_KEYS);
   const reservedAgentKeys = new Set<string>(KNOWN_AGENT_TOP_LEVEL_KEYS);
+  const sections = parseMarkdownBodySections(body, { strict: options.strictBody });
+  if (options.strictBody) {
+    const shadowed = sections.find((section) => Object.prototype.hasOwnProperty.call(data, section.key));
+    if (shadowed) {
+      throw new Error(`Markdown body section '${shadowed.key}' conflicts with an existing frontmatter key; its content would be omitted.`);
+    }
+  }
   const bodySections = Object.fromEntries(
-    parseMarkdownBodySections(body)
+    sections
       .filter((section) => !reservedAgentKeys.has(section.key) && !(section.key in extraContent))
       .map((section) => [section.key, normalizeMarkdownSection(section.rawMarkdown) ?? section.rawMarkdown]),
   );
