@@ -39,3 +39,8 @@ inspectOpenCodeTeams({ globalConfigRoot: string, projectWorktree: string, teamId
 ## 7. 共享宿主 smoke 的 V2 本地引用（已批准本 PR 窄范围修正）
 
 PR #23 的 2.4.2 失败已定位为 file:/… 不满足官方 ConfigPluginSource 的 file:// 本地路径判定。主维护方在 2026-11-29 明确批准本 PR 仅额外修改共享 scripts/smoke-opencode-host.mjs 的 V2 表达式，复用已有 pathToFileURL(packageRoot).href；已按此处理，不推进 harness/shared 基线、不改通用 workflow 或其他公共源。定向回归从实际共享脚本抽取 config initializer 单独求值，验证特殊字符往返与 file:// 判定；修复前准确失败，修复后通过，不运行脚本或宿主。此项窄范围请求已落实，最终验证仍看 PR 最终 head 的自动 CI。
+## 8. 结构化的源加载失败诊断（自审请求）
+
+公共 library.ts 当前把 normalization/validation 导致的整 Team 跳过降为 warning，未知 embedded ID 又无 code。宿主仅检查 blocking error 会接受不完整库或不同来源的同名 fallback。OpenCode 已在自己的入口启用 strictBody，拒绝所有 error、team_load_failed、坏配置和现有 Skipped Team 消息；正常 shadow/duplicate 提示允许。请求公共层保留稳定 skipped-source/fatal 标记、原始严重度与来源标识，避免适配依赖诊断文字。不要为此悄然改变其他宿主的 legacy 约定。本轮已单独交付机器回执，未改公共层。
+
+主线程正在 PR #12 修正 strictBody 的正文/frontmatter 冲突漏报；本分支使用已有 opt-in 接口，不复制公共修复，也不宣称旧公共基线已经包含新诊断。公共来源/未知字段的能力诊断仍与前述 provenance、无损编辑请求一起待办。

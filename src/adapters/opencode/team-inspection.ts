@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
-import { loadDefaultTeamLibrary, validateTeamLibrary } from "../../agent-teams";
+import { validateTeamLibrary } from "../../agent-teams";
 import { listConfiguredTeamSources } from "../../agent-teams/filesystem";
 import { createOpenCodeBootstrap } from "./bootstrap";
 import { DEFAULT_OPENCODE_EXECUTION_MODE } from "./defaults";
 import { toV2PermissionRules } from "./v2/permissions";
+import { loadOpenCodeTeamLibrary } from "./team-loading";
 
 /** Read-only projection preview. Never calls startup repair, installs, or provider APIs. */
 export function inspectOpenCodeTeams(input: {
@@ -11,7 +12,7 @@ export function inspectOpenCodeTeams(input: {
   projectWorktree: string;
   teamId?: string;
 }) {
-  const library = loadDefaultTeamLibrary(input);
+  const library = loadOpenCodeTeamLibrary(input);
   const issues = validateTeamLibrary(library);
   const boot = createOpenCodeBootstrap({
     teamLibrary: library,

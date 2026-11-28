@@ -1,5 +1,9 @@
 # 打包、验证与发布边界
 
+2026-11-29 自审修正：候选构建只复制 Git 已跟踪的 bin/templates/根 shim/README/LICENSE 文件（采用当前文件内容；新增发布输入须先纳入 Git），拒绝链接及目标覆盖，避免临时资料随递归目录进入包。生成 dist 仍来自独占输出目录。release-candidate 的 tgz 上传须所有步骤成功；always 上传的 release-evidence 仅含诊断日志/摘要。失败输出可保留在本地独占运行目录用于诊断，不是通过预检的包；latest.json 仍只表示上一次完整 verify 成功，使用前核对 runRoot/hash 和另存的宿主 gate 结果。
+
+此版本将已启用 Team 的读取/严格正文错误改为初始化失败；修复配置或显式禁用损坏来源后重启，不自动替换成默认 Team。旧“跳过损坏角色继续启动”的行为有意收紧，正常局部覆盖和默认配置创建保留。尚未发布，不提升包版本；公共 strictBody 冲突诊断依赖 PR #12 的合成树。
+
 本轮继续发布同一个 `crewbee` npm 包，不新增 OpenCode 专属包名或市场。V1 `server` 与 V2 `setup` 同一 bundle；当前源码版本 0.2.0，本轮没有提升版本，生成的 tgz 是未发布候选，不能冒充已存在的同版本 registry 包。
 
 ## 本地可复验入口

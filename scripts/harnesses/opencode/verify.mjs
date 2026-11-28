@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as esbuild from "esbuild";
+import { copyPackageInputs, listTrackedPackageInputs } from "./package-inputs.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const artifacts = path.join(root, "integrations/opencode/.artifacts");
@@ -30,9 +31,7 @@ await esbuild.build({
   platform: "node", format: "esm", target: "node18", outfile: path.join(stage, "dist/opencode-plugin.mjs"),
   banner: { js: "import { createRequire as __createRequire } from 'node:module'; import { fileURLToPath as __fileURLToPath } from 'node:url'; import { dirname as __pathDirname } from 'node:path'; const require = __createRequire(import.meta.url); const __dirname = __pathDirname(__fileURLToPath(import.meta.url));" },
 });
-for (const entry of ["bin", "templates", "opencode-plugin.mjs", "README.md", "LICENSE"]) {
-  if (existsSync(path.join(root, entry))) cpSync(path.join(root, entry), path.join(stage, entry), { recursive: true });
-}
+copyPackageInputs(root, stage, listTrackedPackageInputs(root));
 cpSync(path.join(root, "tests/opencode"), path.join(stage, "tests/opencode"), { recursive: true });
 const oldTests = readdirSync(path.join(stage, "tests/opencode")).filter((name) => name.endsWith(".test.mjs")).map((name) => path.join(stage, "tests/opencode", name));
 const newTests = readdirSync(path.join(root, "tests/harnesses/opencode")).filter((name) => name.endsWith(".test.mjs")).map((name) => path.join(root, "tests/harnesses/opencode", name));

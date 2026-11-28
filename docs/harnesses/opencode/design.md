@@ -70,3 +70,8 @@
 本轮已用 Desktop 2.4.1 附带 CLI 实证：候选包加载、项目源独特值、全部 6 个角色投影指纹、进程重启后的新角色/共享规则生效。local-host-round.mjs 仅是无凭据验证入口，不是普通用户编辑 UI，也不宣称 session 热重载、消息执行或模板升级功能。原生同样能直接加载两个 Markdown subagent；简单任务不需要额外 Team 包。完整 G1–G6 结果见 status.md。
 
 V2 原生 subagent 已能发送父会话报告。本轮保留覆盖实现作为兼容基线，但不以其为长期理想状态。最小后续实验：保留原生 tool，仅用 Team 投影和执行前目标校验，验证权限交互、canonical ID、复用 sessionID、原生通知与 context hooks。必须保留其他插件的工具行为；没有充分证据前不默默改变现有用户的工具语义。
+# 2026-11-29 自审：加载与编辑源边界
+
+V1、V2 和离线 inspector 共用 team-loading.ts：strictBody=true，任何已报告的源损失在生成宿主角色前拒绝；坏配置在 startup repair 之前拦截。错误包含 code、文件及原因；用户修复或显式禁用来源后重启。缺省配置、正常部分覆盖、项目优先级不改变。公共加载器 legacy 行为不变；尚无稳定结构化 skipped-source 字段，当前适配保守识别现有诊断，等待公共接口改进。
+
+未知字段留在源文件不等于宿主执行其语义。只读 inspect 不写源；normalized Team 不能作为无损编辑结果写回。原生投影继续单向生成，当前不提供 GUI 回写、自动升级或运行会话热更新。严格正文的公共 frontmatter 冲突补丁由 PR #12 提供，本分支不重复实现；其合成树仍需 CI 证明。

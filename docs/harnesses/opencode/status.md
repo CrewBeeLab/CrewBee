@@ -111,3 +111,21 @@ UI/模型限制：此前只做过一次已安装窗口盘点，未点击、输�
 - 当前未知 task_id 仍按既有兼容逻辑新建子会话；恢复不是对历史上下文的保证。丢失事件后状态可能继续 running；持久化状态不是宿主实时真相。
 - 未提交、推送、发布、上传市场、变更远端或用户安装；原有公共发布链未改。
 - 公共接口与原生迁移建议见 [integration-requests.md](integration-requests.md)：统一 CLI 入口、逐资产来源、通信策略能力诊断、发布门与原生 subagent 迁移实验。
+# 2026-11-29 PR #23 代码自审补充
+
+本节是对既有 OpenCode 集成的加固，不是首次支持 OpenCode；自审不等于外部批准。审阅起点 bb83bf7，公共基线 854ec24；PR #12 后续公共 strictBody 冲突诊断由主线程负责，本分支不合并或复制公共修改。
+
+| 审阅范围 | 结论与代码依据 |
+| --- | --- |
+| 原生接入 | 保持同一 crewbee 包及 V1 server / V2 setup 双入口（src/adapters/opencode/plugin.ts）；标准 file:// 配置由 host-config.mjs 生成。既有真实加载证据适用其对应提交；本轮未启动宿主。仍覆盖原生 subagent，通知/跟进/GUI 完整往返未验收，不能称强制工作流或完整原生协作。 |
+| 准确加载 | 新增 team-loading.ts，V1/V2 初始化及 inspector 均使用 strictBody，并拒绝已报告的源加载损失、配置错误、被跳过的 Team/Agent。初始化先校验再执行既有配置创建/迁移，防止损坏配置先被替换再静默加载默认 Team。正常局部覆盖、缺省初始化及项目优先级保持；加载来源仍是候选，不是逐文件 provenance。 |
+| 定制保留 | team-assets.mjs 仅向新目录复制，已有目录/符号链接目标拒绝，不序列化投影回源；测试确认未知 manifest 字段及原文未改变。宿主管理投影仍单向更新，用户不应直接编辑该副本。G5 是明确冲突决策的实验，不是自动升级器；既有源资产补齐/配置迁移仍属公共层，不能宣称任意配置写回完全保真。 |
+| 打包边界 | verify.mjs 改用 package-inputs.mjs 枚举 Git 跟踪的 bin/templates 等输入，复制拒绝路径穿越、源/目标链接和覆盖，排除工作区临时文件。release workflow 仅全部预检成功才上传 tgz；失败只上传单独 evidence，不再暴露名为 release-candidate 的失败候选。 |
+
+具体缺陷与影响：P1——已启用 Team 的配置/正文失败可被降级或忽略，继续执行不同来源/不完整角色；P2——递归复制 live templates 可混入未跟踪资料；P2——always 上传让失败 tgz 仍成为候选下载。三项已分别在适配入口、打包输入、候选上传门修正。
+
+**兼容性变化：**损坏的已启用 Team 现在阻止插件初始化，用户须修正来源或在 crewbee.json 中显式禁用该来源。不会再以警告后继续运行其他 Team 来掩盖损失。已更新三个旧测试的行为预期，同时保留公共 legacy loader 可部分加载的原断言；显式禁用坏 Team 后正常启动已覆盖。公共诊断尚有无稳定 code/严重度降级的旧格式，适配暂识别 Skipped Team 消息；结构化接口请求见 integration-requests §8。
+
+验证（全部本地隔离、无宿主/模型/GUI）：针对加载边界的初始复现暴露四类确定失败，首个正文 fixture 误放在有效段内，已改为首标题前正文后验证严格拦截；修复后加载/源保留回归 8 项通过。打包/候选上传 3 项、Team 资产 3 项、子进程参数 10 项、既有局部覆盖/启动 16 项、V2 投影启动单项通过（共 41 个不同检查）。独占目录 TypeScript 编译与受影响插件 bundle 成功；npm pack --dry-run --ignore-scripts 枚举 503 项，边界外 0 项，未生成新 tgz。日志保留在忽略的 integrations/opencode/.artifacts/self-review/。没有重跑完整 verify、全量测试、真实宿主矩阵或 G1–G6；最终提交自动 CI 单独记录于 PR/回执，历史 102 项绿灯不冒充本轮结果。
+
+G1–G6 与产品评级不变：G1/G4 历史 CLI 加载通过，G5 显式流程通过；G2/G3/G6 仍受限。真实模型协作、原生 GUI 定制、热重读、自动升级仍待验证。保持 Draft、依赖 #12/harness/shared，不合并、不发布。
