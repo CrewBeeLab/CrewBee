@@ -2,6 +2,19 @@
 
 更新日期：2026-11-29。**投入等级：有限验证。真实宿主闭环待验证（获取受阻）；现有单向扩展的 GUI 定制集成暂缓。** 后者是编辑源无法往返的设计判断，不是因下载失败否定平台能力。CLI 与 Web Shell GUI 路径尚未通过真实加载运行；Desktop 安装版 / IDE / 云端运行适配后续阶段。不是已支持宿主，不是完整多 Agent 适配验收通过。
 
+## 草稿 PR #21 代码自审（2026-11-29）
+
+自审基线为 `b8011ad`，仍是有限验证候选，自审不是外部批准。未运行真实 Qwen、模型或 GUI；不提高 G1–G6 评级。
+
+- **原生接入**：复核固定 v0.29.0 [FileCommandLoader](https://github.com/QwenLM/qwen-code/blob/v0.29.0/packages/cli/src/services/FileCommandLoader.ts)，legacy extension 默认 `commands/` 支持 `.md`，Agent 字段继续沿用已核对的官方 schema。修复 Leader 被通用成员禁止委派文本误导的问题；成员限制仍保留。高优先级本地 Agent 可遮蔽扩展，尚无真实来源核验闭环。
+- **准确加载**：打包开启公共 `strictBody` 并拒绝任何 load issues；四个样板将原先会丢弃的无标题正文放入 `## Evidence guidance`。拒绝重复源 Agent ID 和未映射的协作边 runtime 配置；Team manifest 的 governance、Leader 职责及额外字段进入提示投影。额外字段是方法文本，不自动成为宿主强制控制。
+- **定制保留**：现有目标仍拒绝覆盖；额外拒绝输出路径中的符号链接/junction，生成文件名限制在封闭白名单。新回归确认失败不写目标、既有归档字节不变。没有新建升级器，也没有回写 native GUI 定制。
+- **打包边界**：构建记录输入、构建脚本和输出哈希，打包前拒绝陈旧构建；tar 使用显式文件列表。失败只留下 `.pending-extension` 和 `.partial` 诊断，成功后才提供正式归档名及 `extension/`。新模块纳入后续 verify，未手动触发 CI。
+
+本轮执行一次宿主目录内的必要隔离编译，以及新增 7 项回归，**7/7 通过**（含实际 tar 清单/哈希及 Windows junction 拒绝）。未重跑历史 14 项、全套 verify、历史候选打包或 G1–G6。本宿主 noEmit 类型检查通过；提交 SHA 见本轮 PR 自审摘要/机器回执。
+
+公共依赖仍待主线程处理：当前基线 parser 会在映射前丢弃未知 runtime/policy 字段，严格正文与 frontmatter 同名段落也会被过滤。已发出具体集成请求；主线程通知后者已修复于共享分支，未在本分支复制/合并或重跑公共用例。未知 runtime/policy 的拒绝/保留语义未解决前，不宣称任意 Team 无损导出或正式支持。
+
 ## B2 静默续验轮次 2026-11-29
 
 本轮按最新授权先查完整缓存，再仅尝试一次不同获取路线。没有 computer use、窗口操作、全局安装或用户配置修改；没有服务或模型启动。此前“当前未下载”的限制更新段描述的是上一次仅文档修改，本节记录本次新的有界实验。

@@ -18,3 +18,11 @@ manifest 的 version 跟随 Team manifest；未来 adapter 发布标签建议独
 CI `harness-qwen-code-ci.yml` 计划在 Linux/Windows、Node 22 验证类型、隔离构建、契约、打包清单和拒绝覆盖；不调用根 clean/build/test。release workflow 只在人工触发后复跑验证并生成可下载候选 artifact，permissions 为 contents:read，无 publish 步骤。二者仅写入本地，未在 GitHub 执行，也未配置远端环境审批。
 
 真正发布前置条件：最小真机实验通过、确认实际用户维护价值、明确支持矩阵、校验版本/许可证/校验和、用户授权发布渠道。无凭据离线测试不能代替真实宿主加载，更不能代替模型协作验收。
+
+## 自审后候选边界（2026-11-29）
+
+`build.mjs` 记录依赖输入及生成 bundle 的 SHA256；`package.mjs` 拒绝缺少记录或与源码/输出不符的构建，并以 `strictBody:true` 加载资产。修改源资产后需重新打包到新目录；修改 adapter/公共依赖后需重新隔离构建，不复用旧 bundle。
+
+归档只包含投影白名单和 checksums，不递归打包源 Team 或仓库；输出路径有 symlink/junction 时拒绝。tar 失败不产生正式归档名或 `extension/`，只保留 pending 诊断，不能作为候选安装。并发恶意进程替换目录不属于该本地导出器的安全隔离承诺；用户可写的独立输出父目录仍是前置条件。
+
+本轮仅修复导出缺陷，未新增安装、升级、回滚或 GUI 同步能力。草稿 PR 的自动 CI 状态以对应 head 为准，历史离线结果不替代新合成树验证或宿主验收。
