@@ -137,3 +137,20 @@ Python `urllib.request` 单次读取公开 `trading-team.zip`，在内存用 `zi
 公共集成请求无新增；不修改公共 parser，也不要求主 session 为本候选新增支持声明。
 
 本轮检查通过：4 份修改 Markdown 的 UTF-8、围栏配对、尾随空格与本地文件链接；新增证据 JSON 解析、G1–G6 完整性及未执行宿主/GUI/业务 API 标记。未运行远端链接全量检查或根构建。
+
+## PR #13 代码自审（2026-11-29）
+
+审阅起点 `4eaf7217b4ff46f78111dba301e2b2d058961e46`，本地公共基线 `854ec247e7c6853efb51d11403e95ac0c4155088`。这是作者自审，不是外部批准或宿主验收；整体有限验证、完整 ZIP 闭环暂缓及 G1–G6 状态不变。
+
+| 审阅项 | 实际路径与结论 |
+| --- | --- |
+| 原生接入 | `src/adapters/workbuddy/index.ts` 的 manifest、settings 与角色映射构成候选；`preflight.mjs` 仍要求匹配人工报告。未消除 settings 文件名冲突、发现/刷新及 GUI 缺口；提示约束不是宿主强制能力 |
+| 准确加载 | 修复 `loadWorkBuddyTeam` 未启用公共 `strictBody`，以及 JS 调用方错误/双重源选择静默转入 Coding Team；新增未映射 manifest 字段诊断，strict 拒绝，preview 在证据中保留这些字段 |
+| 定制保留 | 仍只生成新目录，复制/写包拒绝已有目标，路径穿越及符号链接检查保留；ZIP 检查根与内部链接，不覆盖旧文件。没有原生升级器或回写能力，不以 fixture 代替 G5 |
+| 打包边界 | 修复 checksums 可为额外文件背书的问题，写包与验证限定 native 文件集合；Python helper 也核对集合与哈希，先完整校验/快照输入，再原子建立目标 ZIP。输入损坏不留下最终命名 ZIP，已有归档保持不变 |
+
+新增 7 项回归分两次执行：先运行 `node --test tests/harnesses/workbuddy/self-review.test.mjs`，当时 6 项全部通过；补充 manifest 字段修复后，定向运行 `node --test --test-name-pattern='unmapped manifest' tests/harnesses/workbuddy/self-review.test.mjs`，1 项通过。另运行既有受影响的 `package verification|package inventory|preflight blocks` 三项，均通过。局部 TypeScript 检查在每次 TypeScript 改动后通过；测试构建仅输出 WorkBuddy 独占目录，未安装依赖。
+
+未重跑旧 14 项整套、完整 pack 流程、根构建、其他宿主、模型或 G1–G6。ZIP 回归使用本地候选夹具；证明白名单、CRC、覆盖保护和确定性，不证明原生安装。输出文件系统须支持同目录硬链接原子创建；不支持时失败，不退回覆盖写入。中断可能保留 `.partial` 或候选目录供排查，不能当作已完成归档。
+
+**公共依赖仍有限制**：基线 parser 在 strictBody 下仍过滤同名 frontmatter/body 段落，主线程已在 #12 推送 `1de157d7fb994b6f174d81c07ec7353c1af82d0e` 修复；本分支未复制、合入或重复执行公共回归。已另报未知嵌套字段在共享 mapper 中可能被省略的具体位置，等待统一处理。`sourceHash` 是归一化语义摘要，不是源文件原文的完整保真证明；保留源文件，不能宣称已无损往返。此轮没有扩大源码加载 API 或安装/升级系统。

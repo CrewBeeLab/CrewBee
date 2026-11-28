@@ -45,6 +45,21 @@ export function validateAvatar(bytes) {
 function safeName(name) {
   if (typeof name !== "string" || name.includes("\\") || name.includes(":") || name.startsWith("/") || name.split("/").some((p) => !p || p === "." || p === "..")) throw new Error(`Unsafe package path: ${name}`);
 }
+function packageFileNames(manifest) {
+  // The checksum file is an integrity record, not authority to include arbitrary files.
+  const names = [".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md"];
+  if (!Array.isArray(manifest.agents) || !Array.isArray(manifest.members)) throw new Error("Invalid native inventory");
+  for (const name of manifest.agents) {
+    if (typeof name !== "string" || !/^\.\/agents\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(name)) throw new Error("Invalid native agent path");
+    names.push(name.slice(2));
+  }
+  for (const name of [manifest.avatar, ...manifest.members.map((member) => member.avatar)]) {
+    if (typeof name !== "string" || !/^avatars\/[a-z0-9]+(?:-[a-z0-9]+)*\.png$/.test(name)) throw new Error("Invalid native avatar path");
+    names.push(name);
+  }
+  if (new Set(names).size !== names.length) throw new Error("Duplicate native package path");
+  return names.sort();
+}
 export function listFiles(root, prefix = "") {
   const paths = [];
   for (const entry of readdirSync(path.join(root, prefix))) {
@@ -62,6 +77,8 @@ export function writePackage(projection, destination, avatarRoot) {
   // Caller supplies a NEW directory. Never overwrite an installed or manually edited package.
   const manifest = JSON.parse(projection.files[".codebuddy-plugin/plugin.json"]);
   const contents = { ...projection.files };
+  Object.keys(contents).forEach(safeName);
+  const expected = packageFileNames(manifest);
   for (const name of [manifest.avatar, ...manifest.members.map((m) => m.avatar)]) {
     const file = avatarRoot ? path.join(avatarRoot, path.basename(name)) : undefined;
     if (file && (!lstatSync(file).isFile() || lstatSync(file).isSymbolicLink())) throw new Error("Avatar must be a regular file");
@@ -72,6 +89,7 @@ export function writePackage(projection, destination, avatarRoot) {
   projectionInfo.placeholderAvatars = !avatarRoot;
   contents["crewbee-projection.json"] = JSON.stringify(projectionInfo, null, 2) + "\n";
   Object.keys(contents).forEach(safeName);
+  if (JSON.stringify(Object.keys(contents).sort()) !== JSON.stringify(expected)) throw new Error("Native package allowlist mismatch");
   mkdirSync(destination); // EEXIST is intentional, including symlinks.
   for (const [name, content] of Object.entries(contents)) {
     mkdirSync(path.dirname(path.join(destination, name)), { recursive: true });
@@ -89,6 +107,7 @@ export function verifyPackage(root) {
   if (JSON.stringify(Object.keys(sums).sort()) !== JSON.stringify(names.filter((name) => name !== "checksums.json"))) throw new Error("Package file inventory mismatch");
   for (const [name, expected] of Object.entries(sums)) if (hash(read(name)) !== expected) throw new Error(`Checksum mismatch: ${name}`);
   const manifest = JSON.parse(read(".codebuddy-plugin/plugin.json"));
+  if (JSON.stringify(names) !== JSON.stringify([...packageFileNames(manifest), "checksums.json"].sort())) throw new Error("Native package allowlist mismatch");
   const settings = JSON.parse(read("settings.json"));
   if (manifest.expertType !== "team" || manifest.plugin !== manifest.name || settings.agent !== manifest.agentName || manifest.teamInfo.leadAgent !== manifest.agentName) throw new Error("Inconsistent team entry point");
   if (!manifest.agentName.startsWith(`${manifest.name}-`) || !manifest.agentName.endsWith("-team-lead")) throw new Error("Unscoped team lead");

@@ -18,8 +18,13 @@ const ref = (binding: CollaborationBindingInput) => typeof binding === "string" 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
 export function loadWorkBuddyTeam(source: { teamDir: string } | { embedded: "coding-team" }): AgentTeamDefinition {
-  if ("embedded" in source) return createEmbeddedCodingTeam();
-  const loaded = loadTeamDefinitionFromDirectoryWithIssues(source.teamDir, source.teamDir);
+  if (!source || typeof source !== "object" || ("embedded" in source) === ("teamDir" in source)) throw new Error("Select exactly one WorkBuddy Team source");
+  if ("embedded" in source) {
+    if (source.embedded !== "coding-team") throw new Error("Unknown embedded Team");
+    return createEmbeddedCodingTeam();
+  }
+  if (typeof source.teamDir !== "string" || !source.teamDir.trim()) throw new Error("Team directory must not be empty");
+  const loaded = loadTeamDefinitionFromDirectoryWithIssues(source.teamDir, source.teamDir, { strictBody: true });
   if (loaded.issues.length) throw new Error(`Incomplete Team load: ${loaded.issues.map((issue) => issue.code ?? issue.message).join(", ")}`);
   if (!loaded.team.policy) throw new Error("Standalone WorkBuddy Team requires team.policy.yaml");
   return { ...loaded.team, policy: loaded.team.policy };
@@ -50,6 +55,9 @@ export function projectWorkBuddyTeam(input: {
   if (projected.agents.length < 2) throw new Error("An expert team requires at least one member");
   const diagnostics: Diagnostic[] = [{ code: "HOST_NOT_VERIFIED", severity: "warning", message: "Native loading and execution require WorkBuddy desktop acceptance; package validation is not host verification." }];
   const problem = (code: string, message: string, agentId?: string) => diagnostics.push({ code, message, agentId, severity: "error" });
+  const mappedManifestKeys = new Set(["id", "name", "version", "description", "mission", "scope", "leader", "members", "workflow", "governance", "agentRuntime", "tags", "promptProjection"]);
+  const unmappedManifestFields = Object.fromEntries(Object.entries(team.manifest).filter(([key]) => !mappedManifestKeys.has(key)));
+  if (Object.keys(unmappedManifestFields).length) problem("UNMAPPED_TEAM_FIELDS", `Team manifest fields have no WorkBuddy mapping: ${Object.keys(unmappedManifestFields).join(", ")}`);
   if (metadata.routing === "member-direct") problem("MEMBER_DIRECT_UNVERIFIED", "Official tool allocation does not establish member-to-member messaging support.");
   if (team.manifest.agentRuntime || team.modelConfigOverride) problem("MODEL_MAPPING_UNSUPPORTED", "Per-agent model preferences/overrides have no verified WorkBuddy mapping.");
   for (const a of projected.agents) {
@@ -107,6 +115,7 @@ export function projectWorkBuddyTeam(input: {
     routing: metadata.routing, source: { teamId: team.manifest.id, teamVersion: team.manifest.version, sha256: sourceHash },
     agentIds, diagnostics, enforcement: "host-assigned; Team collaboration constraints are prompt-only",
     requestedModels: { agentRuntime: team.manifest.agentRuntime, modelConfigOverride: team.modelConfigOverride },
+    unmappedManifestFields,
   });
   files["README.md"] = `# ${metadata.displayName.zh}\n\n${mode === "preview" ? "预览包：不可作为生产安装或市场发布验收。" : "原生包候选：尚未经过 WorkBuddy 真机验收。"}\n\nTeam: ${team.manifest.id}@${team.manifest.version}\nSource SHA256: ${sourceHash}\n\n在专家中心召唤安装后的专家团，确认主理人与成员，再提交任务。不要把召唤当作已经执行。源码资产另行保存；不要直接维护生成文件。工具权限由宿主分配，见 crewbee-projection.json。\n`;
   return { files, diagnostics, agentIds, sourceHash, packageName: metadata.name, version: metadata.version, mode };

@@ -8,3 +8,8 @@
 4. **公开接口导出**：`src/adapters/index.ts`、package exports、bin 入口只有在用户路径和验收通过后接入 `projectWorkBuddyTeam`；当前可直接从独占 bundle 调用，无需修改根 package.json 或 lockfile。
 
 没有要求额外通用运行时、MCP 控制服务器、数据库修改或隐藏宿主配置注入。
+
+## PR 自审补充（2026-11-29）
+
+- 共享基线 `854ec24` 的 `mapAgentProfile` 在启用 strictBody 后仍过滤与 frontmatter/reserved key 冲突的正文。主线程已在 #12 推送 `1de157d7fb994b6f174d81c07ec7353c1af82d0e` 修复；本分支只启用现有 strictBody 并拒绝所有 load issues，不复制 parser、不合入或重测公共修复。
+- `src/agent-teams/parsers.ts` 显式重建 persona_core、mission 等结构时会省略未知嵌套字段；请公共严格加载路径统一诊断或保留，而不是每宿主另写一套 parser。当前 sourceHash 只覆盖映射后的语义，不能证明原文/未知字段完整。本地未映射 manifest 顶层字段已单独诊断并保留到 preview 证据；不因此宣称未知嵌套字段已解决。
