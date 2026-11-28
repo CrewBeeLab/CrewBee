@@ -2,6 +2,16 @@
 
 日期：2026-11-28。本轮范围已按用户新增的价值优先规则收敛。
 
+## 2026-11-29 PR #23 CI 定向修复
+
+已读取 [失败 job 与 artifact](https://github.com/CrewBeeLab/CrewBee/actions/runs/46173476843/job/141066883432)：2.4.2 的隔离构建/测试为 **98/98 通过、499 包文件**，但宿主只返回 7 个内置 Agent，断言 Missing coding-leader；stderr 为空。该次 1.18.29/2.2.0 matrix 和通用 CI 已通过，不在本地重复执行。PR 当时无 review/comments，保持 Draft、auto-merge 关闭。
+
+根因：host-smoke 用 `file:${candidate}` 构造 npm 风格引用，产生 `file:/…` 或 `file:F:/…`。官方 [2.4.2 ConfigPluginSource](https://github.com/anomalyco/opencode/blob/v2.4.2/packages/core/src/config/plugin/source.ts#L143) 只把以 file:// 开头的配置转换为本地目录，该引用未进入本地插件加载路径。使用本机已有 2.4.2 CLI、旧隔离候选进行一次无模型复现，结果同样只有内置 Agent、没有 CrewBee 加载日志；没有下载或重新构建。该本地候选 SHA 与 CI 候选不同，复现只用于确认相同引用错误，不替代 CI 包验收。
+
+修复：抽出无副作用的 host-config.mjs，V2 使用 pathToFileURL(candidate).href；V1 保持原 bundle 文件 URL。未改适配器/公共层、目标 Agent 断言或 2.4.2 矩阵。额外启用隔离宿主的 OPENCODE_PRINT_LOGS，并在两个独占工作流保留 failure.json；候选工作流失败时也上传 stdout/stderr，避免只留下 Missing Agent 而无诊断。
+
+本地仅执行 3 项配置回归（V2 目录 URL/特殊字符往返、V1 入口保留、无效 major 拒绝）、脚本语法、工作流解析和 diff 检查。没有重复完整 verify、已通过版本或原 G1/G4/G5。修复后 Linux 2.4.2 的结果以本 PR 后续自动 CI 为准；不手动 rerun、也不预先宣布通过。G2/G3/G6 的 GUI/模型阻塞未改变。共享 smoke 发现同类表达式，已单列集成请求，未越界修改。
+
 ## 2026-11-29 静默子进程脚本修正
 
 本轮仅修独占脚本，不改变 G1–G6 原生验收结论。检查 scripts/harnesses/opencode、tests/harnesses/opencode、tests/opencode 的直接 child_process 调用，发现 3 处未显式隐藏窗口：verify.mjs 的 runNode，以及 host-smoke.mjs 的 tar/host spawnSync；均已补 windowsHide: true。其余 6 处已有该选项。

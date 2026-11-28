@@ -19,12 +19,16 @@ jobs:
       - run: node scripts/harnesses/opencode/host-smoke.mjs 2.2.0
       - run: node scripts/harnesses/opencode/host-smoke.mjs 2.4.2
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: opencode-release-candidate
           include-hidden-files: true
           path: |
             integrations/opencode/.artifacts/verify-*/*.tgz
             integrations/opencode/.artifacts/**/summary.json
+            integrations/opencode/.artifacts/**/failure.json
+            integrations/opencode/.artifacts/**/stdout.log
+            integrations/opencode/.artifacts/**/stderr.log
             integrations/opencode/.artifacts/**/tests.log
       # Publishing remains in CrewBee's existing reviewed release-ci/tag/publish
       # chain. This workflow never bumps a version, tags, commits or publishes.

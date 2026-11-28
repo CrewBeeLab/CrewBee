@@ -38,6 +38,7 @@ jobs:
           include-hidden-files: true
           path: |
             integrations/opencode/.artifacts/**/summary.json
+            integrations/opencode/.artifacts/**/failure.json
             integrations/opencode/.artifacts/**/tests.log
             integrations/opencode/.artifacts/**/typecheck-build.log
             integrations/opencode/.artifacts/**/stdout.log

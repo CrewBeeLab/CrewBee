@@ -5,7 +5,8 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { createHostSmokeConfig } from "./host-config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const version = process.argv[2];
@@ -56,9 +57,7 @@ const executable = path.join(work, "host/package/bin", process.platform === "win
 const project = path.join(work, "project");
 const config = path.join(work, "config");
 mkdirSync(project); mkdirSync(config);
-writeFileSync(path.join(config, "opencode.json"), JSON.stringify(major === 1
-  ? { plugin: [pathToFileURL(path.join(candidate, "dist/opencode-plugin.mjs")).href] }
-  : { plugins: [{ package: `file:${candidate.replaceAll("\\", "/")}` }] }));
+writeFileSync(path.join(config, "opencode.json"), JSON.stringify(createHostSmokeConfig(major, candidate)));
 // Deliberately do not inherit provider credentials, user config, or an existing server URL.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|PATHEXT|SystemRoot|WINDIR|COMSPEC|NUMBER_OF_PROCESSORS|PROCESSOR_ARCHITECTURE)$/i.test(key)));
 Object.assign(env, {
@@ -66,7 +65,7 @@ Object.assign(env, {
   TEMP: work, TMP: work, OPENCODE_CONFIG_DIR: config,
   XDG_CONFIG_HOME: path.join(work, "xdg-config"), XDG_DATA_HOME: path.join(work, "data"),
   XDG_CACHE_HOME: path.join(work, "cache"), XDG_STATE_HOME: path.join(work, "state"),
-  OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_DISABLE_MODELS_FETCH: "true", CREWBEE_AUTO_UPDATE: "0",
+  OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_DISABLE_MODELS_FETCH: "true", OPENCODE_PRINT_LOGS: "1", CREWBEE_AUTO_UPDATE: "0",
 });
 const args = major === 1 ? ["debug", "agent", "coding-leader"] : ["debug", "agents", "--standalone"];
 const result = spawnSync(executable, args, { cwd: project, env, windowsHide: true, encoding: "utf8", timeout: 120_000, maxBuffer: 8 * 1024 * 1024 });

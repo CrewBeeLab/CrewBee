@@ -35,3 +35,7 @@ inspectOpenCodeTeams({ globalConfigRoot: string, projectWorktree: string, teamId
 ## 6. 无损 Team 编辑与升级合同（GUI 后续实验前置）
 
 2026-11-29 补充已以五快照和预先明确的冲突决策验证真实 2.4.1 加载及回滚指纹，G5 显式处理流程通过；通用升级/冲突产品接口仍缺失。若公共层提供编辑接口，应以原始文件及 expectedRevision 为输入，返回预览差异、冲突和新版本；保留未知字段、注释及用户定制，不能把 normalized Team 序列化回源。模板升级应区分 base/user/new-template，冲突拒绝静默写入。接口未确定前，本适配不在 GUI 实验里另造通用资产存储，不将固定实验脚本称作自动升级器。
+
+## 7. 共享宿主 smoke 的 V2 本地引用（公共维护方处理）
+
+PR #23 的 2.4.2 失败已定位为 file:/… 不满足官方 ConfigPluginSource 的 file:// 本地路径判定；本宿主脚本改用 pathToFileURL。共享 scripts/smoke-opencode-host.mjs 仍有相同的手拼 file: 表达式，建议公共维护方在相应分支独立修正并定向验证。本 session 不修改共享脚本或已有工作流，不把 2.2.0 的兼容成功推断为 2.4.2 行为。

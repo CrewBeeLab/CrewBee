@@ -24,6 +24,8 @@ host smoke 下载固定版本官方平台包、校验 npm dist integrity、检�
 
 ## CI / CD
 
+PR #23 首轮 CI 的 2.4.2 缺失 Agent 已定位为 smoke 的 npm-style file: 引用；改用标准 file:// 目录 URL，保留 2.4.2 与全部 Agent 断言。OPENCODE_PRINT_LOGS 打开且 failure.json 纳入失败证据上传。首轮 1.18.29/2.2.0 已成功，本地不重复；修复后的 2.4.2 仍由自动 CI 验收，见 status.md 的记录。候选工作流失败也保留诊断，并不意味着允许发布失败候选。
+
 G5 补充：upgrade-round 使用同一插件候选，准备并保留五套 Team 快照，真实加载显式冲突决策与回滚，核验未知字段/原文和 prompt 摘要；不是自动升级命令，也不修改用户现有目录。2.4.1 已通过。G3 prepare 不发模型请求；run 必须由用户完成隔离 provider 配置并明确声明，见 [前置与执行说明](g3-provider-runbook.md)。本轮只验证准备及拒绝误运行保护，没有执行模型 run；不把它接入无凭据 CI 自动发请求。
 
 2026-11-29 新增 local-host-round：复用已安装的 2.x binary，不下载、不改全局安装；校验/解包候选 tgz，在隔离配置内对比原生 Markdown Agent 与 CrewBee 定制 Team 的真实发现、prompt 指纹及进程重启重载。已在 Desktop 2.4.1 附带 CLI 通过；它没有模型请求、GUI 编辑、升级冲突或热重载验收。现有下载型 smoke 与发布矩阵不因这一单版本结果宣称全部通过。
