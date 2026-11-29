@@ -7,6 +7,23 @@
 
 ## 0. 最新验证结果与执行收敛（2026-11-29）
 
+### DeepSeek 与 Kimi 原生补验（2026-11-29）
+
+本轮使用固定版本宿主和隔离 profile，验证本地原生安装、空会话实际加载及定制保留。两个 PR 保持开放草稿。Codex 本机接入与验收继续暂停。
+
+| 平台 | 原生安装与准确加载 | 定制保留及限制 |
+| --- | --- | --- |
+| [DeepSeek Harness #24](https://github.com/CrewBeeLab/CrewBee/pull/24) | 官方 DSH 0.2.3-alpha.3 通过 `dsh plugin --profile web add` 安装两版本地归档，锁文件完整性和各 23 个文件均核对通过。真实空会话发现旧过滤把已授权工具全部隐藏。修复后四个角色提示匹配包内原文，实际可见工具为 read、glob、grep 加四个 CrewBee 协作工具。写入、Shell 和宿主默认委派被过滤且被守卫拒绝。 | 原生更新保留 Leader 自定义名，整行覆盖会挡住同一行的新描述，Reviewer 未定制行的新默认值直接生效。以 v2 配置为基础只重放名称改动后，冷启动同时保留用户值和新默认。 |
+| [Kimi Code #15](https://github.com/CrewBeeLab/CrewBee/pull/15) | 官方 CLI 2.8.1 本地 REST 安装 v1 和 v2 候选通过。四个角色的空会话记录验证渲染后的提示和工具。用各作用域独有标记和工具确认同名优先级为项目、用户、插件。 | Kimi 原生重装会替换托管文件，手改定制会丢失。将定制并入独立 v2 源后再导出重装，冷启动保留角色规则、Team 规则及新版使命。新增只读 `preflight-reinstall`，将托管副本与独立旧导出按字节比较，有改动时返回失败并提示先保留副本。 |
+
+**需要用户介入时的最小步骤**
+
+- **本地安装和定制保留**。已在隔离环境验证，无需登录。DeepSeek 更新前保留 profile 副本，对比新版默认再重放已知改动。Kimi 保留独立旧导出，先跑只读重装预检，发现差异时保存托管副本并把所需改动合回源 Team。
+- **模型协作**。在对应隔离 profile 选择一个已可用的模型。若宿主提示登录，由用户在该隔离实例自行完成。确认后只跑一次只读任务，核对真实成员执行、交接与独立审查。配置和凭据留在宿主。
+- **桌面验收**。如需验证 Web/桌面路径，指定客户端和操作时间。先打开已准备的隔离项目，核对角色身份与已保存的定制标记，再在原生入口可编辑的范围内修改一个字段，重新打开并核对。CLI 与 API 实验无法确认各客户端都提供跨角色的 Team 编辑表单。
+
+最新草稿提交为 DeepSeek `2372199` 和 Kimi `9e3493c`，通用 CI 各 **9/9 通过**。DeepSeek 定向回归 2/2 通过，Kimi 定向回归 3/3 通过。两项空会话验证的模型请求均为 0。两平台保留有限验证评级，远端包分发、真实协作、GUI 往返、自动合并定制与现有会话迁移均待验证。证据见 [DeepSeek 原生安装记录](https://github.com/CrewBeeLab/CrewBee/blob/23721993650dfa2c29c832c9d399a880da55597b/docs/harnesses/deepseek-harness/evidence/native-install-2026-11-29.json) 和 [Kimi 原生验收与重装预检](https://github.com/CrewBeeLab/CrewBee/blob/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376/docs/harnesses/kimi-code/status.md)。
+
 ### OpenCode 既有集成修复已合入 main（2026-11-29 17:55，Asia/Shanghai）
 
 [OpenCode PR #23](https://github.com/CrewBeeLab/CrewBee/pull/23) 改以 `main` 为目标，通过 merge commit [`d3469a3`](https://github.com/CrewBeeLab/CrewBee/commit/d3469a33581f48935e54d4bd4542a662db8a11d6) 合入，父提交为 `a429671` 和 `167f68d`。合并树与复核候选 `fd6300e` 一致。
@@ -114,7 +131,7 @@
 | Harness | 当前试用条件/完成度 | 剩余阻塞 | 用户最小步骤 |
 | --- | --- | --- | --- |
 | OpenCode | 既有版本可试用；2.4.1 加载/重载与限定升级回滚通过；新增 Ubuntu CI 三版本无模型加载通过 | 本轮模型协作缺隔离 provider/model 配置；GUI、跨平台完整兼容及自动升级未验收 | 提供实际可用的 provider/model 名称；负责人准备匹配实验根后，用户按下方步骤自行认证。无需密钥进入聊天 |
-| DeepSeek Harness | 可安排受控工程试用。当前包的原生发现、启用、profile 保存和冷启动通过，限定回滚已有证据 | 模型路由、GUI、源回写、原子发布和包管理器安装待验收 | 后续模型试用先选定隔离配置中的可用模型。GUI 验收另行安排 |
+| DeepSeek Harness | 可安排受控工程试用。本地包原生安装、四角色提示与工具、定制重放及冷启动通过 | 模型协作、GUI、源回写、自动合并定制与原子升级待验收 | 后续模型试用先选定隔离配置中的可用模型。GUI 验收另行安排 |
 | Codex | **暂停本机接入与验收**；历史发现和离线实现保留 | 用户明确暂停；并行、角色执行、GUI 等尚未验收 | **无需操作，不登录、不运行旧 resume 命令。** 仅保留项目内开发；恢复须新的明确安排 |
 | Claude Code | 本地候选、正文校验、Hook 与归档检查通过；尚非宿主内可用证明 | 缺完整官方 CLI；原生 validate/发现、模型、GUI 未验证 | 如已有完整官方 2.1.332 Windows x64 客户端，告知本地路径即可；其他版本先核对。当前无需登录或立即下载 |
 | CodeBuddy Code | 当前 preview.3 在官方 CLI 2.187.0 原生发现和 reload 通过，计数为四个角色 | Leader 实际绑定、保存契约、单一编辑源及真实协作待验证。Web 任务目录只列内置 Agent | 若推进会话验收，另行安排在隔离实例认证后检查空会话身份。Web UI/Mods/CD 暂缓 |
@@ -122,7 +139,7 @@
 | Qwen Code | 离线原型与官方 UI helper 检查完成，真实宿主未运行 | 完整客户端缺失；只读扩展与可编辑副本形成两处编辑源 | 当前无需操作；若已有完整官方 Windows ZIP 可告知路径，只解除接口验证前置，不自动恢复 GUI 适配 |
 | WorkBuddy | 项目 Agent/规则路径有官方依据，完整专家团未验收 | 精确导入、导出、升级保留协议及 settings 文件名冲突 | 无需操作；完整专家团适配保持暂缓 |
 | Cursor | 离线投影、冲突保护、回滚完成 | 无新的可用客户端证据，角色执行/GUI/实际增益未验证 | 暂不要求安装；出现专业 Team 场景及可用客户端再恢复 |
-| Kimi Code | CLI 2.8.1 原生 REST 安装及四角色空会话绑定通过。离线升级回滚已有证据 | 正文实际生效、同名遮蔽、模型协作、GUI 未验收 | 若推进真实运行，先准备隔离模型配置。GUI 另行安排 |
+| Kimi Code | CLI 2.8.1 本地 REST 安装、四角色渲染及已测作用域同名优先级通过。重装前可检查托管副本是否与旧导出一致 | 模型对提示和工具的实际遵循、GUI 定制往返、市场升级与活跃会话迁移待验证 | 重装前留存独立旧导出并跑预检。模型运行和 GUI 的最小安排见本节开头 |
 | Gemini CLI | CLI 0.71.1 原生发现 Extension 并解析三名角色，安装文件与投影一致 | 安装进程正常退出、运行期 Hook/Policy、角色执行和协作仍待验证 | 当前无需操作，可沿用隔离宿主继续验证 |
 | TRAE | 调研与离线原型完成 | 自定义 Leader、完整 Team 接入机制不足，真实宿主未验收 | 无需操作；保持暂缓，不打断已转向其他任务的线程 |
 | Antigravity | CLI 1.5.20 严格校验和隔离用户目录发现通过，四个角色与 Leader 可见 | 同包在项目目录的列表中未出现。App 发现、会话派发与净收益仍待验证 | 当前无需操作。App 或会话验收另行安排 |
@@ -190,8 +207,8 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 | Codex | [harness/codex](https://github.com/CrewBeeLab/CrewBee/tree/harness/codex) | [f6524ff](https://github.com/CrewBeeLab/CrewBee/commit/f6524ff78f02e751b0e5c62d78a7b57072ea4a70) | 24 | [#14](https://github.com/CrewBeeLab/CrewBee/pull/14) |
 | Claude Code | [harness/claude-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/claude-code) | [fc3f6b7](https://github.com/CrewBeeLab/CrewBee/commit/fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180) | 31 | [#16](https://github.com/CrewBeeLab/CrewBee/pull/16) |
 | WorkBuddy | [harness/workbuddy](https://github.com/CrewBeeLab/CrewBee/tree/harness/workbuddy) | [e4c4c2c](https://github.com/CrewBeeLab/CrewBee/commit/e4c4c2cc66b91530c049b999bed0d6e58edcd019) | 21 | [#13](https://github.com/CrewBeeLab/CrewBee/pull/13) |
-| DeepSeek Harness | [harness/deepseek-harness](https://github.com/CrewBeeLab/CrewBee/tree/harness/deepseek-harness) | [10a86fe](https://github.com/CrewBeeLab/CrewBee/commit/10a86febfc908c88ae1aaf0567c0cb742c792179) | 29 | [#24](https://github.com/CrewBeeLab/CrewBee/pull/24) |
-| Kimi Code | [harness/kimi-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/kimi-code) | [a0d4dcd](https://github.com/CrewBeeLab/CrewBee/commit/a0d4dcd55946cf949d0281c3d3a508954dbff8da) | 24 | [#15](https://github.com/CrewBeeLab/CrewBee/pull/15) |
+| DeepSeek Harness | [harness/deepseek-harness](https://github.com/CrewBeeLab/CrewBee/tree/harness/deepseek-harness) | [2372199](https://github.com/CrewBeeLab/CrewBee/commit/23721993650dfa2c29c832c9d399a880da55597b) | 30 | [#24](https://github.com/CrewBeeLab/CrewBee/pull/24) |
+| Kimi Code | [harness/kimi-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/kimi-code) | [9e3493c](https://github.com/CrewBeeLab/CrewBee/commit/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376) | 24 | [#15](https://github.com/CrewBeeLab/CrewBee/pull/15) |
 | Qwen Code | [harness/qwen-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/qwen-code) | [9837146](https://github.com/CrewBeeLab/CrewBee/commit/9837146763596236d42dc0a2a5feb35591835a05) | 27 | [#21](https://github.com/CrewBeeLab/CrewBee/pull/21) |
 | CodeBuddy Code | [harness/codebuddy-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/codebuddy-code) | [df2de34](https://github.com/CrewBeeLab/CrewBee/commit/df2de34f46a1b56ba74d13558359b2a829958108) | 57 | [#17](https://github.com/CrewBeeLab/CrewBee/pull/17) |
 | Cursor | [harness/cursor](https://github.com/CrewBeeLab/CrewBee/tree/harness/cursor) | [b4375bb](https://github.com/CrewBeeLab/CrewBee/commit/b4375bbac5e48a1e589b0cf875d662e139b5b363) | 22 | [#22](https://github.com/CrewBeeLab/CrewBee/pull/22) |

@@ -178,7 +178,7 @@
       "threadId": "01a222b4-1358-7192-b0df-a20ec1b148cb",
       "hostId": "local",
       "branch": "harness/deepseek-harness",
-      "commit": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+      "commit": "23721993650dfa2c29c832c9d399a880da55597b",
       "pushed": true,
       "pullRequest": {
         "number": 24,
@@ -187,21 +187,21 @@
         "isDraft": true,
         "baseRefName": "harness/shared",
         "headRefName": "harness/deepseek-harness",
-        "headRefOid": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+        "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
         "dependencyPr": 12,
         "ciReview": {
-          "checkedAt": "2026-11-29T05:03:37+08:00",
-          "headRefOid": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+          "checkedAt": "2026-11-29T19:03:50+08:00",
+          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
           "checkCounts": {
             "SUCCESS": 9
           },
           "workflowRuns": [
-            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188726907"
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46255196901"
           ],
           "reviewCount": 0,
           "commentCount": 0,
           "reviewDecision": "NO_REVIEW",
-          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+          "scope": "GitHub Actions on the current draft head. Native validation is recorded separately."
         },
         "selfReview": {
           "date": "2026-11-29",
@@ -227,6 +227,15 @@
           "headRefOid": "10a86febfc908c88ae1aaf0567c0cb742c792179",
           "evidence": "当前提交重建包的 23 个文件逐项哈希一致。手工解包到隔离 profile 后，官方 0.2.3-alpha.3 Plugin Manager 按包名发现并启用，四个 preset 健康。Leader 自定义名可保存、冷启动保留，源和包配置字节未变。",
           "remaining": "排除旧实验同名包后通过。包管理器安装、GUI、源回写、原子升级和模型协作待验证。"
+        },
+        "nativeAcceptance": {
+          "date": "2026-11-29",
+          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+          "installAndAccurateLoad": "官方 DSH 0.2.3-alpha.3 通过 `dsh plugin --profile web add` 安装两版本地归档，锁文件完整性和各 23 个文件均核对通过。真实空会话发现旧过滤把已授权工具全部隐藏。修复后四个角色提示匹配包内原文，实际可见工具为 read、glob、grep 加四个 CrewBee 协作工具。写入、Shell 和宿主默认委派被过滤且被守卫拒绝。",
+          "customizationRetention": "原生更新保留 Leader 自定义名，整行覆盖会挡住同一行的新描述，Reviewer 未定制行的新默认值直接生效。以 v2 配置为基础只重放名称改动后，冷启动同时保留用户值和新默认。",
+          "modelRequests": 0,
+          "limitedValidation": true,
+          "evidence": "https://github.com/CrewBeeLab/CrewBee/blob/23721993650dfa2c29c832c9d399a880da55597b/docs/harnesses/deepseek-harness/evidence/native-install-2026-11-29.json"
         }
       }
     },
@@ -236,7 +245,7 @@
       "threadId": "01a222b4-37cb-7c02-b93a-07726162a4f8",
       "hostId": "local",
       "branch": "harness/kimi-code",
-      "commit": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
+      "commit": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
       "pushed": true,
       "pullRequest": {
         "number": 15,
@@ -245,21 +254,21 @@
         "isDraft": true,
         "baseRefName": "harness/shared",
         "headRefName": "harness/kimi-code",
-        "headRefOid": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
+        "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
         "dependencyPr": 12,
         "ciReview": {
-          "checkedAt": "2026-11-29T05:03:37+08:00",
-          "headRefOid": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
+          "checkedAt": "2026-11-29T19:03:50+08:00",
+          "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
           "checkCounts": {
             "SUCCESS": 9
           },
           "workflowRuns": [
-            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46189014303"
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46255144454"
           ],
           "reviewCount": 0,
           "commentCount": 0,
           "reviewDecision": "NO_REVIEW",
-          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+          "scope": "GitHub Actions on the current draft head. Native validation is recorded separately."
         },
         "selfReview": {
           "date": "2026-11-29",
@@ -285,6 +294,15 @@
           "headRefOid": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
           "evidence": "官方 2.8.1 固定二进制通过 SHA-256 验证。本地 REST 安装诊断为空，四个角色可分别绑定空会话，角色文件字节与投影一致。安装前、未知角色、禁用后三个反例均拒绝，模型请求为 0。",
           "remaining": "同名遮蔽、会话中正文实际应用、模型协作及 GUI 定制升级待验证。"
+        },
+        "nativeAcceptance": {
+          "date": "2026-11-29",
+          "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+          "installAndAccurateLoad": "官方 CLI 2.8.1 本地 REST 安装 v1 和 v2 候选通过。四个角色的空会话记录验证渲染后的提示和工具。用各作用域独有标记和工具确认同名优先级为项目、用户、插件。",
+          "customizationRetention": "Kimi 原生重装会替换托管文件，手改定制会丢失。将定制并入独立 v2 源后再导出重装，冷启动保留角色规则、Team 规则及新版使命。新增只读 `preflight-reinstall`，将托管副本与独立旧导出按字节比较，有改动时返回失败并提示先保留副本。",
+          "modelRequests": 0,
+          "limitedValidation": true,
+          "evidence": "https://github.com/CrewBeeLab/CrewBee/blob/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376/docs/harnesses/kimi-code/status.md"
         }
       }
     },
