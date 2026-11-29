@@ -107,7 +107,6 @@ export function bundlePatch(plan: TeamPlan, packageName: string) {
     id: `preset-${role.preset}`, name: "@deepseek-ai/dsh-agent-preset",
     config: { id: role.preset, name: `${plan.teamId} · ${role.id}`, description: role.description,
       plugins: [
-        { name: "@deepseek-ai/dsh-tool-registry-native" },
         { name: "@deepseek-ai/dsh-tool-fs", config: { read: role.tools.includes("read"), readImage: false, write: false, edit: false, applyPatch: false } },
         ...(role.tools.some((tool) => tool === "glob" || tool === "grep") ? [{ name: "@deepseek-ai/dsh-tool-fs-search", config: { sampleOverCapGlobResults: false } }] : []),
         { name: packageName, config: { plan, roleId: role.id } },

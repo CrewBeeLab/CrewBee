@@ -45,6 +45,7 @@ test('real source assets reuse loader and produce four versioned presets includi
   assert.equal(patch[0].insert.length, 4);
   for (const preset of patch[0].insert) {
     assert.equal(preset.config.plugins.find(row => row.name === '@deepseek-ai/dsh-tool-fs-search').config.sampleOverCapGlobResults, false);
+    assert.ok(!preset.config.plugins.some(row => row.name === '@deepseek-ai/dsh-tool-registry-native'), 'CrewBee installs exactly one native root');
   }
   assert.equal(YAML.parse(YAML.stringify(patch))[0].insert[0].config.id, plan.roles[0].preset);
   assert.match(plan.roles[0].prompt, /Team Contract/);
@@ -180,16 +181,24 @@ test('dispose during startup cancels admission and releases a late native activa
 
 test('mount bridges four tools, noninterpolated prompt, guard, and observation disposal', async () => {
   const h = harness(); const tools = [], guards = [], sections = []; let close, released = 0;
+  let root;
+  class InheritedRegistry {
+    get(name) { return this.getAll().find(tool => tool.name === name); }
+    getAll() { return [{ name: 'read' }, { name: 'write' }, ...tools]; }
+  }
   const ctx = {
     subagents: h.host.subagents,
     agentPresets: { presetForSession: session => h.presets.get(session.id) },
     sessionQuery: { async observeSession(id) { return { projections: { values: { agentPreset: h.presets.get(id) } }, [Symbol.dispose]() { released++; } }; } },
-    tools: { register: tool => tools.push(tool), restrict() {}, guard: guard => guards.push(guard) },
+    tools: { register: tool => tools.push(tool), setRoot: value => { root = value; }, guard: guard => guards.push(guard) },
     systemPrompt: { section: section => sections.push(section) },
     on(event, callback) { assert.equal(event, 'dispose'); close = callback; },
   };
-  mount(ctx, { plan, roleId: plan.leader }, tool => tool);
+  mount(ctx, { plan, roleId: plan.leader }, tool => tool, InheritedRegistry);
   assert.equal(tools.length, 4); assert.equal(sections[0].interpolate, false);
+  assert.deepEqual(root.getAll().map(tool => tool.name), ['read', ...tools.map(tool => tool.name)]);
+  assert.equal(root.get('write'), undefined);
+  assert.equal(root.get('crewbee_list').name, 'crewbee_list');
   for (const tool of tools) {
     const objectSchema = tool.output.schema.type === 'array' ? tool.output.schema.items : tool.output.schema;
     assert.equal(objectSchema.additionalProperties, false);

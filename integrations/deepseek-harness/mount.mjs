@@ -1,7 +1,7 @@
-import { createController } from './adapter.mjs';
+import { CONTROL_TOOLS, createController } from './adapter.mjs';
 
 /** A Cordis preset-scoped plugin. All registration effects belong to ctx. */
-export function mount(ctx, { plan, roleId }, defineTool) {
+export function mount(ctx, { plan, roleId }, defineTool, NativeToolRegistry) {
   const controller = createController({
     presetFor: agent => ctx.agentPresets.presetForSession(agent.session),
     async presetForId(id, signal) {
@@ -15,8 +15,18 @@ export function mount(ctx, { plan, roleId }, defineTool) {
   }, plan, roleId);
   ctx.systemPrompt.section({ name: 'crewbee:team-contract', order: 900,
     text: controller.role.prompt, interpolate: false });
-  // An allow mask filters inherited tools; the monotonic guard also covers local providers.
-  ctx.tools.restrict({ allow: [] });
+  // Agent scopes inherit the preset's registrations. Filter the native root
+  // rather than masking inherited tools, which would also hide this Team's tools.
+  const allowed = new Set([...controller.role.tools, ...CONTROL_TOOLS]);
+  class TeamToolRegistry extends NativeToolRegistry {
+    get(name, scope) {
+      return allowed.has(name) ? super.get(name, scope) : undefined;
+    }
+    getAll(scope) {
+      return super.getAll(scope).filter(tool => allowed.has(tool.name));
+    }
+  }
+  ctx.tools.setRoot(new TeamToolRegistry());
   ctx.tools.guard(exec => controller.guard(exec.name, exec.agent));
   const parameter = description => ({ type: 'string', required: true, description });
   const register = (name, description, parameters, schema, execute) => ctx.tools.register(defineTool({

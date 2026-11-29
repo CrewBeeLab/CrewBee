@@ -2,6 +2,8 @@
 
 日期：2026-11-28。决策：**有限验证**，不是正式支持。此结论遵循本轮后续优先级修正，高于最初要求全面实现、打包和 CI/CD 的交付清单。
 
+**2026-11-29 原生安装验收**。官方 `dsh plugin --profile web add` 在隔离 profile 中成功安装本地归档并启用 bundle。发现并修复了空会话继承空工具允许列表的问题。四个真实空会话绑定准确，装配后的 CrewBee 提示逐角色匹配包内原文，工具范围与角色定义相符，模型请求为 0。v2 本地安装保留自定义覆盖。宿主同一行的非冲突默认值需要按已知定制显式重放后才生效，已验证冷启动。仍保持 C 有限验证。[原生安装证据](evidence/native-install-2026-11-29.json)
+
 **PR #24 自审更新（2026-11-29）：修复导出文件名遗漏、复制链接可能改写原文件、失败输出及模板白名单问题。仅运行新受影响回归，4 passed / 1 skipped（Windows 无文件 symlink 创建权限）；未重跑原生/全量验证或重打包。下述 tarball 为自审前历史候选，不包含本次修复。评级保持 C 有限验证，自审不是外部批准。**
 
 **最新状态（2026-11-29）：真实 DSH `0.2.3-alpha.3` 已在隔离目录启动，复用现有 Node `v24.22.3`；修复两处原生兼容缺陷后四个 preset 激活成功。追加实验已通过官方可编辑 profile 的插入、单字段保存、角色/Team 规则修改、registry 重读、进程重启及重复 ID 冲突保护。无需用户下载 DSH 或升级 Node；GUI、模型执行、源资产往返仍待验证。保持 C 有限验证。此前未安装/未加载陈述仅代表前轮历史。**
@@ -178,3 +180,13 @@ design.md 新增四类 UI 能力表、来源/字段/作用域/刷新核对、唯
 新增 `self-review.test.mjs` 仅隔离编译 CLI/adapter 并执行受影响案例：junction 源拒绝、特殊 basename/未知顶层字段原字节及重投影保留、`.env` 不进入源/模板副本、既有/悬空链接目标拒绝、坏模板与缺 runtime 不产生目标。最终 **4 passed、1 skipped、0 failed**；文件 symlink 测试第一次因系统 `EPERM` 无法构造，改为明确 skip，不提升权限。`build.mjs` 语法与 `git diff --check` 通过。未重跑原 12 项契约、全量 typecheck/build/pack、G1–G6、GUI/模型；不将跳过项记为通过。
 
 共享请求：严格正文与 frontmatter/保留键冲突会先经 strict 检查再被公共 parser 过滤；主 session 已确认在 #12 处理，本入口已有 error issue 拦截，不 cherry-pick 公共修改。未知或拼错的 `runtime_config` 嵌套字段也会在公共映射中丢失，已提出严格诊断请求，等待公共语义决定。评级不提高；源资产往返、原子 revision 发布、真实成员协作和用户成本比较继续待验证。
+
+## 本地归档原生安装与定制保留
+
+真实宿主为 DSH `0.2.3-alpha.3`、Node `24.22.3` 和 pnpm `11.25.0`。复用已查验的官方宿主副本，安装目录未预置同名 CrewBee 包。以官方 `dsh plugin --profile web add <本地归档> --offline --ignore-scripts --config.auto-install-peers=false` 分别安装 v1 和 v2，均退出 0，工具依赖由固定版本宿主提供。实际加载来源为 pnpm 管理的 profile 文件，已核对正式包名解析、版本、锁定的 tarball integrity 和各自安装后的 23 个文件哈希。v2 是只改变包版本和 Leader、Reviewer 两个显示描述的受控归档，源资产、角色 ID、投影摘要和运行代码均相同。
+
+此前归档中的 `tools.restrict({ allow: [] })` 在 preset scope 注册，Agent scope 继承它时七个预期工具全部不可见。修复将允许范围落在宿主原生 registry 的查找和列举上，保留独立 guard 作为执行层检查。修复后用宿主真实 Agent 服务创建四个空会话并绑定各自 preset。实际装配的 `crewbee:team-contract` 文本逐角色匹配包内 prompt SHA256，各角色工具名单精确包含 `read/glob/grep` 和四个 CrewBee 协作工具。文件写入、shell、默认委派等额外工具在查找中不存在，guard 亦拒绝。四个会话均为零 turn，模型流拦截计数为 0。装配使用合成 model 标签，无模型消费或模型协作验收。
+
+通过官方 `configEditor.edit` 为 Leader 保存名称覆盖，再安装 v2。更新没有修改 profile patch 的字节。冷启动保留用户名称并加载 Reviewer 新默认描述，但 Leader 同一行的新默认描述被 v1 的整行覆盖压住。以 `configEditor.edit(entry, (current, inherited) => ({ ...inherited, name: current.name }))` 显式把本实验唯一已知的定制字段重放到 v2 默认行，再冷启动后名称与新版描述都保留。七个源文件字节未变，归档与其安装文件均按各版本哈希校验。这个重放依赖已知用户差异，不提供通用合并或回写。历史候选保存过完整 preset 行时，应以当前包的继承配置重放确认过的字段，避免保留旧工具根。
+
+本轮新增验收只覆盖归档安装来源、空会话准确加载和稳定 ID 下的受控更新。GUI、远端分发、本地有网默认 peer 安装、修改 Team 内容导致新 ID 后的定制迁移、真实模型交接仍待验证。定向 typecheck、构建、两项受影响契约与 23 文件归档检查通过。没有重跑历史 G1–G6 套件。

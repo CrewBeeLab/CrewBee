@@ -2,6 +2,10 @@
 
 状态：**本地候选包，未发布，停止扩展 CI/CD**。后续优先级修正要求仅解除关键不确定性；已有构建脚本保留，未新建工作流、远端环境、npm release 或市场条目。
 
+2026-11-29 原生安装已验收。当前本地预览 `crewbee-deepseek-harness-0.1.0-preview.1.tgz` 共 23 文件、175265 bytes，SHA256 `da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad`。其工具根已修复并通过四角色空会话检查。离线安装使用官方 `dsh plugin --profile web add <本地归档> --offline --ignore-scripts --config.auto-install-peers=false`，归档与宿主版本均固定。[安装与哈希证据](evidence/native-install-2026-11-29.json)
+
+同名本地 v2 归档可经相同命令更新。官方 profile 编辑器保存整行，同行的上游默认值会受旧覆盖影响。对本实验唯一已知的名称定制，使用官方 editor 从当前继承配置重新应用该字段，再冷启动核对。实际用户配置需先比较并明确保留其定制，不能直接照搬覆盖。该试验未验收通用升级器、变更 preset ID 后的迁移或 GUI 安装。旧归档均为历史证据。
+
 **2026-11-29 PR 自审后：下列 tarball 仅为历史候选，尚不包含源文件复制/链接保护/失败输出修复。本轮按要求只做受影响回归，未重新 build/pack 或运行宿主。下一次真正生成候选须包含本次修复并重新核对归档，不能把旧 SHA 当当前源码产物。**
 
 2026-11-29 最新：原生 CLI/profile 加载、configEditor 保存重启、v1/v2 显式选择及回滚已通过；本地 profile 的正式 package-name 解析加载通过。两处原生 schema 修复已重新构建、pack 并解包核对。旧损坏 tarball 只作历史；未发布。官方 Plugins GUI/远端 npm 安装仍未验收。
