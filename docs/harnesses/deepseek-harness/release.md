@@ -1,54 +1,29 @@
-# 打包实验与发布边界
+# DeepSeek Harness 预览版发布
 
-状态：**本地候选包，未发布，停止扩展 CI/CD**。后续优先级修正要求仅解除关键不确定性；已有构建脚本保留，未新建工作流、远端环境、npm release 或市场条目。
+候选为 `crewbee-deepseek-harness@0.1.0-preview.1`，npm channel 固定 `preview`。包中包含原生 DSH Cordis bridge、只读 Team 投影、四个 preset、可复制的公开样例、CLI 与许可证。发布单元独立于根 `crewbee`。适用范围为 DSH Web `0.2.3-alpha.3`。Node `24.22.3` 是固定验证版本，其他引擎范围沿用宿主要求。
 
-2026-11-29 原生安装已验收。当前本地预览 `crewbee-deepseek-harness-0.1.0-preview.1.tgz` 共 23 文件、175265 bytes，SHA256 `da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad`。其工具根已修复并通过四角色空会话检查。离线安装使用官方 `dsh plugin --profile web add <本地归档> --offline --ignore-scripts --config.auto-install-peers=false`，归档与宿主版本均固定。[安装与哈希证据](evidence/native-install-2026-11-29.json)
+## 合入和候选质量门槛
 
-同名本地 v2 归档可经相同命令更新。官方 profile 编辑器保存整行，同行的上游默认值会受旧覆盖影响。对本实验唯一已知的名称定制，使用官方 editor 从当前继承配置重新应用该字段，再冷启动核对。实际用户配置需先比较并明确保留其定制，不能直接照搬覆盖。该试验未验收通用升级器、变更 preset ID 后的迁移或 GUI 安装。旧归档均为历史证据。
+1. PR #24 依赖的公共 loader 已通过 #12 合入 `main`。检查 PR 只包含本宿主改动、通用 CI 和 **DeepSeek Harness preview** 检查均通过，并由维护者审阅。
+2. 候选 CI 检查 TypeScript、契约、自审回归和隔离打包。归档清单用构建输出与解包实物交叉核对，校验逐文件 SHA256、归档 SHA512 SRI、包名和 preview channel。解包后执行独立 Team 创建和投影，核对四角色及 Team digest。
+3. 同一归档通过固定版本的 DSH 官方 CLI 安装进全新 Web profile。真实宿主校验归档来源、pnpm lock SRI、健康启用的 bundle、四个空会话 preset、逐角色系统提示、精确工具集合及禁止工具守卫。CI 无需模型登录。检查成功后上传 tarball、`verification.json`、`native-verification.json`，artifact 名带精确 Git SHA。
+4. 实际合入后采用对应 `main` 提交的 CI artifact，并核对 `verification.json` 的 SHA256 和 SRI。PR artifact 用于评审。无产物或步骤失效时，从该提交重新按相同流程生成并校验。
 
-**2026-11-29 PR 自审后：下列 tarball 仅为历史候选，尚不包含源文件复制/链接保护/失败输出修复。本轮按要求只做受影响回归，未重新 build/pack 或运行宿主。下一次真正生成候选须包含本次修复并重新核对归档，不能把旧 SHA 当当前源码产物。**
+## 授权发布后的维护者操作
 
-2026-11-29 最新：原生 CLI/profile 加载、configEditor 保存重启、v1/v2 显式选择及回滚已通过；本地 profile 的正式 package-name 解析加载通过。两处原生 schema 修复已重新构建、pack 并解包核对。旧损坏 tarball 只作历史；未发布。官方 Plugins GUI/远端 npm 安装仍未验收。
-
-当前候选路径：`.artifacts/harnesses/deepseek-harness/build-dba41773-66d7-41f4-9eb7-73944f413dae/pack-23ad86d4-37aa-4111-aa7b-71dcd35bcf09/crewbee-deepseek-harness-0.1.0-preview.1.tgz`，23 文件、174824 bytes，SHA256 `9a3d0739ae315d30fde5a889ac27851f645b4112aca79487ae606f84080404df`。同目录 `pack-result.json`、`verification.json` 保存 npm integrity、全文件哈希比对和解包 init/project 结果；脱敏摘要见 [G5/打包证据](evidence/upgrade-rollback-2026-11-29.json)。
-
-此最终候选还启用公共 `strictBody`：拒绝无标题正文/重复归一化 key，合法补充段落在资产中保留并遵循显式投影 include。typecheck/build、12/12 契约测试及解包检查通过。标准四角色投影摘要未变，native G5 未重复；其真实宿主证据对应前一构建，最终仅增加源加载诊断，不宣称最终 tarball 已经走远端分发验收。
-
-## 包形态
-
-`crewbee-deepseek-harness@0.1.0-preview.1` 是本地暂定名称/版本，未核验名称占用或发布权限。ESM Cordis plugin，`dsh.bundle.patch` 指向生成的 `cordis.patch.yml`。内含 adapter、CLI、薄 plugin bridge、plan、公共派生只读 Team source/template、README、MIT LICENSE 与 bundled yaml 第三方许可。没有模型凭据、profile 配置、私有资料或 downloaded upstream source。
-
-源码兼容目标固定 DSH `0.2.3-alpha.3`；Node 要求 `^24.22.3 || >=26.13.1`；运行 peer 为 `@deepseek-ai/dsh-tools` 同版。Cordis/宿主服务不被重新打包。真实加载仅证明本轮固定版本/隔离 overlay 路径可行，尚不构成广泛兼容或完整发布支持承诺。
-
-## 已有本地流程
+在独立的授权发布环境下载上一步的候选。核对 npm registry、包名所有权及版本状态。公开查询无记录仅代表该查询未看到包。确认只发布自带公开模板的归档，使用明确的 preview tag：
 
 ```sh
-node node_modules/typescript/bin/tsc -p scripts/harnesses/deepseek-harness/tsconfig.json
-node scripts/harnesses/deepseek-harness/build.mjs
-node --test tests/harnesses/deepseek-harness/contract.test.mjs
+npm publish ./crewbee-deepseek-harness-0.1.0-preview.1.tgz --access public --tag preview
+npm view crewbee-deepseek-harness@0.1.0-preview.1 dist.integrity
+npm view crewbee-deepseek-harness dist-tags --json
 ```
 
-读取 `.artifacts/harnesses/deepseek-harness/latest.json`，切换到其 `package` 目录后：
+将 registry SRI 与已验证产物对比。随后用新隔离 Web profile 验证官方按名称和固定版本的安装，记录解析来源和四个 preset。已有会话继续绑定匹配的 Team revision。若预览存在问题，维护者先停止推荐该版本，待授权后处理 dist-tag 或记录修复版本。当前工作流只生成候选，发布由维护者在独立授权环境执行。
 
-```sh
-npm pack --ignore-scripts --json --pack-destination <该次run目录>
-```
+## 实证和预览范围
 
-此命令不执行根 package 的 prepack/build/clean。每次 build 新建 UUID 路径，不清理共享 dist，不覆盖源资产。解包到新目录后运行包内 `cli.mjs init/project` 验证携带依赖后的独立使用，不需要安装 DSH 或 API key。
-
-自定义 Team `project` 生成独立名称 `crewbee-dsh-<teamId>`，目标必须不存在；不会自动发布或安装。包含的 Team 内容应由用户审阅是否允许分发。
-
-## 后续真正发布前置条件
-
-1. 真实受支持 Node/DSH Loader 导入和 preset 激活已通过；2026-11-29 profile API 保存、重启及重复 ID 冲突验证通过。模型端到端并行/review/介入/恢复尚未验收；实验授权已具备，缺隔离模型就绪。
-2. 对真实目标用户比较原生 Creator/preset 维护成本，证明存在足够增益，再决定恢复 CI/CD 建设。
-3. CI 应覆盖独占 typecheck、契约、打包/解包、真实无凭据导入，并锁宿主版本；模型检查为独立显式作业。
-4. CD 应先产出审阅候选包与摘要，人工触发且有发布环境审批；用户批准后才进行 npm preview 标签发布或市场提交。本轮没有实现这些自动化，也未配置托管审批。
-
-原生安装/卸载入口是 Plugins 或 `dsh plugin --profile web add/remove`；实际修改用户 profile 仍需明确授权。回滚保留旧包与 Team revision，并使用匹配 preset 的会话；旧 revision 未保留时冷恢复可能失败。不要在活跃任务期间无提示卸载插件。
-
-追加 G5 实验验证 `configEditor` 插入两代完整原生副本、接受非冲突默认/明确保留用户冲突、切换 selectedDefault、冷启动和回滚；本地包名解析通过，分发安装未验收。实验 fork digest 和诊断插件未纳入候选包；不声称实现产品级三方合并、多行事务、源资产同步或活跃会话迁移。新候选仅重建当前修复源码；无发布或 CD。
-
-候选解包后可运行 `node scripts/harnesses/deepseek-harness/verify-pack.mjs <fresh-pack-directory>`，验证 tarball 文件与同 run 构建一致并执行独立 init/project；该脚本创建新 smoke 目录与证据，拒绝重复使用已有目标。升级策略保留旧 revision，完整新 revision audit 后才切换未来会话默认值；插入中的部分新版仍可能出现在 picker，尚无原子 Team staging 保证。
-
-自审修复后的生成边界：模板与源副本只收录 `*.agent.md`（与 loader 相同，不限制 basename 大小写）、两个 Team YAML、TEAM.md/README.md 普通文件。链接源/非普通输入拒绝；字节读取后写新文件，不保留文件链接。全部输入与模板转换预检完成后才独占创建目标；Team/package 清单最后写入，build 的 latest 只在成功后更新。坏输入不会留下可用清单，运行中磁盘等 I/O 失败可能留下未完成目录，保留供检查，不自动删除。未承诺任意并发文件系统攻击下的原子性或源配置升级能力。
+- [官方 CLI 安装与空会话](evidence/native-install-2026-11-29.json) 是 Windows 上原始验收对象的脱敏记录。原生 profile 的单字段定制可在同名本地归档更新后保留。同一行的默认值需要基于当前继承配置显式重放已知用户值。已核对冷启动。
+- [版本和回滚证据](evidence/upgrade-rollback-2026-11-29.json) 验证可保留旧 revision、显式处理自定义冲突、审计完整新 revision 后切换默认、回滚并冷启动。探针 fork digest 仅代表探针生成的 revision。升级事务、原子 Team staging 和普适三方合并未验证。
+- [原生协作验收](collaboration.md) 使用之前的固定 Windows 包，覆盖两个在途成员、通过 Leader 委派完成交接、独立 Reviewer 和一个声明的成员直连边。当前候选由无模型原生检查验收，模型历史证据仍对应其原始归档。
+- GUI Team 编辑、资产回写、活跃会话迁移、用户实时介入、通用取消和恢复、更多模型与 DSH 版本处于预览范围之外。迁移时保留原始源资产及旧 revision。未知约束可能无法在宿主生效。

@@ -51,13 +51,16 @@ export function initTeam(directory, template = path.join(here, 'template-team'))
     doc.runtime_config = { requested_tools: ['read', 'glob', 'grep'], permission: [{ permission: '*', pattern: '*', action: 'allow' }] };
     if (doc.id === 'leader') doc.collaboration.default_consults.push({ agent_ref: 'reviewer', description: 'Independent evidence and completion review' });
     doc.scope_control = [...(doc.scope_control ?? []), 'This DeepSeek preview is read-only: no writes, shell, web access or test execution; report these limitations.'];
-    files.set(filename, `---\n${YAML.stringify(doc)}---\n${match[2]}`);
+    // The shared template has structured examples plus a separate Markdown examples section.
+    // Give the latter its own key so strict loading retains both sources.
+    const body = doc.examples ? match[2].replace(/^## Examples[ \t]*(?=\r?$)/gm, '## Supplemental Examples') : match[2];
+    files.set(filename, `---\n${YAML.stringify(doc)}---\n${body}`);
     if (doc.id === 'researcher') {
       doc.id = 'reviewer'; doc.name = 'Independent Reviewer';
       doc.responsibility_core.description = 'Independently review the evidence and proposed result; report risks and missing checks, without writing or running commands.';
       doc.collaboration = { default_consults: [], default_handoffs: [] };
       if (files.has('reviewer.agent.md')) throw new Error('Template already contains reviewer.agent.md');
-      files.set('reviewer.agent.md', `---\n${YAML.stringify(doc)}---\n${match[2]}`);
+      files.set('reviewer.agent.md', `---\n${YAML.stringify(doc)}---\n${body}`);
     }
   }
   if (!files.has('team.manifest.yaml')) throw new Error('Missing Team manifest');

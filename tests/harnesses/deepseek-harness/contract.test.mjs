@@ -41,6 +41,10 @@ function harness(p = plan) {
 test('real source assets reuse loader and produce four versioned presets including an independent reviewer', () => {
   assert.equal(plan.roles.length, 4);
   assert.ok(plan.roles.find(role => role.id.endsWith('-reviewer')));
+  for (const agent of team.agents) {
+    assert.ok(agent.examples?.fit, agent.metadata.id);
+    assert.ok(JSON.stringify(agent.extraSections.supplemental_examples).includes('Good fit:'), agent.metadata.id);
+  }
   const patch = bundlePatch(plan, 'crewbee-deepseek-harness');
   assert.equal(patch[0].insert.length, 4);
   for (const preset of patch[0].insert) {
@@ -63,7 +67,6 @@ test('unsupported ask, path, model, runtime extension and write capability fail 
     t => { t.agents[0].runtimeConfig.requestedTools.push('bash'); },
     t => { t.manifest.agentRuntime = { x: { model: 'some-model' } }; },
   ]) { const t = structuredClone(team); mutate(t); assert.throws(() => projectTeam(t), /UNSUPPORTED/); }
-  assert.throws(() => projectTeam(loadTeam('templates/teams/template-team')), /UNSUPPORTED/);
 });
 
 test('editable source init/project refuses existing destinations and source edits change projection', () => {

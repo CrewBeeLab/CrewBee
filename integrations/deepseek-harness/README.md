@@ -1,28 +1,36 @@
-# CrewBee / DeepSeek Harness：有限验证原型
+# CrewBee for DeepSeek Harness
 
-面向已有 CrewBee Team 用户的本地只读研究、分析与独立 review。不是完整 Coding Team 适配。固定版本的真实 DSH CLI overlay 插件/preset 加载已验证，尚未完成 GUI 定制、package-name 安装或模型协作验证。官方对照提交为 `841f76d3c51966375ebed9b25512ebce4ac02079` / `0.2.3-alpha.3`。
+这个预览包把已有 CrewBee Team 资产加载为 DeepSeek Harness Web 的原生角色，适合只读资料研究、代码阅读与独立审查。兼容目标是 DSH `0.2.3-alpha.3`。真实模型协作使用 Windows、Node `24.22.3` 和账号模型 `deepseek-account/deepseek-flash` 验证。
 
-原型将现有 Team 文件通过公共 loader/normalizer/renderer 变成原生 preset，使用原生 `spawn`、inbox、catalog、interrupt 和 dispose。支持 read/glob/grep，无法映射的权限、模型、MCP/skills/hooks/instructions 明确报错。守卫约束模型工具调用；插件和 preset 都不是不可信代码沙箱。
+## 安装和使用
 
-仓库内隔离验证：
-
-```sh
-node node_modules/typescript/bin/tsc -p scripts/harnesses/deepseek-harness/tsconfig.json
-node scripts/harnesses/deepseek-harness/build.mjs
-node --test tests/harnesses/deepseek-harness/contract.test.mjs
-```
-
-构建路径写入 `.artifacts/harnesses/deepseek-harness/latest.json`。以下命令中的 `<package>` 为其中 `package` 路径；所有目标必须是新目录：
+从本仓库通过验证的构建取得 `crewbee-deepseek-harness-0.1.0-preview.1.tgz`。在已配置的 DSH 安装中运行：
 
 ```sh
-node <package>/cli.mjs init <new-team-dir>
-node <package>/cli.mjs project <team-dir> <new-bundle-dir> owner
+dsh plugin --profile web add ./crewbee-deepseek-harness-0.1.0-preview.1.tgz --ignore-scripts
 ```
 
-编辑 Team YAML 和 Agent Markdown 后重新 project；`direct` 模式仅放行角色 `default_consults/default_handoffs` 列出的成员直连。`plan.json` 含内容摘要，preset ID 绑定该摘要，避免旧会话悄然使用新版本。不要手改生成配置。生成包可能包含你的 Team 内容，只应在确认可公开后发布。
+重新启动同一个 Web profile。打开所需工作区，在新会话的 Agent preset 选择器中选择 `research-preview` 的 Leader。包内 `plan.json` 记录完整 preset ID、角色和 Team 摘要。文件工具范围为 `read`、`glob`、`grep`。在真实模型用例中，两个成员并行读文件，Leader 向 Reviewer 转交结果，Reviewer 独立重读并审查。
 
-后续用户闭环验证：复用已验证的 Node v24.22.3 与固定 DSH 版本 → 原生 Plugins 安装本地 bundle → 新会话选择 `plan.json` 中 Leader preset。Settings 仅查看 preset 配置；Creator 是对话辅助，文件 CLI 为高级后备。本原型尚无 source-aware GUI writer。CLI overlay 的 preset 无法被低优先级 profile 保存静默覆盖，这一点已用官方 configEditor 实测。当前不操控桌面；GUI 验收须待用户安排，模型认证/消费与发布另行授权。
+结束活跃会话后，可用 `dsh plugin --profile web remove crewbee-deepseek-harness` 从该 profile 移除包。仍需使用旧会话时，保留其匹配的包与 Team revision。
 
-Leader 使用 `crewbee_delegate` 启动两个成员，通过 `crewbee_list` 获取会话 ID，`crewbee_message` 交接，随后委派 Reviewer。人类通过原生会话界面观察和介入。此路径依据官方源码设计，尚未真机验证；不要将契约测试描述为多 Agent 实测。
+## 定制 Team
 
-优先级、恢复/升级限制和下一步见仓库 `docs/harnesses/deepseek-harness/`。按用户修正后的范围，暂不增加发布 CI/CD。
+解包后，用包内 CLI 创建源资产，并从源资产生成新 bundle。两个目标路径应尚未存在：
+
+```sh
+node ./cli.mjs init ./my-team
+node ./cli.mjs project ./my-team ./my-team-bundle owner
+```
+
+修改 `my-team` 的角色和 Team 资产后，生成到新目录。在 bundle 输出目录运行 `npm pack --ignore-scripts`，再通过相同的 DSH 插件入口安装新归档。只在确认 Team 内容可分发后共享该归档。
+
+若早期模板生成的 Agent 同时包含 YAML 的 `examples` 和 Markdown 的 `## Examples`，应在源资产中为 Markdown 部分使用唯一标题，例如 `## Supplemental Examples`。新建 Team 时已为示例资产区分这两个字段。
+
+默认 `owner` 模式通过 Leader 转交。需要成员直连时，以 `direct` 生成。直连由发送角色的 `default_consults` 或 `default_handoffs` 显式授权，并受同一原生会话树和 Team revision 约束。真实模型已验证同树内单个声明边送达并冷续接原接收会话。
+
+CrewBee 源资产是可移植版本的编辑源。DSH Settings 的 preset 配置视图用于浏览。原生 profile 的本地覆盖独立保存，用户可选择需要带入新 revision 的定制。保留旧包和原始资产，核对新版本的四个角色后再为新会话切换。GUI Team 创作、源回写、通用升级合并和活跃会话迁移处于预览范围之外。
+
+## 使用边界
+
+适配器拒绝已识别且不可映射的写权限、模型、审批及扩展设置。未知约束的执行尚无保证。原生工具守卫限制模型能调用的工具，宿主进程及可信插件继续具有宿主自身权限。支持范围和发布检查见仓库 [DeepSeek Harness 适配说明](https://github.com/CrewBeeLab/CrewBee/tree/main/docs/harnesses/deepseek-harness)。

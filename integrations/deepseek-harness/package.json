@@ -6,7 +6,7 @@
   "license": "MIT",
   "exports": { ".": "./plugin.mjs", "./adapter": "./adapter.mjs" },
   "bin": { "crewbee-dsh": "./cli.mjs" },
-  "files": ["*.mjs", "*.json", "cordis.patch.yml", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "template-team", "team-source"],
+  "files": ["adapter.mjs", "cli.mjs", "mount.mjs", "plugin.mjs", "plan.json", "cordis.patch.yml", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "template-team/*.agent.md", "template-team/TEAM.md", "template-team/README.md", "template-team/team.manifest.yaml", "template-team/team.policy.yaml", "team-source/*.agent.md", "team-source/TEAM.md", "team-source/README.md", "team-source/team.manifest.yaml", "team-source/team.policy.yaml"],
   "engines": { "node": "^24.22.3 || >=26.13.1", "dsh": "0.2.3-alpha.3" },
   "peerDependencies": { "@deepseek-ai/dsh-tools": "0.2.3-alpha.3" },
   "dsh": { "bundle": { "patch": "cordis.patch.yml" } },

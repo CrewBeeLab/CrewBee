@@ -17,4 +17,10 @@
 | 审查 | Reviewer preset 与独立会话 | 支持可执行角色分离，但不实现审核签名或强制完成门禁；同一宿主模型不意味着独立事实验证 |
 | 权限 | native tool guard + scoped registries | 只读工具集合；不是 OS/文件路径安全沙箱，不能约束可信插件直接调用服务的行为 |
 
-所有“已验证”仅指模拟 native port 的契约。尚未验证 Cordis 的真实 effect/scope 销毁顺序、工具输出 schema 校验、真实通知顺序、宿主重启、容量/错误回收及 UI 用户接管。宿主已有 Team task board，但该原型没有挂载其模型工具；不要把原生 task board 的能力算作本适配已交付。
+## 固定版本的原生验收
+
+2026-11-29 在 Windows 隔离 Web profile 上使用 DSH `0.2.3-alpha.3`、Node `24.22.3`、`deepseek-account/deepseek-flash`，安装基于 `2372199` 的 `0.1.0-preview.1` 归档。两位成员分别成功读取资料并结束，原生执行区间重叠 2,202 ms。Leader 通过第三次成功委派将两份发现交给独立 Reviewer。Reviewer 重读三份 fixture 后完成审查。一项任务共 17 次模型流。归档 SHA256 为 `da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad`。
+
+2026-11-30 复用该归档和模型，使用明确声明 Researcher → Executor 的临时 `direct` 投影。Researcher 的一次 `crewbee_message` 成功返回消息 ID。已经闲置并释放运行实例的 Executor 在原会话冷续接。原生入箱和消费事件含相同 ID、`agent-message` 及 Researcher 来源。Executor 确认唯一标记后结束，共 4 次模型流。宿主随后产生一次 Leader 结果通知，探针拦住了额外模型请求。两轮的离线事件复核均无新增模型调用。[PR #24 的脱敏事件摘要](https://github.com/CrewBeeLab/CrewBee/pull/24)
+
+验收覆盖单次固定只读任务和单个声明直连边。用户接管、生产取消、容量和错误回收、跨宿主进程恢复、通知顺序的普遍性及 Cordis 销毁顺序仍有待验证。宿主 Team task board 的模型工具未挂载。当前候选无凭据原生检查与这两轮真实模型证据分别记录。
