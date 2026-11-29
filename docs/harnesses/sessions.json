@@ -105,6 +105,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/16",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
+          "evidence": "核对当前候选归档摘要和四个角色 ID，确认官方无凭据验证入口。",
+          "remaining": "缺完整且可校验的 Windows x64 2.1.332 CLI。"
         }
       }
     },
@@ -157,6 +163,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/13",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
+          "evidence": "核对官方项目 Agent 字段、项目优先级和工作区信任条件，准备两份隔离项目供验证发现和覆盖。",
+          "remaining": "待桌面隔离时段。斜杠补全只能证明项目发现，Agent 与规则加载仍需单独核验。专家团 ZIP 继续暂缓。"
         }
       }
     },
@@ -209,6 +221,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+          "evidence": "当前提交重建包的 23 个文件逐项哈希一致。手工解包到隔离 profile 后，官方 0.2.3-alpha.3 Plugin Manager 按包名发现并启用，四个 preset 健康。Leader 自定义名可保存、冷启动保留，源和包配置字节未变。",
+          "remaining": "排除旧实验同名包后通过。包管理器安装、GUI、源回写、原子升级和模型协作待验证。"
         }
       }
     },
@@ -261,6 +279,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/15",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
+          "evidence": "官方 2.8.1 固定二进制通过 SHA-256 验证。本地 REST 安装诊断为空，四个角色可分别绑定空会话，角色文件字节与投影一致。安装前、未知角色、禁用后三个反例均拒绝，模型请求为 0。",
+          "remaining": "同名遮蔽、会话中正文实际应用、模型协作及 GUI 定制升级待验证。"
         }
       }
     },
@@ -314,6 +338,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/21",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "9837146763596236d42dc0a2a5feb35591835a05",
+          "evidence": "用 v0.29.0 官方解析器验证独立命名副本及可编辑字段，三方差异预览检出描述和提示正文冲突，源文件字节保持不变。",
+          "remaining": "官方更新解析会丢弃未知字段，整段提示正文无法可靠还原为结构化 Team。真实客户端与无损写回待验证。"
         }
       }
     },
@@ -367,6 +397,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/17",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "df2de34f46a1b56ba74d13558359b2a829958108",
+          "evidence": "Windows 官方 2.187.0 验证并启用了当前 preview.3，原生 reload 计数为 4 个 Agent、0 错误。插件根 `settings.json` 的 Leader 字段能被读取，显式 `--agent` 也能改变宿主报告的默认字符串。",
+          "remaining": "两条路径的 job dispatch 目录仍只列内置 `cli`。ACP 空会话要求认证，Leader 实际绑定和逐角色执行待验证。Web UI 方向仍缺公开绑定机制。"
         }
       }
     },
@@ -376,7 +412,7 @@
       "threadId": "01a222b4-3ed2-7761-ba0e-424c61a4792a",
       "hostId": "local",
       "branch": "harness/cursor",
-      "commit": "52ba27f9c576c6b69be11824c51ef70447887e0f",
+      "commit": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
       "pushed": true,
       "pullRequest": {
         "number": 22,
@@ -385,22 +421,22 @@
         "isDraft": true,
         "baseRefName": "harness/shared",
         "headRefName": "harness/cursor",
-        "headRefOid": "52ba27f9c576c6b69be11824c51ef70447887e0f",
+        "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
         "dependencyPr": 12,
         "ciReview": {
-          "checkedAt": "2026-11-29T05:03:37+08:00",
-          "headRefOid": "52ba27f9c576c6b69be11824c51ef70447887e0f",
+          "checkedAt": "2026-11-29T18:02:51+08:00",
+          "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
           "checkCounts": {
             "SUCCESS": 11
           },
           "workflowRuns": [
-            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188769358",
-            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188769365"
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249862510",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249862511"
           ],
           "reviewCount": 0,
           "commentCount": 0,
           "reviewDecision": "NO_REVIEW",
-          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+          "scope": "GitHub Actions snapshot on the updated draft PR head"
         },
         "selfReview": {
           "date": "2026-11-29",
@@ -420,6 +456,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/22",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
+          "evidence": "`b4375bb` 修复生成 Skill 名称和描述超限。4 项定向检查、2 份官方 schema 校验、11 项 PR CI 通过。",
+          "remaining": "未取得可用 CLI，真实客户端发现和执行待验证。"
         }
       }
     },
@@ -472,6 +514,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/19",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "6af9d36175ad27948354154185d7b1352ff45ff3",
+          "evidence": "官方 0.71.1 在隔离目录原生发现 Extension 为 active，正确解析三名角色的正文、模型配置和工具，13 个安装文件与投影哈希一致。",
+          "remaining": "安装命令复制完成后超时。正常退出及真实会话中的 Agent、Hook、Policy 生效待验证。"
         }
       }
     },
@@ -481,7 +529,7 @@
       "threadId": "01a222b4-78fa-7681-8814-d21de0a8c122",
       "hostId": "local",
       "branch": "harness/copilot-cli",
-      "commit": "b892463f864bb1f6f2127c9316315006fd680358",
+      "commit": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
       "pushed": true,
       "pullRequest": {
         "number": 18,
@@ -490,21 +538,21 @@
         "isDraft": true,
         "baseRefName": "harness/shared",
         "headRefName": "harness/copilot-cli",
-        "headRefOid": "b892463f864bb1f6f2127c9316315006fd680358",
+        "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
         "dependencyPr": 12,
         "ciReview": {
-          "checkedAt": "2026-11-29T05:03:37+08:00",
-          "headRefOid": "b892463f864bb1f6f2127c9316315006fd680358",
+          "checkedAt": "2026-11-29T18:02:51+08:00",
+          "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
           "checkCounts": {
             "SUCCESS": 9
           },
           "workflowRuns": [
-            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188857246"
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249871670"
           ],
           "reviewCount": 0,
           "commentCount": 0,
           "reviewDecision": "NO_REVIEW",
-          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+          "scope": "GitHub Actions snapshot on the updated draft PR head"
         },
         "selfReview": {
           "date": "2026-11-29",
@@ -524,6 +572,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/18",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
+          "evidence": "`fe88bf5` 在打包后的启动器加入只读预检，核对四个角色 ID、Leader 和源摘要，发现标准用户或项目目录内同名定义时停止启动。4 项定向检查和 9 项 PR CI 通过。",
+          "remaining": "宿主真正选用的来源、外部插件或组织策略覆盖，以及 VS Code 隔离与 GUI 仍待验证。"
         }
       }
     },
@@ -577,6 +631,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/25",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
+          "evidence": "官方 CLI 2.0 文档确认 `TRAE_HOME` 隔离和角色入口。",
+          "remaining": "缺可用宿主，CLI 与桌面的角色文件兼容及来源刷新未验证。完整 Team 暂缓。"
         }
       }
     },
@@ -591,9 +651,9 @@
       "pullRequest": {
         "number": 23,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/23",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "main",
         "headRefName": "harness/opencode",
         "headRefOid": "167f68d657ff7d4e5efdfc3f5fe4a6a0a6897f8c",
         "dependencyPr": 12,
@@ -630,6 +690,28 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/23",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "mergedAt": "2026-11-29T17:55:49+08:00",
+        "mergeMethod": "merge",
+        "mergeCommit": "d3469a33581f48935e54d4bd4542a662db8a11d6",
+        "preMergeVerification": {
+          "candidate": "fd6300eec6022a007e69a5ca8f0cab375399f7cd",
+          "previousCiCheckout": "48c4f567010bd5f4ec9ad1615a7ffcc76a5695cf",
+          "codeTestsAndWorkflowsIdentical": true,
+          "startupRegressionPasses": 14,
+          "directPluginEntryProbesPassed": 4,
+          "scope": "CrewBee V1/V2 initialization with isolated fixtures, source bytes preserved. Host process exit not tested."
+        },
+        "postMergeCi": {
+          "branch": "main",
+          "commit": "d3469a33581f48935e54d4bd4542a662db8a11d6",
+          "conclusion": "SUCCESS",
+          "successfulJobs": 9,
+          "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791353",
+          "releaseTagCheck": {
+            "outcome": "skipped-tag-no-version-file-change",
+            "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791349"
+          }
         }
       }
     },
@@ -682,6 +764,12 @@
           "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/20",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
+          "evidence": "校验 Google 官方 CLI 1.5.20 的 SHA-512 后，当前候选通过严格校验。隔离用户目录中发现插件及四个角色，主 Agent 列表显示 Leader。",
+          "remaining": "同包在测试项目目录中未出现在列表。App、会话内派发、刷新及相对原生方案的收益仍待验证。"
         }
       }
     }
@@ -694,7 +782,7 @@
     "sharedCommit": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
     "controlBranch": "main",
     "scope": "Git delivery only; adapter acceptance stages unchanged",
-    "reviewStatus": "shared-merged-adapters-draft",
+    "reviewStatus": "shared-and-opencode-merged-remaining-adapters-draft",
     "reviewCheckedDate": "2026-11-29",
     "ciReviewCheckedAt": "2026-11-29T05:03:37+08:00",
     "originalSharedCommit": "854ec247e7c6853efb51d11403e95ac0c4155088",
