@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 if (!process.env.KIMI_ADAPTER_BUNDLE || !process.env.KIMI_TEST_ROOT) throw new Error('Set isolated bundle and test output paths.');
-const { loadKimiTeam, projectKimiTeam, writeKimiBundle, verifyKimiBundle } = await import(pathToFileURL(process.env.KIMI_ADAPTER_BUNDLE));
+const { loadKimiTeam, preflightKimiReinstall, projectKimiTeam, writeKimiBundle, verifyKimiBundle } = await import(pathToFileURL(process.env.KIMI_ADAPTER_BUNDLE));
 const fixture = path.resolve('integrations/kimi-code/example-team');
 const binding = JSON.parse(readFileSync('integrations/kimi-code/bindings.json', 'utf8'));
 const temp = () => mkdtempSync(path.join(process.env.KIMI_TEST_ROOT, 'review-'));
@@ -26,6 +26,41 @@ function rehash(dir, name, text) {
   manifest.fileSha256[name] = hash(text);
   writeFileSync(file, JSON.stringify(manifest));
 }
+
+test('reinstall preflight reads an independent baseline and reports candidate differences', () => {
+  const { root, dir: prior } = plugin();
+  const installed = path.join(root, 'installed');
+  const candidate = path.join(root, 'candidate');
+  cpSync(prior, installed, { recursive: true });
+  const updated = team();
+  updated.agents.find(agent => agent.metadata.id === 'audit-reviewer').responsibilityCore.objective = 'An updated review objective';
+  writeKimiBundle(projectKimiTeam(updated, binding), candidate);
+  assert.deepEqual(preflightKimiReinstall(installed, prior, candidate), {
+    pluginId: 'crewbee-audit-team', candidateChangedFiles: ['agents/audit-reviewer.md', 'crewbee.projection.json'],
+  });
+  assert.throws(() => preflightKimiReinstall(installed, installed, candidate), /reinstall_directory_alias/);
+  assert.deepEqual(readFileSync(path.join(installed, 'agents/audit-reviewer.md')), readFileSync(path.join(prior, 'agents/audit-reviewer.md')));
+});
+
+test('reinstall preflight blocks managed edits even when the installed hash manifest was rebuilt', () => {
+  const { root, dir: prior } = plugin();
+  const installed = path.join(root, 'installed');
+  cpSync(prior, installed, { recursive: true });
+  const rolePath = 'agents/audit-reviewer.md';
+  const edited = readFileSync(path.join(prior, rolePath), 'utf8') + '\nKeep this managed-only user change.\n';
+  writeFileSync(path.join(installed, rolePath), edited);
+  assert.throws(() => preflightKimiReinstall(installed, prior, prior), /installed_bundle_drift.*audit-reviewer\.md/);
+  rehash(installed, rolePath, edited);
+  verifyKimiBundle(installed);
+  assert.throws(() => preflightKimiReinstall(installed, prior, prior), /installed_bundle_drift.*audit-reviewer\.md.*crewbee\.projection\.json/);
+  assert.equal(readFileSync(path.join(installed, rolePath), 'utf8'), edited);
+  cpSync(prior, installed, { recursive: true });
+  const provenancePath = path.join(installed, 'crewbee.projection.json');
+  const provenance = JSON.parse(readFileSync(provenancePath, 'utf8'));
+  provenance.teamVersion = 'unreviewed';
+  writeFileSync(provenancePath, JSON.stringify(provenance));
+  assert.throws(() => preflightKimiReinstall(installed, prior, prior), /installed_bundle_drift.*crewbee\.projection\.json/);
+});
 function pack(dir, out, injection) {
   const args = injection ? ['-c', `import runpy,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nm=runpy.run_path(sys.argv[1])\n${injection}\n`, packager, dir, out] : [packager, dir, out];
   const result = spawnSync(process.env.PYTHON ?? 'python', args, { encoding: 'utf8', windowsHide: true });

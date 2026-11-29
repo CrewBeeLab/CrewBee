@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stringify } from "yaml";
 import { z } from "zod";
@@ -38,7 +38,7 @@ const TOOL_MAP: Record<string, string[]> = {
   todowrite: ["TodoList"], task: ["Agent", "TaskList", "TaskOutput", "TaskStop", "WaitFor"],
 };
 const READ_ONLY = new Set(["Read", "Glob", "Grep", "ReadMediaFile"]);
-const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 function fail(code: string, message: string): never { throw new Error(`${code}: ${message}`); }
 function toolNames(tool: string): string[] {
@@ -147,7 +147,7 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
   const pluginId = `crewbee-${team.manifest.id}`;
   files["kimi.plugin.json"] = json({ name: pluginId, version: ADAPTER_VERSION, description: `CrewBee ${team.manifest.name}; native Agent preview`, agents: "./agents/", commands: "./commands/" });
   files["commands/start.md"] = `---\ndescription: Explain how to start this CrewBee Team\n---\nThis command does not change the current session's bound agent. Tell the user to start a NEW terminal session with kimi --agent ${leader}. Once selected, the task is: $ARGUMENTS\n`;
-  files["README.md"] = `# ${team.manifest.name} — Kimi Code preview\n\nBaseline: Kimi Code CLI ${KIMI_BASELINE}; runtime acceptance pending.\n\nInstall this reviewed directory with /plugins install <directory>, then restart Kimi and run: kimi --agent ${leader}\n\nDo not use /new to keep Team selection: /new returns to the default main agent. Resume with kimi --session <id>, without --agent.\n\nEdit your source Team, export a new directory, compare provenance, then reinstall. Keep the prior archive for rollback. No user configuration was changed by export.\n\nSee crewbee.projection.json for diagnostics and canonical ids. Only the Leader delegates; members report to Owner. Read-only profiles restrict tool access, not filesystem visibility.\n`;
+  files["README.md"] = `# ${team.manifest.name} — Kimi Code preview\n\nBaseline: Kimi Code CLI ${KIMI_BASELINE}; model-driven collaboration acceptance pending.\n\nInstall this reviewed directory with /plugins install <directory>, then restart Kimi and run: kimi --agent ${leader}\n\nDo not use /new to keep Team selection: /new returns to the default main agent. Resume with kimi --session <id>, without --agent.\n\nKimi reinstallation replaces the managed copy, including edits made there. Keep an independent copy of the previous export. Edit your source Team, export a new directory, and use CrewBee's preflight-reinstall to check the installed directory against the previous export before reinstalling. If the copy has drifted, preserve it and reconcile user changes into the source Team first.\n\nSee crewbee.projection.json for diagnostics and canonical ids. Only the Leader delegates; members report to Owner. Read-only profiles restrict tool access, not filesystem visibility.\n`;
   // Sanitized semantic provenance: no private/local paths and no copied source documents.
   files["crewbee.projection.json"] = json({
     schemaVersion: 1, adapterVersion: ADAPTER_VERSION, hostBaseline: KIMI_BASELINE,
@@ -180,19 +180,27 @@ export function writeKimiBundle(bundle: KimiBundle, outputDir: string): void {
 }
 
 export function verifyKimiBundle(directory: string): void {
+  inspectKimiBundle(directory);
+}
+
+function inspectKimiBundle(directory: string): { teamId: string; fileSha256: Record<string, string> } {
   if (lstatSync(directory).isSymbolicLink()) fail("symlink_in_bundle", directory);
-  const provenancePath = path.join(directory, "crewbee.projection.json");
-  if (lstatSync(provenancePath).isSymbolicLink()) fail("symlink_in_bundle", "crewbee.projection.json");
+  const provenance = "crewbee.projection.json";
+  const provenancePath = path.join(directory, provenance);
+  const provenanceStat = lstatSync(provenancePath);
+  if (provenanceStat.isSymbolicLink()) fail("symlink_in_bundle", provenance);
+  if (!provenanceStat.isFile()) fail("not_a_bundle_file", provenance);
+  const provenanceBytes = readFileSync(provenancePath);
   const manifest = z.object({
     schemaVersion: z.literal(1), teamId: id, adapterVersion: z.string().min(1), leader: id,
     agents: z.array(z.object({ id })).min(1),
     fileSha256: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)),
-  }).parse(JSON.parse(readFileSync(provenancePath, "utf8")));
+  }).parse(JSON.parse(provenanceBytes.toString("utf8")));
   const agentIds = manifest.agents.map((agent) => agent.id);
   if (new Set(agentIds).size !== agentIds.length || !agentIds.includes(manifest.leader)) fail("invalid_bundle_identity", "Agent ids must be unique and include the Leader.");
   const allowed = new Set(["kimi.plugin.json", "README.md", "commands/start.md", ...agentIds.map((name) => `agents/${name}.md`)]);
   if (Object.keys(manifest.fileSha256).length !== allowed.size || Object.keys(manifest.fileSha256).some((name) => !allowed.has(name))) fail("invalid_bundle_inventory", "Only declared Agent profiles and adapter-owned entry files may be packaged.");
-  const expected = new Set(["crewbee.projection.json", ...Object.keys(manifest.fileSha256)]);
+  const expected = new Set([provenance, ...Object.keys(manifest.fileSha256)]);
   function walk(root: string, prefix = ""): void {
     for (const entry of readdirSync(root)) {
       const relative = prefix + entry;
@@ -202,7 +210,8 @@ export function verifyKimiBundle(directory: string): void {
       if (stat.isDirectory()) walk(file, relative + "/");
       else {
         if (!expected.delete(relative)) fail("unexpected_file", relative);
-        if (relative !== "crewbee.projection.json" && hash(readFileSync(file, "utf8")) !== manifest.fileSha256[relative]) fail("modified_generated_file", relative);
+        if (!stat.isFile()) fail("not_a_bundle_file", relative);
+        if (relative !== provenance && hash(readFileSync(file)) !== manifest.fileSha256[relative]) fail("modified_generated_file", relative);
       }
     }
   }
@@ -210,4 +219,33 @@ export function verifyKimiBundle(directory: string): void {
   if (expected.size) fail("missing_bundle_file", [...expected].join(", "));
   z.object({ name: z.literal(`crewbee-${manifest.teamId}`), version: z.literal(manifest.adapterVersion), description: z.string(), agents: z.literal("./agents/"), commands: z.literal("./commands/") }).strict()
     .parse(JSON.parse(readFileSync(path.join(directory, "kimi.plugin.json"), "utf8")));
+  return { teamId: manifest.teamId, fileSha256: { ...manifest.fileSha256, [provenance]: hash(provenanceBytes) } };
+}
+
+/** Read-only comparison with a separately kept, known-good prior export. */
+export function preflightKimiReinstall(installedDir: string, priorDir: string, candidateDir: string): {
+  pluginId: string;
+  candidateChangedFiles: string[];
+} {
+  const installedPath = realpathSync(installedDir);
+  if ([priorDir, candidateDir].some((dir) => realpathSync(dir) === installedPath)) {
+    fail("reinstall_directory_alias", "Use an independently kept prior export and candidate; neither may point at the installed copy.");
+  }
+  const prior = inspectKimiBundle(priorDir);
+  const candidate = inspectKimiBundle(candidateDir);
+  if (prior.teamId !== candidate.teamId) fail("reinstall_team_mismatch", "The candidate must have the same Team id as the prior export.");
+
+  let installed: ReturnType<typeof inspectKimiBundle>;
+  try {
+    installed = inspectKimiBundle(installedDir);
+  } catch (error) {
+    fail("installed_bundle_drift", `Preserve the installed copy before reinstalling. ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (installed.teamId !== prior.teamId) fail("reinstall_team_mismatch", "The installed copy must have the same Team id as the prior export.");
+
+  const differentFiles = (other: typeof prior) => [...new Set([...Object.keys(prior.fileSha256), ...Object.keys(other.fileSha256)])]
+    .filter((file) => prior.fileSha256[file] !== other.fileSha256[file]).sort();
+  const drift = differentFiles(installed);
+  if (drift.length) fail("installed_bundle_drift", `Preserve the installed copy before reinstalling. Changed since prior export: ${drift.join(", ")}.`);
+  return { pluginId: `crewbee-${prior.teamId}`, candidateChangedFiles: differentFiles(candidate) };
 }

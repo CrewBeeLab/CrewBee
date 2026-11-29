@@ -40,7 +40,7 @@ node <build>/cli.mjs verify --directory <new-existing-parent>/reviewed-plugin
 | 观察介入 | Desktop work bar / Agent-Subagent / 审批卡；Web task panel / 审批；CLI `/tasks` 和 steer | GUI 使用路径优先，但从具名 CLI 会话转到 GUI 后身份及权限是否保持仍待验收 |
 | 审查交付 | Owner 将结果交给独立 audit-reviewer，再核验检查结果 | Reviewer 只读工具可机械限制；“先审查再完成”仍是协作约定，不伪称运行时门禁 |
 | 续接 | `kimi --session <session-id>`，不加 `--agent` | 不在旧会话换 Team；`/new` 回默认 Agent |
-| 更新 | 修改源资产→新目录导出→比较 hashes/策略→用户重装→新进程 | `/plugins reload` 不会把原始目录更新复制到 managed 安装；旧会话快照不自动迁移 |
+| 更新 | 保留独立旧导出→在源资产合入定制→新目录导出→运行只读重装预检→用户重装→新会话 | 官方本地重装会替换 managed copy。预检发现改动时先保留托管副本，并把可迁移改动合入源资产。旧会话快照不自动迁移 |
 | 回滚/卸载 | 用户禁用/移除插件，按需重新安装上一个已审查目录 | 保留原始资产与包；移除原生安装记录不保证删除 managed 文件，不提供强制清理 |
 
 插件是用户级且优先级低于项目/extra/user Agent，运行前应检查是否有同名 Agent。生成器不读取所有用户目录，也不宣称排除了所有遮蔽。`commands/start.md` 只解释新会话入口，绝不把 slash command 注入提示当成切换主 Agent。
@@ -72,7 +72,15 @@ node <build>/cli.mjs verify --directory <new-existing-parent>/reviewed-plugin
 
 **唯一 Team 编辑源**是用户自行选择并持有的 CrewBee manifest、policy、Agent Profiles 及显式宿主 bindings；普通用户可以通过助手编辑，存储格式不要求其手工编写。原生全局指令、模型/权限 UI 属于宿主设置，和 Team 源并列，不能暗中互相覆盖。
 
-目前只有 `源资产 → 生成插件目录 → 宿主 managed copy` 的单向链路。没有实现反向 parser/自动导入/三方合并；也未查到官方 CrewBee 双向协议。官方会话 ZIP 导出不参与同步。现有 `fileSha256` 只核验给定生成目录，**不会自动检测宿主 managed copy 的改动或 native GUI 设置漂移**。
+目前的编辑路径是 `源资产 → 生成插件目录 → 宿主 managed copy`。没有实现反向 parser、自动导入或三方合并，也未查到官方 CrewBee 双向协议。官方会话 ZIP 导出不参与同步。`preflight-reinstall` 可以显式核对 managed copy，GUI 设置和同名角色的冲突仍需单独检查。
+
+对于已安装的 Team，保留单独的上一次导出，然后用三个明确目录做只读比较。`--installed-dir` 填 Kimi 公布的托管目录（如 `$KIMI_CODE_HOME/plugins/managed/crewbee-audit-team`）。`--prior-dir` 填实际用于上次安装的独立导出，`--candidate-dir` 填重新导出的候选。三个投影需属于同一 Team。
+
+```sh
+node <build>/cli.mjs preflight-reinstall --installed-dir <kimi-managed-directory> --prior-dir <previous-reviewed-export> --candidate-dir <new-reviewed-export>
+```
+
+退出 `0` 表示托管副本与旧导出逐文件匹配，输出列出新候选的变更文件。退出 `1` 时保留当前托管副本、旧导出和源码，审核差异、把定制合回源码之后再处理安装。预检不调用 Kimi、不替用户重装；检查后至原生重装之间若目录变化，需要重新跑检查。已实测的重装以相同插件 ID、不同 Team source version 完成，Kimi 清单中的 adapter version 始终为 `0.1.0-preview.1`。
 
 定制保护规则（用户流程约束，尚非自动同步功能）：
 
