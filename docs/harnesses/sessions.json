@@ -263,11 +263,49 @@
           "fixtureBytesUnchanged": true,
           "unauthorizedToolExecutions": 0,
           "remaining": [
-            "Standalone crewbee_message path",
+            "Additional crewbee_message paths, delivery and recovery cases beyond the one verified sibling edge",
             "User intervention, cancellation and recovery",
             "Other host versions or models",
             "GUI Team editing and source writeback",
             "Production upgrade, atomic migration, remote distribution and G6 value"
+          ],
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24"
+        },
+        "directMessageAcceptance": {
+          "date": "2026-11-30",
+          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+          "hostVersion": "0.2.3-alpha.3",
+          "packageVersion": "0.1.0-preview.1",
+          "archiveSha256": "da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad",
+          "directProjectionDigest": "91665f55910720a00d8742573f548463749dab3e74f705d00241249359249414",
+          "defaultOwnerDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+          "provider": "deepseek-account",
+          "model": "deepseek-flash",
+          "edge": [
+            "research-preview-researcher",
+            "research-preview-executor"
+          ],
+          "outcome": "PASS for one direct sibling edge with same-process cold resume",
+          "senderCallAndResultSeq": [
+            15,
+            16
+          ],
+          "receiverInboxInputAckAndCompletionSeq": [
+            18,
+            22,
+            24,
+            26
+          ],
+          "sameMessageId": true,
+          "source": "agent-message",
+          "modelStreams": 4,
+          "additionalModelRequestsForEvidence": 0,
+          "initialProbeLimitation": "Cold-resume notification woke a Leader turn. The probe blocked its inference; durable records verified delivery and receipt without replay.",
+          "fixtureBytesUnchanged": true,
+          "remaining": [
+            "Active receiver and other edges",
+            "Owner rejection and retries",
+            "Process-restart recovery and notification policy"
           ],
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24"
         }
@@ -337,6 +375,23 @@
           "modelRequests": 0,
           "limitedValidation": true,
           "evidence": "https://github.com/CrewBeeLab/CrewBee/blob/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376/docs/harnesses/kimi-code/status.md"
+        },
+        "modelAcceptance": {
+          "date": "2026-11-30",
+          "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+          "hostVersion": "2.8.1",
+          "model": "kimi-code/kimi-for-coding",
+          "outcome": "BLOCKED by provider account entitlement",
+          "submittedTasks": 1,
+          "failureCode": "provider.auth_error",
+          "completedChildRoles": [],
+          "handoff": "Not run",
+          "independentReview": "Not run",
+          "fixtureBytesUnchanged": true,
+          "remaining": [
+            "Use an entitled Kimi Code account in the isolated profile before another attempt",
+            "Actual member execution, handoff and review"
+          ]
         }
       }
     },
