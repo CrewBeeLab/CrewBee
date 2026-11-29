@@ -34,6 +34,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
@@ -47,6 +50,7 @@ jobs:
       - name: Build and verify the npm archive
         id: pack
         run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           build_dir="$(node -p 'require("./.artifacts/harnesses/deepseek-harness/latest.json").package')"
           pack_dir="${build_dir%/package}/pack-preview"
           mkdir -p "$pack_dir/unpacked"
@@ -54,6 +58,7 @@ jobs:
           filename="$(node -p 'require(process.argv[1])[0].filename' "$pack_dir/pack-result.json")"
           tar -xzf "$pack_dir/$filename" -C "$pack_dir/unpacked"
           node scripts/harnesses/deepseek-harness/verify-pack.mjs "$pack_dir"
+          node scripts/harnesses/deepseek-harness/record-release-provenance.mjs "$pack_dir"
           echo "directory=$pack_dir" >> "$GITHUB_OUTPUT"
           echo "archive=$pack_dir/$filename" >> "$GITHUB_OUTPUT"
       - name: Install with the pinned host and verify four native presets
@@ -66,10 +71,11 @@ jobs:
           node scripts/harnesses/deepseek-harness/smoke-release.mjs "$host_dir/node_modules/@deepseek-ai/dsh/lib/bin.js" "$PREVIEW_ARCHIVE"
       - uses: actions/upload-artifact@v4
         with:
-          name: crewbee-deepseek-preview-${{ github.sha }}
+          name: crewbee-deepseek-preview-${{ github.event_name }}-${{ github.sha }}
           path: |
             ${{ steps.pack.outputs.archive }}
             ${{ steps.pack.outputs.directory }}/verification.json
             ${{ steps.pack.outputs.directory }}/native-verification.json
+            ${{ steps.pack.outputs.directory }}/build-provenance.json
           if-no-files-found: error
           retention-days: 14

@@ -6,8 +6,8 @@
 
 1. PR #24 依赖的公共 loader 已通过 #12 合入 `main`。检查 PR 只包含本宿主改动、通用 CI 和 **DeepSeek Harness preview** 检查均通过，并由维护者审阅。
 2. 候选 CI 检查 TypeScript、契约、自审回归和隔离打包。归档清单用构建输出与解包实物交叉核对，校验逐文件 SHA256、归档 SHA512 SRI、包名和 preview channel。解包后执行独立 Team 创建和投影，核对四角色及 Team digest。
-3. 同一归档通过固定版本的 DSH 官方 CLI 安装进全新 Web profile。真实宿主校验归档来源、pnpm lock SRI、健康启用的 bundle、四个空会话 preset、逐角色系统提示、精确工具集合及禁止工具守卫。CI 无需模型登录。检查成功后上传 tarball、`verification.json`、`native-verification.json`，artifact 名带精确 Git SHA。
-4. 实际合入后采用对应 `main` 提交的 CI artifact，并核对 `verification.json` 的 SHA256 和 SRI。PR artifact 用于评审。无产物或步骤失效时，从该提交重新按相同流程生成并校验。
+3. 同一归档通过固定版本的 DSH 官方 CLI 安装进全新 Web profile。真实宿主校验归档来源、pnpm lock SRI、健康启用的 bundle、四个空会话 preset、逐角色系统提示、精确工具集合及禁止工具守卫。CI 无需模型登录。检查成功后上传 tarball、`verification.json`、`native-verification.json` 和 `build-provenance.json`。后者记录实际构建的 commit、tree、触发事件、归档 SHA256 和 PR 的 base/head。
+4. 实际合入后采用对应 `main` 提交的 `crewbee-deepseek-preview-push-<sha>` artifact。核对 provenance 的 `refs/heads/main`、提交和归档 SHA256，再核对 `verification.json` 的 SHA256 和 SRI。`pull_request` artifact 用于评审，可从其 provenance 确认实际测试的 base。无产物或步骤失效时，从合入提交重新按相同流程生成并校验。
 
 ## 授权发布后的维护者操作
 
