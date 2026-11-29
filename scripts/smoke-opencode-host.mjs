@@ -18,7 +18,7 @@ mkdirSync(configRoot);
 const packageRoot = process.cwd();
 const config = major === 1
   ? { plugin: [pathToFileURL(path.join(packageRoot, "dist", "opencode-plugin.mjs")).href] }
-  : { plugins: [{ package: `file:${packageRoot.replaceAll("\\", "/")}` }] };
+  : { plugins: [{ package: pathToFileURL(packageRoot).href }] };
 writeFileSync(path.join(configRoot, "opencode.json"), JSON.stringify(config));
 const env = {
   ...process.env,
