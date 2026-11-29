@@ -1,22 +1,24 @@
 # CrewBee 多 Harness 适配控制与跟进
 
-> 更新日期：2026-11-29（Asia/Shanghai）。本页是任务控制入口，不是产品支持清单。
+> 更新日期：2026-11-30（Asia/Shanghai）。本页记录适配进度、证据和下一步。
 > 汇总依据：13 个负责 session 的分项文档、线程进展快照及当前文件清单。宿主测试结果为负责人记录；主 session 本轮亲自执行的公共测试在第 0 节单列。
 > 原生能力的依据是分项调研中的官方文档/固定源码；实现、GUI、真实运行与发布证据分别记录。本次已纳入最新 UI 补充，变化与剩余验证项见第 7 节。
 > 任务原则见 [协作约定](README.md)；负责人 session ID 与项目归属见 [sessions.json](sessions.json)。本文为手工维护快照，不是自动监控页面。
 
-## 0. 最新验证结果与执行收敛（2026-11-29）
+## 0. 最新验证结果与执行收敛（2026-11-30）
 
 ### DeepSeek 与 Kimi 隔离模型验收
 
-两平台用同一条合成资料只读任务。检查成员分别核对保留期与负责人清单，Leader 收齐两份结果后交给独立 Reviewer，Reviewer 重新读取原资料并逐项审查。以原生会话或任务 ID、各角色的读取记录、交接内容与审查输出为证据。检查三份输入的前后哈希，记录成员运行时间是否重叠。正式任务等待对应隔离环境的用户认证和模型就绪。
+两平台采用同一条合成资料只读任务。检查成员分别核对保留期与负责人清单，Leader 收齐结果后交给独立 Reviewer，Reviewer 重读源文件并逐项审查。以下进度以原生会话、读取记录、交接内容、审查结果与输入哈希为依据。
 
-| 平台 | 准备结果 | 用户最小步骤 |
+| 平台 | 实际状态 | 用户最小步骤 |
 | --- | --- | --- |
-| [DeepSeek #24](https://github.com/CrewBeeLab/CrewBee/pull/24) | 官方 DSH 0.2.3-alpha.3 在隔离 profile 安装候选，核对 23 个文件、四个 preset 和默认 Leader。启动检查验证读取限于三份合成文件，模型流计数为 0。 | 运行本机隔离启动器，在自己的浏览器完成 DeepSeek Account 授权，在空白 Leader 会话选择 DeepSeek-V4.1-Flash。关闭专用设置进程后回报平台已就绪。 |
-| [Kimi #15](https://github.com/CrewBeeLab/CrewBee/pull/15) | 官方 Kimi Code 2.8.1 在隔离配置安装只读 Team，核对托管的 8 个文件。另一个隔离根验证四角色空会话绑定。三个成员只获 Read、Glob、Grep，Leader 保留委派与任务控制。模型请求为 0。 | 运行本机隔离启动器并经官方设备授权登录。默认模型检查显示 READY 后回报平台已就绪。如需另选，使用终端列出的模型标识。 |
+| [DeepSeek #24](https://github.com/CrewBeeLab/CrewBee/pull/24) | **固定只读用例的 G3 通过（2026-11-29）**。Windows 隔离 Web profile，DSH 0.2.3-alpha.3，`deepseek-account / deepseek-flash`，`2372199` 的本地修复包 `0.1.0-preview.1`。 | 此用例已完成，无需再次登录、选模型或运行任务。 |
+| [Kimi #15](https://github.com/CrewBeeLab/CrewBee/pull/15) | Kimi Code 2.8.1 在隔离配置安装只读 Team，8 个托管文件核对通过。另一个隔离根已验证四角色空会话绑定，正式模型协作尚无验收结果。 | 运行本机隔离启动器，按官方设备授权登录。默认模型显示 READY 后回复“Kimi 已就绪”。如需另选，使用终端列出的模型标识。 |
 
-两套工作区均已和同一组输入做字节哈希比对。登录入口和指令保存在本机验收目录，凭据及原始会话记录留在隔离环境。浏览器仅用于用户本人认证和 DeepSeek 模型选择。模型可用性和实际协作结果等待本轮实测。
+DeepSeek 的 Researcher 和 Executor 在不同原生会话中分别读取规则及负责的清单，均完成，执行区间重叠 **2,202 ms**。Leader 第三次成功委派时把两份发现和引用交给 Reviewer，Reviewer 首轮输入确认收到。Reviewer 独立重读三份文件，确认 `catalog-alpha` 的 35 天保留期超过 30 天上限，且 `catalog-beta` 缺负责人。一次 `glob` 请求被读取限制拒绝，三份输入哈希未变，进程和端口已关闭。共提交 1 次任务，记录 17 次模型流，本次补核和同步产生 0 次额外模型调用。[脱敏原生事件证据](https://github.com/CrewBeeLab/CrewBee/pull/24)
+
+DeepSeek 仍为 **C 有限验证预览**。结果交接走原生委派参数，独立 `crewbee_message` 路径、用户介入、取消与恢复、其他模型或宿主版本、GUI Team 定制、源资产回写、生产更新和原子迁移、远端分发与 G6 维护收益仍待验证。登录入口和指令仍保存在本机验收目录。
 
 GUI 验收暂缓。DeepSeek #24 和 Kimi #15 继续保持开放草稿与原目标分支。Codex 本机接入与验收继续暂停。
 
@@ -144,7 +146,7 @@ GUI 验收暂缓。DeepSeek #24 和 Kimi #15 继续保持开放草稿与原目�
 | Harness | 当前试用条件/完成度 | 剩余阻塞 | 用户最小步骤 |
 | --- | --- | --- | --- |
 | OpenCode | 既有版本可试用；2.4.1 加载/重载与限定升级回滚通过；新增 Ubuntu CI 三版本无模型加载通过 | 本轮模型协作缺隔离 provider/model 配置；GUI、跨平台完整兼容及自动升级未验收 | 提供实际可用的 provider/model 名称；负责人准备匹配实验根后，用户按下方步骤自行认证。无需密钥进入聊天 |
-| DeepSeek Harness | 可安排受控工程试用。本地包原生安装、四角色提示与工具、定制重放及冷启动通过 | 模型协作、GUI、源回写、自动合并定制与原子升级待验收 | 后续模型试用先选定隔离配置中的可用模型。GUI 验收另行安排 |
+| DeepSeek Harness | 固定环境可受控试用。本地原生安装、四角色配置、定制重放与冷启动通过，三文件只读任务的真实并行、交接和独立审查通过 | 独立消息、介入/取消/恢复、GUI、源回写、原子升级与收益比较待验收 | 已通过的固定用例无需操作。其他模型或 GUI 另行安排 |
 | Codex | **暂停本机接入与验收**；历史发现和离线实现保留 | 用户明确暂停；并行、角色执行、GUI 等尚未验收 | **无需操作，不登录、不运行旧 resume 命令。** 仅保留项目内开发；恢复须新的明确安排 |
 | Claude Code | 本地候选、正文校验、Hook 与归档检查通过；尚非宿主内可用证明 | 缺完整官方 CLI；原生 validate/发现、模型、GUI 未验证 | 如已有完整官方 2.1.332 Windows x64 客户端，告知本地路径即可；其他版本先核对。当前无需登录或立即下载 |
 | CodeBuddy Code | 当前 preview.3 在官方 CLI 2.187.0 原生发现和 reload 通过，计数为四个角色 | Leader 实际绑定、保存契约、单一编辑源及真实协作待验证。Web 任务目录只列内置 Agent | 若推进会话验收，另行安排在隔离实例认证后检查空会话身份。Web UI/Mods/CD 暂缓 |
@@ -160,7 +162,7 @@ GUI 验收暂缓。DeepSeek #24 和 Kimi #15 继续保持开放草稿与原目�
 需要继续时，操作顺序如下：
 
 1. **OpenCode：**先给出 provider/model 名称。负责人准备匹配隔离根；用户在新终端应用该根 manual-environment.json，进入实验 project，使用官方认证入口完成 provider 配置。就绪后才执行一次有界任务。示例模型尚未证实可用，不能直接盲跑；详见 [模型配置与运行步骤](https://github.com/CrewBeeLab/CrewBee/blob/harness/opencode/docs/harnesses/opencode/g3-provider-runbook.md)。
-2. **DeepSeek：**先选定可用模型；负责人复用已有环境并给出专用 profile 的准确启动/配置入口，用户再自行认证。GUI 定制另约操作时间；不重做已通过的 API 保存/升级实验，详见 [当前证据与待办](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md)。
+2. **DeepSeek：**固定模型的只读协作用例已经完成。若要验证其他模型，才在对应隔离 profile 选模型并按需认证。GUI 定制另约时间。[原生协作证据](https://github.com/CrewBeeLab/CrewBee/pull/24)
 3. **Claude Code：**已有完整客户端时只提供文件路径；负责人核对固定版本、完整性后再进行无凭据接入验证。登录属于后续步骤，详见 [客户端前置条件](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md)。
 4. **Copilot：**先约桌面时间，核对新实例采用独立 user-data、extensions、shared-data，且没有继承非实验记录；通过后只信任测试文件夹并登录现有账户，不开启 Settings Sync。旧实例不登录，详见 [隔离核查与手动步骤](https://github.com/CrewBeeLab/CrewBee/blob/harness/copilot-cli/docs/harnesses/copilot-cli/isolation-followup.md)。
 
@@ -317,7 +319,7 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 | [Codex](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 历史 CLI 0.146.0；仅保留项目内开发 | **暂停本机接入与验收**；IDE/云端后置 | 不构建、打包、安装、host-probe/resume、登录预检或模型/GUI 验收；不要求用户动作。旧计划不作为恢复依据。 |
 | [Claude Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | CLI 实验目标 2.1.319；非已测最低版本 | CLI：有限验证；Desktop/IDE/云端运行适配：后续阶段 | 先在固定 CLI 上做 plugin validate/发现检查，再用相同任务比较原生 Agent 与 CrewBee 插件；验证并行、消息、审查、取消及越界拦截。 |
 | [WorkBuddy](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 桌面专家团；本机进程 5.12.1，非兼容承诺 | 专家团：有限验证 | 验证现有自定义 Team 能否通过官方入口导入或准确创建、保存、选用和更新；检查可导出结果及未知字段保留，再考虑真实协作。 |
-| [DeepSeek Harness](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | Web/CLI；固定源码 841f76d…；0.2.3-alpha.3 | 原生插件/profile API：有限验证；Desktop/SDK/ACP：后续阶段 | profile 保存/重启、完整新 revision 升级/冲突/回滚、本地包名解析及修复候选打包完成。下一关为真实模型/GUI 和源资产往返，不重复环境获取。 |
+| [DeepSeek Harness](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | Web/CLI；固定源码 841f76d…；0.2.3-alpha.3 | 原生插件/profile API 与固定只读协作：有限验证。Desktop/SDK/ACP 后续阶段 | 本地安装、定制重放和冷启动通过。固定模型的并行、交接与独立审查通过。待验独立消息、介入/恢复、GUI 和源资产往返。 |
 | [Kimi Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) | CLI 2.8.1；Desktop 1.5.1 UI 单独调研 | CLI：有限验证；Desktop/VS Code/Web：后续阶段 | 取得完整固定版本 CLI 后确认加载/角色选择/同名遮蔽，再验证原生后台协作；Desktop 原生管理与保存往返只做调研，不外推 CLI 结果。 |
 | [Qwen Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) | CLI/Web Shell v0.29.0 研究基线 | CLI/Web Shell GUI 候选：有限验证；Desktop 安装版/IDE/云端：后续阶段 | 按已查源码在隔离 Web Shell 验证可编辑来源、保存与 reload，再试“源 Team→原生角色/Squad→单字段定制→保留源信息”。取得宿主后做 CLI 加载与消息实验。 |
 | [CodeBuddy Code](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) | Windows CLI/HTTP 2.187.0 | CLI 插件：有限验证；Web UI/Mods/CD：暂缓 | 已确认普通角色重启刷新；候选明确插件/子角色范围及未验证项。待官方主角色绑定与单一编辑源契约，再恢复 UI 方向，不靠副本或私有接口绕过。 |
@@ -365,7 +367,7 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 | [Codex 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/status.md) | 暂停前历史 12/12、resume 7/7、strictBody 10/10 及隔离类型/构建保留 | 历史发现通过，执行未取得成员结果；当前暂停本机接入与验收，不再把登录列作用户待办 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codex/docs/harnesses/codex/release.md)：未发布；本机构建/打包/安装当前暂停；远端通用 CI 9 项通过，无独占 CI/CD |
 | [Claude Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/status.md) | 历史 11 项沿用；本轮 6 项相关回归、类型/语法检查，新包离线 smoke，13 处直接子进程隐藏审计 | CLI 完整包未取得；新候选 realHostVerified=false，原生 validate/执行未测 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/claude-code/docs/harnesses/claude-code/release.md)：package-Dxt25O 新本地 preview.1 tgz，以 SHA256 区分旧包；Ubuntu/Windows 专用离线 CI 已通过；候选发布工作流未运行，无发布 |
 | [WorkBuddy 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/status.md) | 14 项；类型、ZIP、负向预检 | 仅安装/进程元数据；未完成 UI 或包加载 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/workbuddy/docs/harnesses/workbuddy/release.md)：本地 ZIP，publishable=false；无本宿主独占工作流 |
-| [DeepSeek Harness 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | 最终 12/12 契约、typecheck/build；strictBody 与两项 native schema 修复 | profile API 保存/重启及限定 G5 五阶段通过；本地包名解析通过；模型/GUI 未测，最终 strictBody 包未重跑 native G5 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md)：最终 preview.1 重建包 23 文件逐项哈希及 init/project 通过；旧包仅历史，无发布/独占工作流 |
+| [DeepSeek Harness 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) | 历史 12/12 契约及 typecheck/build 通过。四角色空会话提示和工具已复核 | 本地安装与限定定制保留通过。固定模型只读 G3 通过，独立消息、介入和 GUI 待验。[原生事件证据](https://github.com/CrewBeeLab/CrewBee/pull/24) | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md)：修复归档 23 文件逐项核对，远端分发待验 |
 | [Kimi Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/status.md) | 21 项；CLI、ZIP、定制回读 | CLI 获取未完成，未加载；部分下载不是可用产物 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/docs/harnesses/kimi-code/release.md)：本地 ZIP；无本宿主独占工作流 |
 | [Qwen Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/status.md) | 14 项；类型、契约、归档 | 宿主下载未完成；未做真实加载/并行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/qwen-code/docs/harnesses/qwen-code/release.md)：Ubuntu/Windows 专用验证与候选打包 CI 已通过；候选发布工作流未运行 |
 | [CodeBuddy Code 状态](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/status.md) | 最终 10/10 契约、typecheck；两模式包 smoke；10 处直接子进程 windowsHide | preview.1 曾通过 manifest validate/插件发现及重载计数；项目角色重启读取 B；主角色缺失。preview.2 无新宿主/模型运行 | [分发记录](https://github.com/CrewBeeLab/CrewBee/blob/harness/codebuddy-code/docs/harnesses/codebuddy-code/release.md)：preview.2 两模式各 12 文件，支持边界已写入包与报告；Ubuntu/Windows × Node 20/24 专用 CI 已通过；Web UI/CD 暂缓 |
@@ -446,8 +448,8 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 - **宿主原生能力：** Cordis 插件、Agent presets、scope/tool guard、子 Agent activation、同树通信/恢复、共享任务板。Preset 卡片只读查看；Creator 对话创作；官方插件配置页有扩展机制。
 - **CrewBee 适配方案：** ESM Cordis bundle 注册 preset 和提示词，薄层调用原生启动、消息与中断；Owner 中转和显式直连按 Team 角色关系检查。UI 优先 Plugins/Creator，最小嵌入配置表单仅作后续验证候选。
 - **目标用户与增益：** 已有 CrewBee 资产跨宿主复用，保留 Team revision 与协作边界；原生已具备 Team/任务板/Creator，不应重复开发这些基础设施。
-- **主要缺口：** 开发者预览 API 可能变化；当前只接受受限工具语义，完整 Coding Team 未映射。已复用现有 Node 24.22.3 完成原生加载与可编辑 profile 保存，环境阻塞已解除。四角色逐条更新非原子事务，原生副本修改不等于 CrewBee 文档回写；模型行为、GUI、正式分发路径仍需验证。
-- **下一步：** 本轮完整新 revision 升级、显式冲突保留、冷启动及回滚已完成，最终候选已重建校验。下一阶段验证 GUI 与真实模型协作，并决定单一编辑源/显式回写契约；当前保留阻塞，不重复获取环境或把试验合并器扩成产品。
+- **主要缺口：** 开发者预览 API 可能变化，完整 Coding Team 未映射。原生加载、profile 保存与固定模型的只读协作已通过。逐条更新仍缺原子性，源回写、其他模型或宿主版本、GUI 和正式分发待验证。
+- **下一步：** 固定用例已验证并行、经委派交接和独立审查。后续独立验证 `crewbee_message`、介入、取消和恢复，再评估 GUI、编辑源契约与维护收益。[验收记录](https://github.com/CrewBeeLab/CrewBee/pull/24)
 - **继续/退出判据：** 真实原生 API 接线可靠，用户能识别 Leader/成员与源版本，保存不丢字段；真实并行/消息/恢复通过后再扩大投入。
 
 负责人：`deepseek-harness` session（ID 见 [线程索引](sessions.json)）。证据：[调研](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/research.md) · [设计/UI](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/design.md) · [协作](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/collaboration.md) · [状态与验证](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/status.md) · [打包发布](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/release.md) · [公共集成请求](https://github.com/CrewBeeLab/CrewBee/blob/harness/deepseek-harness/docs/harnesses/deepseek-harness/integration-requests.md)。
