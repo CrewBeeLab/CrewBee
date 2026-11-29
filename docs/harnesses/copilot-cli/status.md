@@ -117,3 +117,11 @@ upgrade-audit.mjs 是只读三快照比较器，CLI 有冲突返回 2；没有�
 新增边界测试 5/5、定向 Team 说明保留和受影响归档回读 2/2、本宿主 noEmit 类型检查及 diff --check 通过；没有重复全套旧验证或 G1–G6。公共正文冲突由主 session 修复，policy/runtime 未知字段静默丢弃另交共享请求。源文件保留不等于未知字段已被宿主应用。
 
 保持有限验证、草稿和现有阻塞；作者自审不是外部批准。无需用户登录，未操作桌面/模型，不合并或发布。提交和 PR 正文更新仅交付本次授权修复，自动 CI 以当前 head 的真实状态为准。
+
+## CLI 启动前检查（2026-11-29）
+
+以 PR #18 的 b892463 为起点。本机 PATH 没有 Copilot CLI，先前下载目录没有完整可执行文件。已查证 GitHub 文档中的用户与项目角色优先顺序、基于文件名的去重以及交互式 /agent 和 /env 入口。官方 SDK 文档列出会话级 Agent 列举接口，当前没有已验证宿主可运行该接口。参见 [CLI 命令参考](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-locations)、[插件优先级](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#loading-order-and-precedence) 和 [SDK 兼容表](https://docs.github.com/en/copilot/how-tos/copilot-sdk/troubleshooting/compatibility)。
+
+包内新增 `node PATH_TO_PACKAGE/launch.mjs --check`，从预定项目目录运行。它核对插件清单与合同标记、Leader/成员文件名和 hook 所需文件，检查 `COPILOT_HOME/agents`（未指定则为默认位置）及工作目录到 Git 根的标准 .github/agents 和 .claude/agents。检查只枚举竞争角色的文件名。`--execute` 启动前必须通过同一检查。清单和合同中的 sourceDigest 是生成来源标记，不对角色文件内容做加密验真。宿主最终选择、其他插件同名及实际 hook、消息、模型仍待验。
+
+执行 `node --test tests/harnesses/copilot-cli/launch-preflight.test.mjs`，4/4 通过。测试在独立工作目录与配置根生成一个当前候选，核对包内 --check 报告四个准确 ID、Leader 和 sourceDigest，阻断缺失 profile、错配清单，以及用户、Git 根和内层项目定义的遮蔽。未启动 Copilot 或 VS Code，未重跑既有套件。CLI 保持有限验证，G1 获得启动前证据，真实宿主发现仍待验证。用户目前无需操作。

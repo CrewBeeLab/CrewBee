@@ -51,7 +51,7 @@ CLI、VS Code 为有限验证；云端为后续阶段。2026-11-28 补充原生 
 1. 开发者从仓库执行 package.mjs，传 Team 源、绑定、预览版本。输出到全新隔离目录；不会写 ~/.copilot 或覆盖既有目录。
 2. 首先检查 `crewbee-contract.json`：Team ID/version、sourceDigest、formal leader、工具和委派目标、限制。包内 README 给出预览命令。
 3. 用包内 `launch.mjs "任务" "证据目录"` 看原生启动参数；加 `--execute` 才启动 CLI。启动器使用 `--plugin-dir`、`--agent`、`--fleet -i`，保留交互审批，不设置 allow-all。Windows 可用 `CREWBEE_COPILOT_EXECUTABLE` 指向原生 exe。
-4. 运行前检查 /agent 来源和同名冲突。个人/项目 Agent 优先级可能高于插件；启动器当前不能鉴别错误来源。只有确认正确入口、hook 加载及工具集后才做验收。
+4. 在目标工作目录运行包内 `launch.mjs --check`。它校验清单、合同、角色文件名和 hook 所需文件，按标准本地位置检查用户与项目的同名 Markdown 文件。`--execute` 在启动前运行同一检查，有冲突则停止。随后在 Copilot 确认 /agent 来源、hook 加载及工具集。启动器无法证明宿主最终选中哪个插件，也未覆盖已安装插件之间的同名或运行时新增来源。
 5. Leader 将两个独立调查交给 Explorer/Analyst；用原生 read_agent/list_agents 跟踪。用户在 /tasks 观察，必要时终止子任务；在主会话补充约束。保留初始 Leader，不在受 guard 约束的运行中切换入口。
 6. 第三个 Reviewer 收到两份结果，检查证据；Owner 交付事实、未验证项和审查结论。并行、消息和审查由原生任务证据证明。
 7. 想长期使用时可由用户运行 `copilot plugin install PATH`，在 /plugin 管理。普通安装不自动启用 CrewBee guard；guard 依赖启动器绑定环境。升级本地插件需重新安装新快照；回滚重新安装旧快照。卸载用原生 plugin uninstall。
