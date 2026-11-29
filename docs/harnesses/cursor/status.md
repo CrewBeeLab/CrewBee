@@ -131,3 +131,13 @@ G1–G6 历史结果不变：G1–G4/G6 **未验证**，G5 **受限**。必须�
 已在独立 `harness/cursor` 分支完成四项代码自审并修复加载失败拦截、投影身份/完整文件校验、路径祖先预检和候选归档边界，详见 [自审记录](self-review-2026-11-29.md)。本轮隔离类型检查、两入口编译和 10 项不同的新增/受影响用例通过；仅测试小型 fixture 归档，没有重跑完整候选、G1–G6 或 GUI。旧候选不含新修复。
 
 作者自审不等于外部批准；C 有限验证、原生环境待验证及云端暂缓不变。公共 strictBody 同名正文过滤由 #12 处理，未知 policy 字段映射问题仍为公共请求；不声称全字段无损加载。先前“未提交/推送”是历史记录，本分支已经授权 Git 交付并建立 Draft PR；当前仍禁止合并、自动合并和发布。
+
+## CLI 发现与 Skill 规范增量核查（2026-11-29）
+
+本轮在 `52ba27f` 上复查系统 PATH、官方 Windows 安装目录和 MSIX 登记，未找到 Cursor CLI，WSL 也未返回正在运行的发行版。Cursor 当前文档确认 Windows 原生 CLI、`--plugin-dir`、项目技能、`/plugin` 与 `Alt+Enter` Custom Mode。公开 CLI 参数未列出可在未登录状态下枚举已加载项目角色和插件组件的命令，ACP 文档将认证列在创建会话之前。安装脚本仅作文本核查，官方默认流程写用户 PATH 及安装目录。真实项目和插件发现仍待有可隔离的官方 CLI 后验证。
+
+已修复可复现的 Skill 元数据问题。57 字符 Team ID 原先生成 65 字符 Skill 名，超出公开规范。现在拒绝超过 56 字符的 Team ID。显示名使 Skill 描述超限时改用带 Team ID 和 Leader ID 的简短描述，完整显示名保留在正文。普通 Team 的入口和描述保持原样。
+
+隔离编译、Cursor 类型检查和 4 项定向用例通过。标准及 56 字符边界的实际 `.cursor-plugin/plugin.json` 均通过 Cursor 官方仓库固定提交 `5229aad` 下的 manifest JSON Schema。此结果覆盖静态格式，不计入 G1 真机发现。原生验收和 C 有限验证评级不变。
+
+来源：[CLI 安装](https://cursor.com/docs/cli/installation)、[CLI 参数](https://cursor.com/docs/cli/reference/parameters)、[CLI slash commands](https://cursor.com/docs/cli/reference/slash-commands)、[ACP](https://cursor.com/docs/cli/acp)、[Cursor Skills](https://cursor.com/docs/skills)、[Agent Skills 规范](https://agentskills.io/specification)、[固定版本 manifest schema](https://github.com/cursor/plugins/blob/5229aad76c37451561c5b81a9b5072ae1c549a5b/schemas/plugin.schema.json)。

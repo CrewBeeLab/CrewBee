@@ -186,3 +186,24 @@ test("self-review: failed package validation leaves no distributable archive", (
   assert.equal(existsSync(path.join(passed, "fixture.tgz")), true);
   assert.equal(existsSync(path.join(passed, "fixture.tgz.pending")), false);
 });
+
+
+test("Cursor Team entry respects Agent Skills name and description limits", () => {
+  const team = loadCursorTeam();
+  team.manifest.id = "a".repeat(56);
+  team.manifest.name = "extended-display-name-".repeat(50);
+  const expected = `crewbee-${team.manifest.id}`;
+  for (const layout of ["project", "plugin"]) {
+    const result = projectCursorTeam(team, { ...options, layout });
+    const prefix = layout === "project" ? ".cursor/" : "";
+    const skill = result.files[`${prefix}skills/${expected}/SKILL.md`];
+    const metadata = frontmatter(skill);
+    assert.equal(metadata.name, expected);
+    assert.equal(metadata.name.length, 64);
+    assert.ok(Array.from(metadata.description).length <= 1024);
+    assert.match(metadata.description, new RegExp(team.manifest.id));
+    assert.ok(skill.includes(team.manifest.name));
+  }
+  team.manifest.id += "a";
+  assert.throws(() => projectCursorTeam(team, options), /Team id must be at most 56 characters/);
+});

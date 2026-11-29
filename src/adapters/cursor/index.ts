@@ -62,6 +62,10 @@ export function projectCursorTeam(input: AgentTeamDefinition, rawOptions: Cursor
   if (!normalized.team) throw new Error(normalized.issues.map(x => x.message).join("; "));
   const team = normalized.team;
   id.parse(team.manifest.id);
+  const skillName = `crewbee-${team.manifest.id}`;
+  if (skillName.length > 64) {
+    throw new Error("Cursor Team id must be at most 56 characters so the crewbee- Skill name fits the 64-character limit.");
+  }
   // A source asset's declared version is distinct from the adapter package version.
   if (!team.manifest.version.trim()) throw new Error("Team version is required.");
   const issues = validateTeamDefinition(team);
@@ -113,8 +117,11 @@ export function projectCursorTeam(input: AgentTeamDefinition, rawOptions: Cursor
   if (options.constraintMode === "strict" && diagnostics.length) {
     throw new Error(`Strict Cursor projection refused unsupported guarantees: ${diagnostics.map(d => `${d.agentId ?? "team"}:${d.code}`).join(", ")}. Review diagnostics using an explicit advisory preview; do not use advisory for mandatory isolation.`);
   }
-  const skillName = `crewbee-${team.manifest.id}`;
-  files[`${prefix}skills/${skillName}/SKILL.md`] = markdown({ name: skillName, description: `Select ${team.manifest.name}; parent acts as ${team.manifest.leader.agentRef}.`, "disable-model-invocation": true }, `# ${team.manifest.name}\n\nAdvisory preview: Team restrictions beyond native readonly require human/host enforcement.\n\nYou are the parent Owner ${team.manifest.leader.agentRef}. Keep this contract active for this task. For a persistent team session select this skill as a Cursor Custom Mode.\n\n${ownerBody}`);
+  const description = `Select ${team.manifest.name}; parent acts as ${team.manifest.leader.agentRef}.`;
+  const skillDescription = Array.from(description).length <= 1024
+    ? description
+    : `Select Team ${team.manifest.id}; parent acts as ${team.manifest.leader.agentRef}.`;
+  files[`${prefix}skills/${skillName}/SKILL.md`] = markdown({ name: skillName, description: skillDescription, "disable-model-invocation": true }, `# ${team.manifest.name}\n\nAdvisory preview: Team restrictions beyond native readonly require human/host enforcement.\n\nYou are the parent Owner ${team.manifest.leader.agentRef}. Keep this contract active for this task. For a persistent team session select this skill as a Cursor Custom Mode.\n\n${ownerBody}`);
   if (options.layout === "plugin") files[".cursor-plugin/plugin.json"] = json({ name: `crewbee-${team.manifest.id}`, version: CURSOR_ADAPTER_VERSION, description: `Experimental native Cursor projection of ${team.manifest.name}`, author: { name: "CrewBeeLab" }, license: "MIT", agents: "./agents/", skills: "./skills/" });
   // Omit documentation paths from the portable snapshot; input must be reviewed before external distribution.
   const source = { manifest: team.manifest, policy: team.policy, agents: team.agents, modelConfigOverride: team.modelConfigOverride };
