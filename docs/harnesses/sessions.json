@@ -178,30 +178,34 @@
       "threadId": "01a222b4-1358-7192-b0df-a20ec1b148cb",
       "hostId": "local",
       "branch": "harness/deepseek-harness",
-      "commit": "23721993650dfa2c29c832c9d399a880da55597b",
+      "commit": "2f7cf932dff44474e8ee0145442569b463ade070",
       "pushed": true,
       "pullRequest": {
         "number": 24,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/24",
         "state": "OPEN",
         "isDraft": true,
-        "baseRefName": "harness/shared",
+        "baseRefName": "main",
         "headRefName": "harness/deepseek-harness",
-        "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+        "headRefOid": "2f7cf932dff44474e8ee0145442569b463ade070",
         "dependencyPr": 12,
         "ciReview": {
-          "checkedAt": "2026-11-29T19:03:50+08:00",
-          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+          "checkedAt": "2026-11-30T12:52:33+08:00",
+          "headRefOid": "2f7cf932dff44474e8ee0145442569b463ade070",
           "checkCounts": {
-            "SUCCESS": 9
+            "SUCCESS": 13,
+            "SKIPPED": 2
           },
           "workflowRuns": [
-            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46255196901"
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292597",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292614",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292525"
           ],
           "reviewCount": 0,
           "commentCount": 0,
           "reviewDecision": "NO_REVIEW",
-          "scope": "GitHub Actions on the current draft head. Native validation is recorded separately."
+          "scope": "GitHub Actions on PR synthetic merge 971b5fc against main at 268a8f7. Preview artifact and native checks are recorded separately."
         },
         "selfReview": {
           "date": "2026-11-29",
@@ -308,6 +312,40 @@
             "Process-restart recovery and notification policy"
           ],
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24"
+        },
+        "previewCandidate": {
+          "date": "2026-11-30",
+          "headRefOid": "2f7cf932dff44474e8ee0145442569b463ade070",
+          "baseRefOid": "268a8f7a709b6c33fc9e8133a71cda36bc3a12cd",
+          "syntheticMergeCommit": "971b5fcaa10dbcfed80b52af677debfd1aa90bc8",
+          "syntheticMergeTree": "cbeacd081315c7d9c02cabf16ec874695eec274e",
+          "mergeability": "MERGEABLE",
+          "mergeStateStatus": "CLEAN",
+          "autoMergeEnabled": false,
+          "package": "crewbee-deepseek-harness@0.1.0-preview.1",
+          "npmChannel": "preview",
+          "archiveSha256": "f6f3083b5b26b708a1c5ca456149677590a3b56f2193397847c63d745558d116",
+          "archiveSRI": "sha512-yIukPUpdl/Wp8jTPjzxvXq8e72DZFrk8swxImJgb31FT3wIAjGyvU2IYZPQT2h/1ojO2rPtKlViiL2ghMll/Wg==",
+          "archiveFiles": 23,
+          "nativeInstall": {
+            "hostVersion": "0.2.3-alpha.3",
+            "teamDigest": "39dde33bd7ad7cd9542505074cf510d93c8aeee1ec0ffefb58f6bf05fc0b5af1",
+            "matchedRolePromptsAndToolAllowlist": 4,
+            "modelStreams": 0
+          },
+          "targetedTests": {
+            "linuxCiPassed": 17,
+            "windowsLocalPassed": 16,
+            "windowsLocalSkippedForPermissions": 1
+          },
+          "ciUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603",
+          "artifactUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603/artifacts/15326679744",
+          "published": false,
+          "remaining": [
+            "PR review and approved merge",
+            "Main-commit candidate and npm publisher package permission",
+            "Post-publication registry integrity and official package-name install"
+          ]
         }
       }
     },

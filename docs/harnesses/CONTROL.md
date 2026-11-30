@@ -7,6 +7,16 @@
 
 ## 0. 最新验证结果与执行收敛（2026-11-30）
 
+### DeepSeek #24 只读预览候选（2026-11-30）
+
+[PR #24](https://github.com/CrewBeeLab/CrewBee/pull/24) 已改向 `main`，公共依赖 #12 已合入。最新 head 为 `2f7cf93`。核对时 GitHub 显示 **MERGEABLE / CLEAN**，PR 仍为开放草稿，自动合并关闭，等待审阅与合并授权。
+
+- 以 `main@268a8f7` 为基线的 GitHub 合成提交 `971b5fc` 通过 **13 项检查**，2 项发布条件检查跳过。DeepSeek 专用 Linux CI **17/17**，包含文件符号链接回归。Windows 本地核验 **16 项通过、1 项因权限跳过**。[专用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603)
+- 本次候选为 `crewbee-deepseek-harness@0.1.0-preview.1`。下载后复核了 23 个归档文件、SHA-256、SHA-512 SRI 和合成树来源。DSH 0.2.3-alpha.3 的官方 CLI 在全新无凭据 Web profile 中安装该归档，四角色的系统提示和精确工具列表匹配，模型流为 0。[PR 候选归档及证据](https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603/artifacts/15326679744)
+- 并行、独立审查和一条直连消息的模型证据对应此前验收的 `2372199` 归档。本次候选的 Team 摘要以 `39dde33b` 开头，模型协作未在这份归档重跑。支持范围维持 **C 有限验证，只读预览**。[模型验收记录](https://github.com/CrewBeeLab/CrewBee/pull/24)
+
+发布计划走 npm 的 `preview` 标签。获准合入后，取已合入 `main` 的对应提交所生成并验证的产物，再核验 npm 包发布权限并取得发布授权。发布后核对 registry 完整性，并在干净 profile 用正式包名安装。本轮未合并或发布。[发布门槛](https://github.com/CrewBeeLab/CrewBee/blob/2f7cf932dff44474e8ee0145442569b463ade070/docs/harnesses/deepseek-harness/release.md)
+
 ### DeepSeek 与 Kimi 隔离模型验收
 
 两平台采用同一条合成资料只读任务。检查成员分别核对保留期与负责人清单，Leader 收齐结果后交给独立 Reviewer，Reviewer 重读源文件并逐项审查。以下进度以原生会话、读取记录、交接内容、审查结果与输入哈希为依据。
@@ -24,7 +34,7 @@ DeepSeek 使用同一 Team 的临时 `direct` 投影单独验证 `crewbee_messag
 
 DeepSeek 保持 **C 有限验证预览**。用户介入、取消恢复、其他模型或宿主版本、GUI Team 定制、源资产回写、生产更新和原子迁移、远端分发及 G6 维护收益仍待验证。
 
-GUI 验收暂缓。DeepSeek #24 和 Kimi #15 继续保持开放草稿与原目标分支。Codex 本机接入与验收继续暂停。
+GUI 验收暂缓。DeepSeek #24 和 Kimi #15 均为开放草稿，分别以 `main` 和 `harness/shared` 为目标。Codex 本机接入与验收继续暂停。
 
 ### DeepSeek 与 Kimi 原生补验（2026-11-29）
 
@@ -38,10 +48,10 @@ GUI 验收暂缓。DeepSeek #24 和 Kimi #15 继续保持开放草稿与原目�
 **需要用户介入时的最小步骤**
 
 - **本地安装和定制保留**。已在隔离环境验证，无需登录。DeepSeek 更新前保留 profile 副本，对比新版默认再重放已知改动。Kimi 保留独立旧导出，先跑只读重装预检，发现差异时保存托管副本并把所需改动合回源 Team。
-- **模型协作**。在对应隔离 profile 选择一个已可用的模型。若宿主提示登录，由用户在该隔离实例自行完成。确认后只跑一次只读任务，核对真实成员执行、交接与独立审查。配置和凭据留在宿主。
+- **Kimi 模型协作**。继续验收时，在已准备的隔离 profile 登录有 Kimi Code 执行权限的账号，再选择可用模型。确认后只跑一次只读任务，核对成员执行、交接与独立审查。DeepSeek 的两个固定用例已完成。
 - **桌面验收**。如需验证 Web/桌面路径，指定客户端和操作时间。先打开已准备的隔离项目，核对角色身份与已保存的定制标记，再在原生入口可编辑的范围内修改一个字段，重新打开并核对。CLI 与 API 实验无法确认各客户端都提供跨角色的 Team 编辑表单。
 
-最新草稿提交为 DeepSeek `2372199` 和 Kimi `9e3493c`，通用 CI 各 **9/9 通过**。DeepSeek 定向回归 2/2 通过，Kimi 定向回归 3/3 通过。两项空会话验证的模型请求均为 0。两平台保留有限验证评级，远端包分发、真实协作、GUI 往返、自动合并定制与现有会话迁移均待验证。证据见 [DeepSeek 原生安装记录](https://github.com/CrewBeeLab/CrewBee/blob/23721993650dfa2c29c832c9d399a880da55597b/docs/harnesses/deepseek-harness/evidence/native-install-2026-11-29.json) 和 [Kimi 原生验收与重装预检](https://github.com/CrewBeeLab/CrewBee/blob/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376/docs/harnesses/kimi-code/status.md)。
+本轮原生补验对应 DeepSeek `2372199` 和 Kimi `9e3493c`，当时的通用 CI 各 **9/9 通过**。DeepSeek 定向回归 2/2 通过，Kimi 定向回归 3/3 通过，两项空会话验证均无模型请求。最新候选和实际模型协作状态见上方记录。[DeepSeek 原生安装记录](https://github.com/CrewBeeLab/CrewBee/blob/23721993650dfa2c29c832c9d399a880da55597b/docs/harnesses/deepseek-harness/evidence/native-install-2026-11-29.json) · [Kimi 原生验收与重装预检](https://github.com/CrewBeeLab/CrewBee/blob/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376/docs/harnesses/kimi-code/status.md)
 
 ### OpenCode 既有集成修复已合入 main（2026-11-29 17:55，Asia/Shanghai）
 
@@ -53,7 +63,7 @@ GUI 验收暂缓。DeepSeek #24 和 Kimi #15 继续保持开放草稿与原目�
 
 合并后的 `main` CI **9/9 通过**，发布检查因版本文件未变而跳过打 tag。[合并后 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791353) · [发布检查](https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791349)
 
-当前合入主分支的范围为公共依赖 #12 与 OpenCode #23。其余 12 个宿主 PR 保持开放草稿，目标分支仍为 `harness/shared`。Codex 本机接入与验收继续暂停。
+当前合入主分支的范围为公共依赖 #12 与 OpenCode #23。其余 12 个宿主 PR 保持开放草稿，DeepSeek #24 以 `main` 为目标，其余 11 个仍以 `harness/shared` 为目标。Codex 本机接入与验收继续暂停。
 
 ### 公共依赖已合入 main（2026-11-29 05:14，Asia/Shanghai）
 
@@ -226,7 +236,7 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 | Codex | [harness/codex](https://github.com/CrewBeeLab/CrewBee/tree/harness/codex) | [f6524ff](https://github.com/CrewBeeLab/CrewBee/commit/f6524ff78f02e751b0e5c62d78a7b57072ea4a70) | 24 | [#14](https://github.com/CrewBeeLab/CrewBee/pull/14) |
 | Claude Code | [harness/claude-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/claude-code) | [fc3f6b7](https://github.com/CrewBeeLab/CrewBee/commit/fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180) | 31 | [#16](https://github.com/CrewBeeLab/CrewBee/pull/16) |
 | WorkBuddy | [harness/workbuddy](https://github.com/CrewBeeLab/CrewBee/tree/harness/workbuddy) | [e4c4c2c](https://github.com/CrewBeeLab/CrewBee/commit/e4c4c2cc66b91530c049b999bed0d6e58edcd019) | 21 | [#13](https://github.com/CrewBeeLab/CrewBee/pull/13) |
-| DeepSeek Harness | [harness/deepseek-harness](https://github.com/CrewBeeLab/CrewBee/tree/harness/deepseek-harness) | [2372199](https://github.com/CrewBeeLab/CrewBee/commit/23721993650dfa2c29c832c9d399a880da55597b) | 30 | [#24](https://github.com/CrewBeeLab/CrewBee/pull/24) |
+| DeepSeek Harness | [harness/deepseek-harness](https://github.com/CrewBeeLab/CrewBee/tree/harness/deepseek-harness) | [2f7cf93](https://github.com/CrewBeeLab/CrewBee/commit/2f7cf932dff44474e8ee0145442569b463ade070) | 34 | [#24](https://github.com/CrewBeeLab/CrewBee/pull/24) |
 | Kimi Code | [harness/kimi-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/kimi-code) | [9e3493c](https://github.com/CrewBeeLab/CrewBee/commit/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376) | 24 | [#15](https://github.com/CrewBeeLab/CrewBee/pull/15) |
 | Qwen Code | [harness/qwen-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/qwen-code) | [9837146](https://github.com/CrewBeeLab/CrewBee/commit/9837146763596236d42dc0a2a5feb35591835a05) | 27 | [#21](https://github.com/CrewBeeLab/CrewBee/pull/21) |
 | CodeBuddy Code | [harness/codebuddy-code](https://github.com/CrewBeeLab/CrewBee/tree/harness/codebuddy-code) | [df2de34](https://github.com/CrewBeeLab/CrewBee/commit/df2de34f46a1b56ba74d13558359b2a829958108) | 57 | [#17](https://github.com/CrewBeeLab/CrewBee/pull/17) |
@@ -245,7 +255,7 @@ DeepSeek 的合理编辑源机制已成立，继续有限验证；CodeBuddy Web 
 
 - 公共依赖 [#12](https://github.com/CrewBeeLab/CrewBee/pull/12) 已通过 merge commit 从 `harness/shared` 合入 `main`，共 6 个公共加载与校验文件。
 - OpenCode [#23](https://github.com/CrewBeeLab/CrewBee/pull/23) 已调整目标分支并通过 merge commit 合入 `main`。
-- 其余 12 个宿主草稿 PR 以 `harness/shared` 为目标。每个 PR 的目标分支调整与合并另行安排。
+- DeepSeek #24 以 `main` 为目标，其余 11 个宿主草稿 PR 仍以 `harness/shared` 为目标。各 PR 的合并另行安排。
 - Codex [#14](https://github.com/CrewBeeLab/CrewBee/pull/14) 仅用于项目代码审阅；本机接入、构建、安装、登录预检、模型与 GUI 验收继续暂停，不要求用户登录。
 - 创建草稿 PR 时未新增代码提交或重复已有验证；随后自动触发的 GitHub Actions 已按下节单独核对。托管 CI 与宿主验收分开记录。
 
