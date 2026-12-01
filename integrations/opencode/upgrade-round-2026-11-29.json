@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "executedAt": "2026-11-28T16:13:52.266Z",
+  "hostVersion": "opencode v2.4.1",
+  "candidateSha256": "d5713315bda6a313995a4ad0bb0b59998fbe880df4c0003f090fd8573a59c149",
+  "binarySha256": "0b97effff1d429e75c14673015cd7d07984b4f112d9d5667fe3cc0efd743381f",
+  "modelRequest": false,
+  "automaticMerge": false,
+  "result": "real-host-explicit-upgrade-resolution-and-rollback-passed",
+  "phases": {
+    "base": {
+      "team": {
+        "id": "general-team",
+        "version": "1.0.0",
+        "name": "General Team"
+      },
+      "sourceTreeSha256": "3f918975430de7ed1c63447e4ebf5876dab529972a3f8df11525bb7145bb0b98",
+      "hostPromptSha256": {
+        "general-leader": "d8094caa87be5e23167274154068fcd76b0c7a060ad7fcf6239fb419ee839376",
+        "general-analyst": "79ea5751562237d51ad0b8d3cdb2a838705a8e8e851c2ae9c8f9eea69668ad29",
+        "general-editor": "887dc8dd0ffacaefe194f5f4be253ce4e088617c83ce5d807a70888c8b29cbee",
+        "general-operator": "2dde805f0c0af7f2316db10681899e1fc51c2c36d8ffb82a5f69ec94a868a07c",
+        "general-researcher": "8c53731ea2b30c23e7bf6291c9dc69064808471eb07b9bc1f0dda1ec98cd2e49",
+        "general-writer": "451f9c4447419d5001fcbcfb478572663a62495e04e18b32328e05197724a973"
+      },
+      "sourceManifestSha256": "b3ef8379a7ba77f85b18abea2d763428d51875960f6ef20e61fec46cd27a60fb",
+      "sourceRoleSha256": "c3a1c42b900f76fbc8507c5f8c6e2a677dcef7e338f079566228f98fd11afe65",
+      "sourcePolicySha256": "ee6f1c75225a944d91b4946edae39988ef7921e9584663fe29938136a887ea30"
+    },
+    "user": {
+      "team": {
+        "id": "general-team",
+        "version": "1.0.0",
+        "name": "General Team"
+      },
+      "sourceTreeSha256": "d2b67f2824a6ea7b4bf27020bb147be149392d3c9bee041a5094c991e814950c",
+      "hostPromptSha256": {
+        "general-leader": "71f7f3e91db0d8af35d005cc14bc9dc17fee362633570bcd753c018d4482b626",
+        "general-analyst": "b7e23734b1347bc811c29a3ac741e5f66a4baf188ea884225fa64b59cf3729cd",
+        "general-editor": "5512d5403d026e4a41a457edb99f690e500e17c190a2b5f786495e019112e597",
+        "general-operator": "09a69198100ad1384eee465d07b681397bc1152f197c3eb7489e1908b3e9994b",
+        "general-researcher": "cde048bd32cab67f2620be9df137c038202cd9d55465bfbb5cb6453cf1a901e0",
+        "general-writer": "b9a8f594d0dc90536b477d8186db505139000cc661dff88fa6807883d1f3442b"
+      },
+      "sourceManifestSha256": "61e9bb69b946b09f21f2ff7ad25eb281c21ecce7c0c6785bbcac11adc83cadaa",
+      "sourceRoleSha256": "fc73831862c38dbe2eed4338db6ae4124e1d716b9e4e28c001a6635639881d54",
+      "sourcePolicySha256": "3b1144d4569347d094c053076cf7b65bd8987475aee087028183504297d0a708"
+    },
+    "upstream": {
+      "team": {
+        "id": "general-team",
+        "version": "1.1.0",
+        "name": "General Team"
+      },
+      "sourceTreeSha256": "85983adfb05b353256cae94131e260f21bc03adf0dc5d564bebc0c312f0e9f2c",
+      "hostPromptSha256": {
+        "general-leader": "bde4d3bf36972327d73e4d73ac8c8418b66881471293be245ededd86ee9d914b",
+        "general-analyst": "6111ca955cc2b6d1f41b68a7de057aa8b3756d347b74520a915b7cb414f3db08",
+        "general-editor": "f2e8817cb39b29acfb340060334719e1dcfc8733ff0c72fbbd8187a6aa3e4cae",
+        "general-operator": "3375a7ba539a1dbdc95ddf688b07425466fbc8fd2878af2334eda60cba681b25",
+        "general-researcher": "2d722d1ed5981a104c86ac5f3063e83ed2562feb5e7241c6d7d825e111fcf874",
+        "general-writer": "a3591b127069e8f0b632c57e9fdd8150da568c8fecda1ecb6948226cc6fe916c"
+      },
+      "sourceManifestSha256": "ff7e12b6ec34574862ec43a55f85ea27642f54b24c956c410b97cc563daf2e31",
+      "sourceRoleSha256": "c1fffa0c06108edf20bba99a71de7d5e02cdba36025b44a7dc2a5dd2dfab2fa3",
+      "sourcePolicySha256": "388dcdfec75f5d096bfb513f9d67aaf10cec458b95eb31fd2177967d964f92e9"
+    },
+    "resolved": {
+      "team": {
+        "id": "general-team",
+        "version": "1.1.0",
+        "name": "General Team"
+      },
+      "sourceTreeSha256": "8f96731d3a27fa1bfd3a87bd3e725a16f66f051c0e109ee4443ad938ac397e0a",
+      "hostPromptSha256": {
+        "general-leader": "71f7f3e91db0d8af35d005cc14bc9dc17fee362633570bcd753c018d4482b626",
+        "general-analyst": "d441b4855fd9399a7c59552b376f03c88bab123ae58620627590698c9b759db3",
+        "general-editor": "5512d5403d026e4a41a457edb99f690e500e17c190a2b5f786495e019112e597",
+        "general-operator": "09a69198100ad1384eee465d07b681397bc1152f197c3eb7489e1908b3e9994b",
+        "general-researcher": "cde048bd32cab67f2620be9df137c038202cd9d55465bfbb5cb6453cf1a901e0",
+        "general-writer": "b9a8f594d0dc90536b477d8186db505139000cc661dff88fa6807883d1f3442b"
+      },
+      "sourceManifestSha256": "2869c441bc8da4841a7729fa0c23f8979f68c86f7bedfbc2a00475d0a7917a50",
+      "sourceRoleSha256": "fc73831862c38dbe2eed4338db6ae4124e1d716b9e4e28c001a6635639881d54",
+      "sourcePolicySha256": "3b1144d4569347d094c053076cf7b65bd8987475aee087028183504297d0a708"
+    },
+    "rollback": {
+      "team": {
+        "id": "general-team",
+        "version": "1.0.0",
+        "name": "General Team"
+      },
+      "sourceTreeSha256": "d2b67f2824a6ea7b4bf27020bb147be149392d3c9bee041a5094c991e814950c",
+      "hostPromptSha256": {
+        "general-leader": "71f7f3e91db0d8af35d005cc14bc9dc17fee362633570bcd753c018d4482b626",
+        "general-analyst": "b7e23734b1347bc811c29a3ac741e5f66a4baf188ea884225fa64b59cf3729cd",
+        "general-editor": "5512d5403d026e4a41a457edb99f690e500e17c190a2b5f786495e019112e597",
+        "general-operator": "09a69198100ad1384eee465d07b681397bc1152f197c3eb7489e1908b3e9994b",
+        "general-researcher": "cde048bd32cab67f2620be9df137c038202cd9d55465bfbb5cb6453cf1a901e0",
+        "general-writer": "b9a8f594d0dc90536b477d8186db505139000cc661dff88fa6807883d1f3442b"
+      },
+      "sourceManifestSha256": "61e9bb69b946b09f21f2ff7ad25eb281c21ecce7c0c6785bbcac11adc83cadaa",
+      "sourceRoleSha256": "fc73831862c38dbe2eed4338db6ae4124e1d716b9e4e28c001a6635639881d54",
+      "sourcePolicySha256": "3b1144d4569347d094c053076cf7b65bd8987475aee087028183504297d0a708"
+    }
+  },
+  "logs": [
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/summary.json",
+      "sha256": "4dbec6427380edf8f35e927e51b24160bd452e14b3753d3de36bf10056b8429d"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/resolution-plan.json",
+      "sha256": "038697c0e6fe93f16e9538bd4eb0864b5a3f546a9d8a46e7cc9f3853bf7e9d71"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/base.stdout.log",
+      "sha256": "36478dc388d4e1470db91721fc6e278027515eddd595fb7cad12a531fdf2fe1e"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/user.stdout.log",
+      "sha256": "2beff282b1301764e4141ece4782c273b793c9d5c7b33fe1ce411f0e8167812c"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/upstream.stdout.log",
+      "sha256": "7d9f22130888dba1273fb6b0b87af8613a75fbd7307ca4493a0d556573d827fc"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/resolved.stdout.log",
+      "sha256": "7c61510251cd18a23cda664edec1bf03f6a214877a03ec3d4b6ba48a0cf90f4b"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/upgrade-round-TU1UlO/rollback.stdout.log",
+      "sha256": "922ffbedfa15aca151a205fc870748ee452379263afdaab265e70cde4fbb73b4"
+    }
+  ],
+  "limits": [
+    "Fixed explicit conflict decisions, not a general or automatic product upgrader.",
+    "Unknown fields and comments are preserved in source bytes, not projected as host instructions.",
+    "Same plugin candidate throughout; tests Team 1.0.0 to 1.1.0 and rollback, not npm package upgrade.",
+    "No GUI, model request, live-session reload or provider credentials."
+  ]
+}
