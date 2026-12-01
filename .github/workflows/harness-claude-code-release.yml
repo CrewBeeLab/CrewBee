@@ -1,0 +1,60 @@
+name: harness-claude-code-release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish a reviewed preview GitHub Release (explicit approval required)
+      tag:
+        type: string
+        description: Existing harness-claude-code-vVERSION tag
+      evidence:
+        type: string
+        description: Committed real-host evidence JSON path (required to publish)
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - id: candidate
+        run: node scripts/harnesses/claude-code/release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-code-release-candidate
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            ${{ steps.candidate.outputs.archive }}
+            ${{ steps.candidate.outputs.checksum }}
+            ${{ steps.candidate.outputs.verification }}
+  publish:
+    if: inputs.publish
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: harness-claude-code-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Publish only with real-host evidence and existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          HOST_EVIDENCE: ${{ inputs.evidence }}
+        run: node scripts/harnesses/claude-code/release.mjs --publish "$RELEASE_TAG" "$HOST_EVIDENCE"

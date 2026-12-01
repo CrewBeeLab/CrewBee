@@ -1,0 +1,46 @@
+name: harness-claude-code-ci
+on:
+  pull_request:
+    paths:
+      - 'src/adapters/claude-code/**'
+      - 'src/core/**'
+      - 'src/agent-teams/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'integrations/claude-code/**'
+      - 'scripts/harnesses/claude-code/**'
+      - 'tests/harnesses/claude-code/**'
+      - 'docs/harnesses/claude-code/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/harness-claude-code-ci.yml'
+      - '.github/workflows/harness-claude-code-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - id: candidate
+        run: node scripts/harnesses/claude-code/verify.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-code-preview-${{ matrix.os }}
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            ${{ steps.candidate.outputs.archive }}
+            ${{ steps.candidate.outputs.checksum }}
+            ${{ steps.candidate.outputs.verification }}
