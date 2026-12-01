@@ -1,0 +1,96 @@
+{
+  "id": "audit-team",
+  "version": "1.0.0",
+  "name": "Audit Coding Team",
+  "description": "Small native Kimi collaboration acceptance Team",
+  "mission": {
+    "objective": "Deliver a focused code change with independent evidence",
+    "success_definition": [
+      "Parallel independent investigation and implementation where suitable",
+      "Independent review before closure"
+    ]
+  },
+  "scope": {
+    "in_scope": [
+      "local code work"
+    ],
+    "out_of_scope": [
+      "publishing",
+      "account changes"
+    ]
+  },
+  "leader": {
+    "agent_ref": "audit-leader",
+    "responsibilities": [
+      "coordinate",
+      "review evidence",
+      "deliver"
+    ]
+  },
+  "members": {
+    "audit-explorer": {
+      "responsibility": "Map code and contracts",
+      "delegate_when": "Independent code inspection is useful",
+      "delegate_mode": "Read-only background task"
+    },
+    "audit-executor": {
+      "responsibility": "Implement a focused change",
+      "delegate_when": "Implementation scope and checks are agreed",
+      "delegate_mode": "Background task with assigned paths"
+    },
+    "audit-reviewer": {
+      "responsibility": "Independently inspect evidence",
+      "delegate_when": "Executor results are available",
+      "delegate_mode": "Read-only independent review"
+    }
+  },
+  "workflow": {
+    "stages": [
+      "intake",
+      "parallel-work",
+      "independent-review",
+      "verify",
+      "deliver"
+    ]
+  },
+  "governance": {
+    "instruction_precedence": [
+      "platform",
+      "user",
+      "repository",
+      "team",
+      "task"
+    ],
+    "approval_policy": {
+      "required_for": [
+        "destructive changes",
+        "external writes",
+        "commit",
+        "publish"
+      ],
+      "allow_assume_for": [
+        "reversible local implementation"
+      ]
+    },
+    "forbidden_actions": [
+      "fabricate evidence",
+      "claim success from incomplete output"
+    ],
+    "quality_floor": {
+      "required_checks": [
+        "focused tests",
+        "independent review"
+      ],
+      "evidence_required": true
+    },
+    "working_rules": [
+      "Owner coordinates and delivers; simple tasks remain lightweight",
+      "Members send self-contained evidence to Owner",
+      "Use disjoint file ownership for parallel writes"
+    ]
+  },
+  "tags": [
+    "coding",
+    "acceptance"
+  ]
+}

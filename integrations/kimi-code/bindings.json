@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "permission_mode": "inherit-host",
+  "model_mode": "inherit-host",
+  "communication": "owner-relay",
+  "require_enforced_team_boundary": false,
+  "read_only_agents": [
+    "audit-explorer",
+    "audit-reviewer"
+  ]
+}
