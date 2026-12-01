@@ -7,6 +7,12 @@
 
 ## 0. 最新验证结果与执行收敛（2026-12-02）
 
+### Kimi 双平台预览 ZIP（2026-12-02 06:30 轮次）
+
+[PR #42](https://github.com/CrewBeeLab/CrewBee/pull/42) 为已有本地交付补充 Linux、Windows 专项 CI，复用隔离编译、32 项契约/打包测试、CLI 导出及 ZIP 回读，并独立复核最终归档与逐文件哈希。英文指南已增加下载入口；仅上传 ZIP 和 SHA-256，不分发 CLI、profile 或测试缓存。
+
+[专项 CI 与下载产物](https://github.com/CrewBeeLab/CrewBee/actions/runs/46760616361)：两个平台各 32/32 通过，无跳过；下载后核对归档摘要、完整清单及 8 个文件内容哈希，两平台一致。PR 全部 11 项检查通过，已以 `34f2eff` 合入 dev；[合并后 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46761325094) 9/9 通过。#34 的模型权限及真实成员协作等事项仍开放，未进行宿主登录、模型或 GUI 操作。main 未变、未发布，Codex 暂停保持。
+
 ### Gemini 跨平台预览归档（2026-12-02 06:00 轮次）
 
 针对已有源码预览缺少专用 Actions 下载产物的问题，[PR #41](https://github.com/CrewBeeLab/CrewBee/pull/41) 新增 Linux、Windows、macOS 的隔离契约/打包边界检查、实际归档构建和逐文件完整性复核，仅上传 `.tar.gz` 与 SHA-256。英文试用指南已增加下载入口；没有发布工作流或原生模型步骤。
