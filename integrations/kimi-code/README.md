@@ -7,6 +7,8 @@ Local installation and exact role binding were verified on **Kimi Code CLI
 
 ## Install and select the Team
 
+Get the ZIP and its SHA-256 file from a successful [Kimi Code preview workflow](https://github.com/CrewBeeLab/CrewBee/actions/workflows/harness-kimi-code-ci.yml), using the `kimi-code-preview-ubuntu-latest` or `kimi-code-preview-windows-latest` artifact. Check the run's source commit and verify the ZIP checksum before extracting. These jobs check contracts and packaging; they do not authenticate to Kimi or run model tasks. You can also build from source below.
+
 1. Extract `crewbee-audit-team-0.1.0-preview.1.zip` into a new directory. If you
    built the preview from source, you can use the generated `plugin` directory
    directly. The install directory must contain `kimi.plugin.json`.
