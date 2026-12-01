@@ -1,0 +1,186 @@
+{
+  "date": "2026-11-28",
+  "kind": "offline preparation and maintenance comparison; no native model execution",
+  "client": {
+    "priorGuiObservation": "Antigravity App 2.36.0 (PE FileVersion read on 2026-11-28; not re-probed by this script)",
+    "cli": {
+      "status": "skipped",
+      "reason": "agy is not on PATH",
+      "nativeValidated": false
+    }
+  },
+  "priorManualUiObservationFrom20261128": {
+    "nativeWindowDiscovered": true,
+    "projectCreateControlObserved": true,
+    "customizationsControlObserved": true,
+    "inputErrors": [
+      "call get_window_state before using this window",
+      "coordinate input geometry is unavailable"
+    ],
+    "screenshotMismatch": "Target accessibility was Antigravity; screenshot displayed other applications. Stopped input without modifying app/project configuration.",
+    "actualPluginDiscovery": false,
+    "modelInvocations": 0
+  },
+  "markers": {
+    "role1": "CB-AGY-ROLE-V1-20261128",
+    "rule1": "CB-AGY-RULE-V1-20261128",
+    "role2": "CB-AGY-ROLE-V2-20261128",
+    "rule2": "CB-AGY-RULE-V2-20261128"
+  },
+  "sourceHashes": {
+    "base": {
+      "audit-analyst.agent.md": "df8872c14c58e24f265dc6b7ac2189101bbf65b2a418fb9fc35e20ef4d8e7204",
+      "audit-leader.agent.md": "4cf7e02571cc7ad091e07136cdd0fecadfe84c5fc10586b57061326b881d7021",
+      "audit-reviewer.agent.md": "ea8c03957e173029014808b438edc3609b9db6ede0e9714810f6dd6cc848170b",
+      "audit-scout.agent.md": "1079ef35bf3cb2b4f0f176e2f30a95d19dc283c78891f004c3403f10c08abecd",
+      "README.md": "d483af578188e1652b0705bf60efa8171a7b82a459ead5bd9dbe2a1cb6e0ad81",
+      "team.manifest.yaml": "8e873641abb9a2c903f0cf625057afb17f85b632dddecb9924aad42e0bc71f65",
+      "team.policy.yaml": "8983f70c87b2f5fd02c60abd41cd21b00af6df999d0f00057b2e211c3f345002"
+    },
+    "v1": {
+      "audit-analyst.agent.md": "df8872c14c58e24f265dc6b7ac2189101bbf65b2a418fb9fc35e20ef4d8e7204",
+      "audit-leader.agent.md": "4cf7e02571cc7ad091e07136cdd0fecadfe84c5fc10586b57061326b881d7021",
+      "audit-reviewer.agent.md": "ea8c03957e173029014808b438edc3609b9db6ede0e9714810f6dd6cc848170b",
+      "audit-scout.agent.md": "479cbadadff12110b12fec2872a06f6043589bf61cde8f539234d8f9dad4172c",
+      "README.md": "d483af578188e1652b0705bf60efa8171a7b82a459ead5bd9dbe2a1cb6e0ad81",
+      "team.manifest.yaml": "8e873641abb9a2c903f0cf625057afb17f85b632dddecb9924aad42e0bc71f65",
+      "team.policy.yaml": "295f62c4f7780bb212d1e4189185d62f6ac97f8a5381b20211c80ff444b14cd4"
+    },
+    "edited": {
+      "audit-analyst.agent.md": "df8872c14c58e24f265dc6b7ac2189101bbf65b2a418fb9fc35e20ef4d8e7204",
+      "audit-leader.agent.md": "4cf7e02571cc7ad091e07136cdd0fecadfe84c5fc10586b57061326b881d7021",
+      "audit-reviewer.agent.md": "ea8c03957e173029014808b438edc3609b9db6ede0e9714810f6dd6cc848170b",
+      "audit-scout.agent.md": "078982295c13261d6b83bffbc023e806c2bd0e87c51609f17907f5a336394c02",
+      "README.md": "d483af578188e1652b0705bf60efa8171a7b82a459ead5bd9dbe2a1cb6e0ad81",
+      "team.manifest.yaml": "8e873641abb9a2c903f0cf625057afb17f85b632dddecb9924aad42e0bc71f65",
+      "team.policy.yaml": "40ce7a0179e94215e92af7d78f48ed66a985779a82a7bf9499ded996a7d4e3dd"
+    },
+    "upstream": {
+      "audit-analyst.agent.md": "df8872c14c58e24f265dc6b7ac2189101bbf65b2a418fb9fc35e20ef4d8e7204",
+      "audit-leader.agent.md": "4cf7e02571cc7ad091e07136cdd0fecadfe84c5fc10586b57061326b881d7021",
+      "audit-reviewer.agent.md": "ea8c03957e173029014808b438edc3609b9db6ede0e9714810f6dd6cc848170b",
+      "audit-scout.agent.md": "0f12da9f794715cdc80a710c2166834a5e4db353b8f8f8e76da6bfc754afe855",
+      "README.md": "d483af578188e1652b0705bf60efa8171a7b82a459ead5bd9dbe2a1cb6e0ad81",
+      "team.manifest.yaml": "b5eac588668e5c97ea06f45e4426c5cb36ac5d39090c10454755beec86bdf062",
+      "team.policy.yaml": "d6462e5ee4307ddc6806b4d4fdea7f89fe7da9f0cc191cf4f8870c1ddd3898eb"
+    },
+    "resolved": {
+      "audit-analyst.agent.md": "df8872c14c58e24f265dc6b7ac2189101bbf65b2a418fb9fc35e20ef4d8e7204",
+      "audit-leader.agent.md": "4cf7e02571cc7ad091e07136cdd0fecadfe84c5fc10586b57061326b881d7021",
+      "audit-reviewer.agent.md": "ea8c03957e173029014808b438edc3609b9db6ede0e9714810f6dd6cc848170b",
+      "audit-scout.agent.md": "479cbadadff12110b12fec2872a06f6043589bf61cde8f539234d8f9dad4172c",
+      "README.md": "d483af578188e1652b0705bf60efa8171a7b82a459ead5bd9dbe2a1cb6e0ad81",
+      "team.manifest.yaml": "4de31359c1cf2b6b3da0003254d5ca9b12d229955a47725e08e921be1e5c358c",
+      "team.policy.yaml": "295f62c4f7780bb212d1e4189185d62f6ac97f8a5381b20211c80ff444b14cd4"
+    },
+    "rollback": {
+      "audit-analyst.agent.md": "df8872c14c58e24f265dc6b7ac2189101bbf65b2a418fb9fc35e20ef4d8e7204",
+      "audit-leader.agent.md": "4cf7e02571cc7ad091e07136cdd0fecadfe84c5fc10586b57061326b881d7021",
+      "audit-reviewer.agent.md": "ea8c03957e173029014808b438edc3609b9db6ede0e9714810f6dd6cc848170b",
+      "audit-scout.agent.md": "479cbadadff12110b12fec2872a06f6043589bf61cde8f539234d8f9dad4172c",
+      "README.md": "d483af578188e1652b0705bf60efa8171a7b82a459ead5bd9dbe2a1cb6e0ad81",
+      "team.manifest.yaml": "8e873641abb9a2c903f0cf625057afb17f85b632dddecb9924aad42e0bc71f65",
+      "team.policy.yaml": "295f62c4f7780bb212d1e4189185d62f6ac97f8a5381b20211c80ff444b14cd4"
+    }
+  },
+  "projectionHashes": {
+    "v1": {
+      "agents/audit-leader.md": "abdcedef52d947b0301005107c86d25d34752ba3a347c4e679c839d6012cd907",
+      "agents/audit-analyst.md": "c099dc3d646f4c16aaab6e4d3ee57dc82bf7cdd47b491f0d344c62ded1be75d6",
+      "agents/audit-reviewer.md": "7cfb91b6f6fbc1f82069a55b019ede9dcc050fb382312474d665137cafe49709",
+      "agents/audit-scout.md": "1b238d5ba145a80d4e87833b9a3459a256f7d86d955a031382f9c31e54abcc47",
+      "plugin.json": "26faa8f3486977af9c788f6a4a97ac2f0235860c6aa0a50bdfd61dc45901975b",
+      "crewbee/team.json": "998b5740db3e2176b713aa299b8fd2d74cd7ef3e20c25184b07689a558b853a9",
+      "crewbee/projection.json": "e43464b76fd9291efc51149d8a2c4c4bbcdde73eff38519bc97a63edf6cb8bb8",
+      "README.md": "d33b3bb6380f20c6f6f85040002f8e76190080463e26733ade8040db8837c3e7"
+    },
+    "edited": {
+      "agents/audit-leader.md": "cd21c8feb6791e3ee8daa3c561fe91221daf89c04befeae6c6bec6d64897867e",
+      "agents/audit-analyst.md": "7e53f61cfafdad6533f0a87413f0eeb5ca3da57d3f8dd2172e05db3ead4696f2",
+      "agents/audit-reviewer.md": "b534e9d8541fd8312717547f33fc5e3f4059a4e4467b0834a3fd5cbdcbf49420",
+      "agents/audit-scout.md": "168190d35571bb8f243ea0be78d5431e5a66f05483c26ae3c1f40da527466052",
+      "plugin.json": "26faa8f3486977af9c788f6a4a97ac2f0235860c6aa0a50bdfd61dc45901975b",
+      "crewbee/team.json": "8a45a455b8433622cbde71f4f7f33366387a201cb0c5f1bd1c97d46f936ae2e9",
+      "crewbee/projection.json": "fe6c56377ce7961d14213af5afc5013ba3ce31f2b74a234d74129b4ffe18fe2f",
+      "README.md": "d33b3bb6380f20c6f6f85040002f8e76190080463e26733ade8040db8837c3e7"
+    },
+    "resolved": {
+      "agents/audit-leader.md": "1dffb3c6fbb277831bc26e5b9d3707999e5503bb73b40de6c7b0ac045147bcef",
+      "agents/audit-analyst.md": "9656569c3230493ec190dbfca339144e481e756bb26bf0c0595c7344bf14654b",
+      "agents/audit-reviewer.md": "95756987d688fb10b60ee05c9ef7548b22240fb582a69ad68c3690d119b4085a",
+      "agents/audit-scout.md": "03e09ff42ee427509661cd72771873b5b065bdea4b1e424a628f5b147845f67b",
+      "plugin.json": "ca0b5f6584b34292f95988e145a074a45e2afe95dd187077676bc466f9f19e9f",
+      "crewbee/team.json": "e03f82b8b3db71470db4884403e681ee8331f1cd5b1f230f90ec84ca13fd8180",
+      "crewbee/projection.json": "c2dc37549a959c1ab8320e37fec4dad0aa56d30bf39efe9046407aff6905b7d1",
+      "README.md": "33de065dd490e951ef4c326bd46c198a0f4d9ce2709d1edb8f8bed508dede6c0"
+    },
+    "rollback": {
+      "agents/audit-leader.md": "abdcedef52d947b0301005107c86d25d34752ba3a347c4e679c839d6012cd907",
+      "agents/audit-analyst.md": "c099dc3d646f4c16aaab6e4d3ee57dc82bf7cdd47b491f0d344c62ded1be75d6",
+      "agents/audit-reviewer.md": "7cfb91b6f6fbc1f82069a55b019ede9dcc050fb382312474d665137cafe49709",
+      "agents/audit-scout.md": "1b238d5ba145a80d4e87833b9a3459a256f7d86d955a031382f9c31e54abcc47",
+      "plugin.json": "26faa8f3486977af9c788f6a4a97ac2f0235860c6aa0a50bdfd61dc45901975b",
+      "crewbee/team.json": "998b5740db3e2176b713aa299b8fd2d74cd7ef3e20c25184b07689a558b853a9",
+      "crewbee/projection.json": "e43464b76fd9291efc51149d8a2c4c4bbcdde73eff38519bc97a63edf6cb8bb8",
+      "README.md": "d33b3bb6380f20c6f6f85040002f8e76190080463e26733ade8040db8837c3e7"
+    }
+  },
+  "offlineChecks": {
+    "sourceUnchanged": true,
+    "uniqueRoleValuesProjected": true,
+    "uniqueTeamRulesProjected": true,
+    "unknownSourceTextPreserved": true,
+    "unknownManifestFieldInNormalizedProjection": true,
+    "conflicts": [
+      "audit-scout.agent.md",
+      "team.policy.yaml"
+    ],
+    "conflictResolution": "Explicit experiment user-wins selection into NEW source directory; no installed updater or UI merger",
+    "rollbackBytesEqual": true
+  },
+  "comparison": {
+    "crewbeeSourceEditFiles": [
+      "audit-scout.agent.md",
+      "team.policy.yaml"
+    ],
+    "nativeSourceEditFiles": [
+      "rules/AGENTS.md",
+      "agents/audit-scout.md"
+    ],
+    "crewbeeGeneratedAgentChanges": [
+      "agents/audit-leader.md",
+      "agents/audit-analyst.md",
+      "agents/audit-reviewer.md",
+      "agents/audit-scout.md"
+    ],
+    "nativeSharedPolicy": true,
+    "crewbeeExtraStep": "Regenerate and inspect projection",
+    "nativeExtraStep": "No projection step",
+    "realUserStepTimingMeasured": false,
+    "taskExecutionCompared": false,
+    "conclusion": "Both require two authoring edits for one role and one shared rule. CrewBee adds projection/provenance, but this Antigravity-only experiment does not establish reduced maintenance effort."
+  },
+  "gates": {
+    "G1": "limited: installed GUI observed, CLI absent, plugin discovery unverified",
+    "G2": "unverified: no safe UI editing session",
+    "G3": "unverified: artifacts only",
+    "G4": "unverified: updated artifacts only",
+    "G5": "limited: isolated immutable snapshots/conflicts/rollback verified offline; native upgrade unverified",
+    "G6": "limited: actual file-edit comparison, no native run/user timing"
+  },
+  "conclusion": "pending validation; stop feature expansion",
+  "paths": {
+    "base": "sources/base",
+    "v1": "sources/v1",
+    "edited": "sources/edited",
+    "upstream": "sources/upstream",
+    "resolved": "sources/resolved",
+    "rollback": "sources/rollback",
+    "v1Projection": "crewbee-workspaces/v1/.agents/plugins/crewbee-audit-team",
+    "editedProjection": "crewbee-workspaces/edited/.agents/plugins/crewbee-audit-team",
+    "resolvedProjection": "crewbee-workspaces/resolved/.agents/plugins/crewbee-audit-team",
+    "rollbackProjection": "crewbee-workspaces/rollback/.agents/plugins/crewbee-audit-team",
+    "nativeV1": "native-workspaces/v1/.agents/plugins/native-audit-control",
+    "nativeV2": "native-workspaces/edited/.agents/plugins/native-audit-control"
+  }
+}

@@ -1,0 +1,53 @@
+name: harness-antigravity-ci
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - 'docs/harnesses/antigravity/**'
+      - 'integrations/antigravity/**'
+      - 'scripts/harnesses/antigravity/**'
+      - 'src/adapters/antigravity/**'
+      - 'src/agent-teams/**'
+      - 'src/core/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'tests/harnesses/antigravity/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/harness-antigravity-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  preview-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install tsc -p integrations/antigravity/tsconfig.json
+      - name: Verify Team projection and archive boundaries
+        run: node --test tests/harnesses/antigravity/*.test.mjs
+      - name: Build and stage the example preview
+        run: |
+          candidate="$(node scripts/harnesses/antigravity/package.mjs integrations/antigravity/example-teams/audit-team)"
+          archive="$(node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).archive' <<< "$candidate")"
+          staging="$RUNNER_TEMP/antigravity-preview"
+          mkdir -p "$staging"
+          cp -- "$archive" "$archive.sha256" "$staging/"
+          (cd "$staging" && sha256sum -c crewbee-audit-team.tgz.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-cli-preview
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/antigravity-preview/crewbee-audit-team.tgz
+            ${{ runner.temp }}/antigravity-preview/crewbee-audit-team.tgz.sha256
