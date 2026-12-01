@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, cpSync, existsSync, symlinkSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { buildAdapter, repoRoot, outputRoot } from "../../../scripts/harnesses/workbuddy/build.mjs";
@@ -129,6 +129,21 @@ test("copy command creates an editable sibling and refuses overwrite/nesting", (
   assert.notEqual(run(target).status, 0);
   assert.notEqual(run(path.join(source, "nested")).status, 0);
   assert.ok(existsSync(path.join(target, "team.manifest.yaml")));
+});
+test("copy command rejects nesting through a linked parent without modifying the source", (t) => {
+  const parent = temp();
+  const source = path.join(parent, "source");
+  mkdirSync(source);
+  writeFileSync(path.join(source, "custom.txt"), "user-owned fixture");
+  const alias = path.join(parent, "alias");
+  try { symlinkSync(source, alias, process.platform === "win32" ? "junction" : "dir"); }
+  catch (error) { if (error.code === "EPERM") return t.skip("Directory links unavailable"); throw error; }
+  const result = spawnSync(process.execPath, [path.join(repoRoot, "scripts/harnesses/workbuddy/copy-team.mjs"), source, path.join(alias, "nested")], { encoding: "utf8", timeout: 5000 });
+  assert.equal(result.error, undefined);
+  assert.notEqual(result.status, 0);
+  assert.deepEqual(readdirSync(source), ["custom.txt"]);
+  assert.equal(readFileSync(path.join(source, "custom.txt"), "utf8"), "user-owned fixture");
+  assert.match(result.stderr, /Destination must be outside source/);
 });
 test("pack CLI rejects misspelled and duplicate flags", () => {
   assert.throws(() => parseArgs(["--team-dir", template, "--metadata", "m", "--mode", "preveiw"]));
