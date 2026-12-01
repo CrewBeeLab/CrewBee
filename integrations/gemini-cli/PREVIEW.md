@@ -4,6 +4,8 @@ This preview packages a CrewBee research Team as a native Gemini CLI Extension. 
 
 ## Build or unpack
 
+Successful runs of the [Gemini CLI preview workflow](https://github.com/CrewBeeLab/CrewBee/actions/workflows/harness-gemini-cli-ci.yml) provide `gemini-cli-preview-ubuntu-latest`, `gemini-cli-preview-windows-latest`, and `gemini-cli-preview-macos-latest` artifacts. Each includes the Extension archive and its SHA-256 file. Check the run's source commit before downloading. These jobs verify packaging on each OS; they do not run the Gemini host, authenticate, or exercise model collaboration.
+
 From a checkout with CrewBee dependencies installed, build into a new path:
 
 ```sh
