@@ -1,6 +1,6 @@
 import type { Plugin } from "@opencode/plugin";
 
-import { ensureCrewBeeConfigFile, loadDefaultTeamLibrary, validateTeamLibrary } from "../../../agent-teams";
+import { validateTeamLibrary } from "../../../agent-teams";
 import type { TeamValidationIssue } from "../../../agent-teams";
 import type { TeamLibrary } from "../../../core";
 import { resolveOpenCodeConfigRoot } from "../../../install";
@@ -23,6 +23,7 @@ import {
 } from "../projection";
 import { createSystemTransformHook } from "../system-transform-hook";
 import { normalizeDelegateTaskOutput } from "../tool-hooks";
+import { initializeOpenCodeTeamLibrary } from "../team-loading";
 
 import {
   applyV2AgentDefinition,
@@ -125,9 +126,9 @@ async function finalizeBackgroundTask(
 export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
   const directory = ctx.location.directory;
 
-  const crewbeeConfigUpdate = ensureCrewBeeConfigFile({
-    configRoot: resolveOpenCodeConfigRoot(),
-    mode: "startup",
+  const { library: teamLibrary, configUpdate: crewbeeConfigUpdate } = initializeOpenCodeTeamLibrary({
+    globalConfigRoot: resolveOpenCodeConfigRoot(),
+    projectWorktree: directory,
   });
   if (crewbeeConfigUpdate.changed) {
     await logCrewBeeV2("CrewBee auto-repaired Team config", {
@@ -137,12 +138,7 @@ export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
     }, "warn");
   }
 
-  const teamLibrary = loadDefaultTeamLibrary(directory);
   const issues = validateTeamLibrary(teamLibrary);
-  const blocking = issues.filter((issue) => issue.level === "error" && issue.blocking !== false);
-  if (blocking.length > 0) {
-    throw new Error(blocking.map((issue) => issue.message).join("\n"));
-  }
   await reportTeamIssues(issues);
 
   const availableModels = await listOpenCodeAvailableModelsV2(ctx);
