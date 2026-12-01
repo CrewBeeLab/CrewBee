@@ -1,6 +1,6 @@
 # 已有打包与发布候选设计
 
-优先级为 CLI 有限验证、Web UI 集成暂缓；不继续铺开市场分发。当前源码候选版本 `0.1.0-preview.3`（本轮仅 owner 包定向 smoke；完整预检历史版本为 `.2`），参考宿主 `2.187.0`，无已认证的兼容范围。真实宿主历史证据仅对应 `.1` 的指定 owner 示例包，不认证当前候选。
+当前交付为 `0.1.0-preview.4` CLI 插件预览，使用路径见 [Quickstart](quickstart.md)。参考宿主为 Windows `2.187.0`，已有原生加载证据对应 `.1` 和指定 `.3` Owner 示例包。Web UI 集成与市场分发暂缓。
 
 ## 本地预检
 
@@ -12,7 +12,7 @@ node scripts/harnesses/codebuddy-code/preflight.mjs
 
 插件包含 manifest、4 个原生 Agents、一个手动 Skill、会话 Hooks、独立 Node Hook 脚本、Team contract、README、LICENSE、checksums，共 12 文件。Hook 自包含，无运行时 npm 安装。未捆绑账户、用户配置、外部 MCP 或模型供应商配置。tar.gz 是分发存档；宿主 `--plugin-dir` 使用解包后的目录，不直接传 tar.gz。
 
-pack 默认 owner；direct-preview 只作验证候选。tar 内逐文件 SHA-256 与存档摘要用于内容核对；归档没有设置固定 mtime，所以不承诺不同构建的 tar 字节完全相同。
+pack 默认 owner；direct-preview 只作验证候选，文件名以 `-direct-preview.tar.gz` 结尾。tar 内逐文件 SHA-256 与存档摘要用于内容核对；归档没有设置固定 mtime，所以不承诺不同构建的 tar 字节完全相同。
 
 ## 安装、升级和回滚
 

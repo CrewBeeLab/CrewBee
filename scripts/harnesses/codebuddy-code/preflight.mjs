@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { writeFile, mkdir, mkdtemp } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { root, artifactRoot } from './build.mjs';
 
 function git(args) {
@@ -16,7 +17,8 @@ function run(args, capture = false) {
   if (result.status !== 0) throw new Error(result.error?.message ?? result.stderr ?? `Command failed: ${args.join(' ')}`);
   return result.stdout;
 }
-run(['node_modules/typescript/bin/tsc', '-p', 'integrations/codebuddy-code/tsconfig.json']);
+const require = createRequire(import.meta.url);
+run([require.resolve('typescript/bin/tsc'), '-p', 'integrations/codebuddy-code/tsconfig.json']);
 run(['--test', 'tests/harnesses/codebuddy-code/adapter.test.mjs']);
 run(['--test', 'tests/harnesses/codebuddy-code/candidate-integrity.test.mjs']);
 const artifacts = [];

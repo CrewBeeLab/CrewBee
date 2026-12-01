@@ -10,7 +10,7 @@ import { buildTeamPromptDocument } from "../../normalize/build-team-prompt-docum
 import { buildAgentPromptDocumentWithOverrides } from "../../normalize/build-agent-prompt-document";
 import { renderNormalizedPromptDocument } from "../../render/prompt-document-renderer";
 
-export const ADAPTER_VERSION = "0.1.0-preview.3";
+export const ADAPTER_VERSION = "0.1.0-preview.4";
 export const RESEARCH_HOST_VERSION = "2.187.0";
 export const SUPPORT_BOUNDARY = {
   status: "experimental-cli-plugin-subagents",
@@ -20,9 +20,9 @@ export const SUPPORT_BOUNDARY = {
   modelBehavior: "not-validated",
   editing: "CrewBee-source-to-plugin-only; no-UI-writeback-or-user-copy-overwrite",
   historicalObservation: {
-    date: "2026-11-29", hostVersion: "2.187.0", adapterVersion: "0.1.0-preview.1",
+    date: "2026-11-29", hostVersion: "2.187.0", adapterVersion: "0.1.0-preview.3",
     teamId: "buddy-review-team", mode: "owner",
-    archiveSha256: "dd24ba8cc8a50f1a40b9d9ed1f0ebf66460cd801e6528b0cc6e1019f0de94a0c",
+    archiveSha256: "037b77448989f86dcc821604eaa651fc3953762b3f55d5fc5fbc9eee18242970",
     scope: "manifest-validation, inline-plugin-discovery, four-agent-reload-count; not-current-candidate-validation",
   },
 } as const;
@@ -188,7 +188,7 @@ export function projectCodeBuddyPlugin(library: TeamLibrary, options: Projection
       "Web GUI integration is unsupported by this adapter and deferred; the tested plugin Leader was absent from the Web dispatch catalog.",
       "Ordinary project-role file changes required a normal host restart in the tested 2.187.0 path; plugin reload alone kept the old catalog value.",
       "Edit CrewBee source assets and generate a new plugin directory. No UI writeback, duplicate user-role repair or user-copy overwrite is provided.",
-      "Historical host observations concern adapter 0.1.0-preview.1 only; contract tests and packaging do not certify this candidate on a real host.",
+      "Historical host observations document one preview.3 Owner archive. See the archive digest in support.historicalObservation.",
       "Hook input has no verified caller-role identity; this is not an authenticated per-member graph firewall.",
       "Agent frontmatter visibility cannot hide internal-only roles from /agents.",
       "Review and natural-language completion rules are instructions, not machine-verified gates.",
@@ -208,11 +208,23 @@ export function projectCodeBuddyPlugin(library: TeamLibrary, options: Projection
     (mode === "owner" ? "Use native background Agent and TaskOutput; relay scoped results through Owner."
       : "Use native TeamCreate, Agent with team_name and canonical member name, shared task tools, and SendMessage. Keep role prompts attached through subagent_type. Communication edges are advisory in this preview.") +
     "\nAssign separate file scopes, communicate task IDs and evidence, obtain independent review, and report only observed completion. Stop on unavailable host tools; do not simulate parallel workers.");
-  files["README.md"] = `# ${pluginName}\n\nExperimental CodeBuddy Code plugin; reference CLI ${RESEARCH_HOST_VERSION}.\n\n` +
-    `Scope: CLI plugin/subagent assets only. Web GUI integration is unsupported by this adapter and deferred. Model behavior is not validated.\n\n` +
-    `Load for manual inspection: codebuddy --plugin-dir <this-directory>\n\nInspect /agents and /hooks. The optional /${pluginName}:start <task> skill is an unvalidated Team execution experiment: use it only after the host confirms the exact main-agent binding ${leader}. The --agent path is not certified; do not repair it by copying roles into user configuration.\n\n` +
-    `Customize the CrewBee source, generate a new directory, then start a fresh host against that directory. Preserve previous outputs and user files. No GUI writeback is implemented. For ordinary .codebuddy/agents project-role edits, normal host restart loaded the new value in the tested 2.187.0 path; plugin reload alone did not. This does not validate model behavior or Team upgrade/rollback.\n\n` +
-    `Source Team: ${team.manifest.id}@${team.manifest.version}; digest ${contract.sourceDigest}.\n\n` +
-    contract.limitations.map((x) => `- ${x}`).join("\n") + "\n\nDo not enable multiple generated CrewBee plugins in the same session: hooks are session-wide.\n";
+  files["README.md"] = [
+    `# ${pluginName}`,
+    `Experimental CodeBuddy Code CLI plugin. Reference host: ${RESEARCH_HOST_VERSION}. Team: ${team.manifest.id}@${team.manifest.version}. Collaboration mode: ${mode}.`,
+    "## Load this Team",
+    "Extract the archive into a new directory. Pass the extracted plugin root that contains `.codebuddy-plugin/plugin.json`. Use a CodeBuddy Code CLI with `node` available on PATH for the hooks.",
+    '```sh\ncodebuddy plugin validate "/path/to/extracted-plugin"\ncodebuddy --plugin-dir "/path/to/extracted-plugin"\n```',
+    "Choose the Team by passing its plugin directory when you start CodeBuddy. Inspect the roles under `/agents` and check their expected IDs in `crewbee-contract.json`. Load only one generated CrewBee plugin per session because its hooks are session-wide.",
+    `Model behavior is not validated. Use the optional \`/${pluginName}:start <task>\` skill only after the host confirms that \`${leader}\` is active as the main Agent. A displayed default name alone is insufficient. Web GUI integration is unsupported by this adapter.`,
+    "## Customize, switch, or unload",
+    "Copy the CrewBee Team source into a directory you own. Edit that copy, then build from a CrewBee checkout containing this adapter. Pass the parent directory of your Team and the exact manifest ID:",
+    `\`\`\`sh\nnode scripts/harnesses/codebuddy-code/pack.mjs --team-root "/path/to/my-teams" --team ${team.manifest.id} --mode ${mode}\n\`\`\``,
+    "Keep the original source and previous archive. To switch or roll back, start a new session with the desired plugin directory. To unload, end the session and omit `--plugin-dir` on the next launch.",
+    "The projection is one way and does not update existing generated files or host settings. Ordinary project roles required a normal host restart in the tested 2.187.0 path.",
+    `Source digest: \`${contract.sourceDigest}\`. This digest describes normalized data. Keep the original files, since unknown nested constraints may be omitted during normalization.`,
+    "## Known limits",
+    contract.limitations.map(x => `- ${x}`).join("\n"),
+    "Report feedback through [CrewBee Issues](https://github.com/CrewBeeLab/CrewBee/issues/new). Include CLI and adapter versions, Team ID, mode, the archive SHA-256, and sanitized steps and output.",
+  ].join("\n\n") + "\n";
   return { files, contract };
 }

@@ -6,7 +6,7 @@
 
 收敛诊断更新（同日）：一次同隔离状态重启已加载角色 B；插件 Leader 仍不在派发目录，settings 普通键可读而所测 dotted key 仍 404。**暂缓该 Web UI 集成及 Mods/UI/CD 扩展**，保留 CLI 插件切片为有限验证；分类与重启条件见末节。
 
-当前源码候选（2026-11-29）：`0.1.0-preview.3` 包含草稿 PR 自审修复，仅完成本轮 5 项定向回归、隔离类型检查和一个 owner 包的 12 文件 smoke；没有重跑完整预检或真实宿主。此前 `.2` 的 10 项测试/双模式 smoke 仍是历史结果，不能转记为 `.3` 验收。详见末节。
+当前交付为 `0.1.0-preview.4` CLI 插件预览。用户路径见 [Quickstart](quickstart.md)，待改进的验收点见 [Issue drafts](issue-ready.md)。Windows 2.187.0 曾验证指定 `.3` Owner 包的原生加载和角色计数。主角色绑定、成员执行、模型行为及 Web UI 仍待验证。
 
 ## 优先级判断（按用户最新修正）
 
@@ -208,3 +208,9 @@ settings 对照证据：[普通键](evidence/restart-2026-11-29/settings-model.t
 因 tar 逻辑实际变更，另运行一次 owner pack 与对应 smoke：12 文件通过，版本 `.3`，SHA-256 `037b77448989f86dcc821604eaa651fc3953762b3f55d5fc5fbc9eee18242970`。本地证据为 `integrations/codebuddy-code/.artifacts/build-HRchhf/pack-report.json`，忽略目录不作为公共下载链接。没有重跑 direct-preview、完整 preflight、候选发布准备、G1–G6 或宿主验收；本次包不能凭历史 `.2` 预检进入 CD。候选准备的失败边界是离线测试，非实际发布端到端验证。
 
 公共依赖：#12 / `harness/shared` 已报告在 `1de157d7fb994b6f174d81c07ec7353c1af82d0e` 修复 strictBody 的 frontmatter 同名正文冲突；本分支未合入或复制公共代码、未重复公共用例。当前入口会拒绝其返回的 error。未知字段契约仍是技术事项，无需用户登录或桌面操作。插件 Leader/Web 绑定、公开 settings 嵌套键契约、真实模型协作与 UI 闭环仍未解决；本轮不扩大实现。
+
+## CLI preview handoff (2026-12-02)
+
+The draft uses `main` as its base after the shared loader changes landed in #12. The preview produces a local Owner archive for each selected Team. The extracted README and [quickstart](quickstart.md) describe session-only loading, source ownership, choosing and switching Teams, rollback, unloading, and where to report a problem. The direct-preview archive has a separate filename for messaging experiments.
+
+For the previous exact `.3` Owner archive (SHA-256 `037b77448989f86dcc821604eaa651fc3953762b3f55d5fc5fbc9eee18242970`), Windows 2.187.0 returned manifest validation success and inline enabled, and counted four agents with zero reload errors. A process-level `--agent` surfaced as a default string while the dispatch catalog exposed only `cli`. The documented plugin `settings.json` default was read but also left the dispatch default at `cli`. ACP empty session creation required authentication for both variants. The observations leave actual primary-role and per-member identity unverified. See [issue drafts](issue-ready.md) for completion criteria and [the PR checks](https://github.com/CrewBeeLab/CrewBee/pull/17/checks) for candidate build and smoke results.
