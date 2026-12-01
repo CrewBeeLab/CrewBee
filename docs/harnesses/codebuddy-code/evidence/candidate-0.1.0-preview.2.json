@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-29",
+  "adapterVersion": "0.1.0-preview.2",
+  "preflight": "integrations/codebuddy-code/.artifacts/preflight-u7QGZ0/results.json",
+  "checks": {
+    "typecheck": "passed",
+    "contractTests": {
+      "passed": 10,
+      "total": 10
+    },
+    "artifactSmoke": "passed-both-modes",
+    "directChildProcessCalls": 10,
+    "windowsHideExplicit": true
+  },
+  "support": {
+    "status": "experimental-cli-plugin-subagents",
+    "webUI": "unsupported-by-this-adapter; integration-deferred",
+    "pluginLeaderSelection": "not-verified; absent-from-tested-web-catalog",
+    "projectRoleRefresh": "normal-host-restart-required-in-tested-2.187.0-path",
+    "modelBehavior": "not-validated",
+    "editing": "CrewBee-source-to-plugin-only; no-UI-writeback-or-user-copy-overwrite",
+    "historicalObservation": {
+      "date": "2026-11-29",
+      "hostVersion": "2.187.0",
+      "adapterVersion": "0.1.0-preview.1",
+      "teamId": "buddy-review-team",
+      "mode": "owner",
+      "archiveSha256": "dd24ba8cc8a50f1a40b9d9ed1f0ebf66460cd801e6528b0cc6e1019f0de94a0c",
+      "scope": "manifest-validation, inline-plugin-discovery, four-agent-reload-count; not-current-candidate-validation"
+    }
+  },
+  "realHostExecuted": false,
+  "modelExecuted": false,
+  "published": false,
+  "artifacts": [
+    {
+      "mode": "owner",
+      "archive": "integrations/codebuddy-code/.artifacts/build-Cmwj3u/crewbee-buddy-review-team-0.1.0-preview.2.tar.gz",
+      "sha256": "62988a163eddcd52819d195595f00a26999d47227bcaefb85c3434676d9116d9",
+      "packReport": "integrations/codebuddy-code/.artifacts/build-Cmwj3u/pack-report.json",
+      "artifactSmoke": "passed",
+      "files": 12
+    },
+    {
+      "mode": "direct-preview",
+      "archive": "integrations/codebuddy-code/.artifacts/build-YbZriS/crewbee-buddy-review-team-0.1.0-preview.2.tar.gz",
+      "sha256": "43f26c0c933d1d5156555792370f9a466ca1fe13092a11504c03c4b6058ed309",
+      "packReport": "integrations/codebuddy-code/.artifacts/build-YbZriS/pack-report.json",
+      "artifactSmoke": "passed",
+      "files": 12
+    }
+  ]
+}

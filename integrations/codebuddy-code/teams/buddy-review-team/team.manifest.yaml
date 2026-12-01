@@ -1,0 +1,39 @@
+id: buddy-review-team
+version: 1.0.0
+name: Buddy Review Team
+description: 通过两个并行只读成员和独立 Reviewer 完成代码证据审阅。
+mission:
+  objective: 给出可定位、可复现的代码审阅发现。
+  success_definition: [两个成员分别返回证据, 独立 Reviewer 检查结论, Owner 汇总实际验证范围]
+scope:
+  in_scope: [代码阅读, 测试覆盖分析, 独立审阅]
+  out_of_scope: [修改文件, 执行 Shell, 外部写入]
+leader:
+  agent_ref: leader
+  responsibilities: [拆分独立问题, 转交成员证据, 请求独立审阅, 汇总交付]
+members:
+  explorer:
+    responsibility: 阅读实现并定位风险。
+    delegate_when: 需要理解实现。
+    delegate_mode: 只读后台并行。
+  analyst:
+    responsibility: 独立分析测试与遗漏场景。
+    delegate_when: 需要核对验证覆盖。
+    delegate_mode: 只读后台并行。
+  reviewer:
+    responsibility: 独立审查成员结论及证据。
+    delegate_when: 两个成员已返回结果。
+    delegate_mode: 只读独立审阅。
+workflow:
+  stages: [scope, parallel-inspection, evidence-handoff, independent-review, delivery]
+governance:
+  instruction_precedence: [platform, repository, team, agent, task]
+  approval_policy:
+    required_for: [修改, 外部写入]
+    allow_assume_for: [只读检查]
+  forbidden_actions: [无证据声称检查通过]
+  quality_floor:
+    required_checks: [两个独立成员的证据, 独立审阅]
+    evidence_required: true
+  working_rules: [独立任务可并行, 成员结果通过 Owner 转交, 不把提示词模拟当作真实并行]
+tags: [codebuddy-code, review, read-only]
