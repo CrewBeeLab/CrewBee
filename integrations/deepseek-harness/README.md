@@ -1,36 +1,46 @@
 # CrewBee for DeepSeek Harness
 
-这个预览包把已有 CrewBee Team 资产加载为 DeepSeek Harness Web 的原生角色，适合只读资料研究、代码阅读与独立审查。兼容目标是 DSH `0.2.3-alpha.3`。真实模型协作使用 Windows、Node `24.22.3` 和账号模型 `deepseek-account/deepseek-flash` 验证。
+Use a CrewBee Team as native agent presets in DeepSeek Harness Web. The bundled team has a Leader, Researcher, Executor, and independent Reviewer for read-only local research and review. The tested host is DeepSeek Harness `0.2.3-alpha.3` with Node.js `24.22.3`.
 
-## 安装和使用
+## Install and select the Team
 
-从本仓库通过验证的构建取得 `crewbee-deepseek-harness-0.1.0-preview.1.tgz`。在已配置的 DSH 安装中运行：
+1. Download `crewbee-deepseek-harness-0.1.0-preview.1.tgz` from the [DeepSeek Harness preview check on PR #24](https://github.com/CrewBeeLab/CrewBee/pull/24/checks). Use the tarball inside the GitHub Actions artifact.
+2. Run this command from the directory containing the tarball:
+
+   ```sh
+   dsh plugin --profile web add ./crewbee-deepseek-harness-0.1.0-preview.1.tgz --ignore-scripts
+   ```
+3. Restart the Web profile. Open a workspace and start a new session. In the agent preset selector, choose `research-preview-team · research-preview-leader`. The package's `plan.json` lists the exact preset IDs and Team digest.
+4. Give the Leader a read-only task and name the files you want the Team to inspect. The Leader can delegate to separate native sessions and send their findings to the Reviewer.
+
+## Customize and keep your changes
+
+Extract the tarball into a fresh directory and enter its `package` directory. Run `node ./cli.mjs init ./my-team` to create an editable copy. Change `my-team/team.manifest.yaml`, `team.policy.yaml`, and the role files as needed. For side-by-side testing with an older custom bundle, assign the new source a different Team ID in its manifest before projecting. Bundle names are derived from that ID.
+
+From the same `package` directory, project the edited source to a new output directory:
 
 ```sh
-dsh plugin --profile web add ./crewbee-deepseek-harness-0.1.0-preview.1.tgz --ignore-scripts
-```
-
-重新启动同一个 Web profile。打开所需工作区，在新会话的 Agent preset 选择器中选择 `research-preview` 的 Leader。包内 `plan.json` 记录完整 preset ID、角色和 Team 摘要。文件工具范围为 `read`、`glob`、`grep`。在真实模型用例中，两个成员并行读文件，Leader 向 Reviewer 转交结果，Reviewer 独立重读并审查。
-
-结束活跃会话后，可用 `dsh plugin --profile web remove crewbee-deepseek-harness` 从该 profile 移除包。仍需使用旧会话时，保留其匹配的包与 Team revision。
-
-## 定制 Team
-
-解包后，用包内 CLI 创建源资产，并从源资产生成新 bundle。两个目标路径应尚未存在：
-
-```sh
-node ./cli.mjs init ./my-team
 node ./cli.mjs project ./my-team ./my-team-bundle owner
+cd ./my-team-bundle
+npm pack --ignore-scripts
 ```
 
-修改 `my-team` 的角色和 Team 资产后，生成到新目录。在 bundle 输出目录运行 `npm pack --ignore-scripts`，再通过相同的 DSH 插件入口安装新归档。只在确认 Team 内容可分发后共享该归档。
+Install the resulting `crewbee-dsh-<team-id>` tarball with the same `dsh plugin --profile web add` command. Select that bundle's Leader in a new session. Review the included Team files before sharing a custom tarball.
 
-若早期模板生成的 Agent 同时包含 YAML 的 `examples` 和 Markdown 的 `## Examples`，应在源资产中为 Markdown 部分使用唯一标题，例如 `## Supplemental Examples`。新建 Team 时已为示例资产区分这两个字段。
+Keep the source directory and the tarball for each revision you use. The projection command refuses existing output paths. If you have native Web profile overrides, record the fields you changed and check or reapply them on the new revision before switching. Start new sessions on the new revision and retain the old bundle while sessions still rely on it.
 
-默认 `owner` 模式通过 Leader 转交。需要成员直连时，以 `direct` 生成。直连由发送角色的 `default_consults` 或 `default_handoffs` 显式授权，并受同一原生会话树和 Team revision 约束。真实模型已验证同树内单个声明边送达并冷续接原接收会话。
+For a Team created by an earlier preview, if a role contains both YAML `examples` and a Markdown `## Examples` section, rename the Markdown heading to `## Supplemental Examples`. Keep the contents of both sections.
 
-CrewBee 源资产是可移植版本的编辑源。DSH Settings 的 preset 配置视图用于浏览。原生 profile 的本地覆盖独立保存，用户可选择需要带入新 revision 的定制。保留旧包和原始资产，核对新版本的四个角色后再为新会话切换。GUI Team 创作、源回写、通用升级合并和活跃会话迁移处于预览范围之外。
+The default `owner` mode routes communication through the Leader. To enable direct member messages, use `direct` when projecting. A direct route requires an explicit `default_consults` or `default_handoffs` edge within the same native session tree and Team revision.
 
-## 使用边界
+## Uninstall
 
-适配器拒绝已识别且不可映射的写权限、模型、审批及扩展设置。未知约束的执行尚无保证。原生工具守卫限制模型能调用的工具，宿主进程及可信插件继续具有宿主自身权限。支持范围和发布检查见仓库 [DeepSeek Harness 适配说明](https://github.com/CrewBeeLab/CrewBee/tree/main/docs/harnesses/deepseek-harness)。
+Finish active Team sessions and keep a copy of their source and tarball. Run `dsh plugin --profile web remove crewbee-deepseek-harness` and restart the Web profile. For a custom bundle, pass its `crewbee-dsh-<team-id>` package name. To use an earlier revision again, reinstall its saved tarball and select its preset.
+
+## Preview scope and feedback
+
+The file tools are `read`, `glob`, and `grep`. Unsupported write permissions, explicit model overrides, approval rules, and runtime extensions are rejected when recognized. The native guard limits model tool calls. The host process and trusted plugins retain their host permissions.
+
+Team authoring uses source files. The host's preset view supports inspection. GUI Team editing, profile-to-source sync, generalized upgrade merges, and active-session migration are deferred. The checks use local tarballs. Registry installation by package name is a post-publication check.
+
+For an installation, preset, or collaboration problem, include the DSH and Node versions, archive filename, Team digest from `plan.json`, and steps with expected and actual behavior. Remove credentials and private workspace data from logs. [Report an issue](https://github.com/CrewBeeLab/CrewBee/issues/new/choose)

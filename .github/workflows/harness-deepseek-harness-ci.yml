@@ -61,7 +61,7 @@ jobs:
           node scripts/harnesses/deepseek-harness/record-release-provenance.mjs "$pack_dir"
           echo "directory=$pack_dir" >> "$GITHUB_OUTPUT"
           echo "archive=$pack_dir/$filename" >> "$GITHUB_OUTPUT"
-      - name: Install with the pinned host and verify four native presets
+      - name: Verify native install, presets, and removal with the pinned host
         env:
           PREVIEW_ARCHIVE: ${{ steps.pack.outputs.archive }}
         run: |

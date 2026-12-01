@@ -37,20 +37,24 @@ const env = {
   npm_config_userconfig: config, npm_config_globalconfig: config, npm_config_cache: dirs.store,
   PNPM_HOME: dirs.store, pnpm_config_pm_on_fail: 'ignore', CI: 'true',
 };
-const reportPath = path.join(run, 'native.json');
-async function invoke(args, purpose, stopOnReport = false) {
-  const child = spawn(process.execPath, [host, ...args], { cwd: dirs.workspace, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+async function invoke(args, purpose, report) {
+  const childEnv = report ? { ...env, CREWBEE_DEEPSEEK_SMOKE_PHASE: report } : env;
+  const child = spawn(process.execPath, [host, ...args], { cwd: dirs.workspace, env: childEnv, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   for (const stream of [child.stdout, child.stderr]) stream.on('data', data => {
     // Web boot prints a private loopback URL. Do not retain output from that invocation.
-    if (!stopOnReport && output.length < 18000) output += data.toString();
+    if (!report && output.length < 18000) output += data.toString();
   });
-  const limit = setTimeout(() => child.kill(), stopOnReport ? 30000 : 120000);
-  const poll = stopOnReport && setInterval(() => { if (existsSync(reportPath)) child.kill(); }, 200);
+  const reportPath = report && path.join(run, report + '.json');
+  const limit = setTimeout(() => child.kill(), report ? 30000 : 120000);
+  const poll = report && setInterval(() => { if (existsSync(reportPath)) child.kill(); }, 200);
   try {
     const [exitCode] = await once(child, 'close');
-    if (stopOnReport) assert.ok(existsSync(reportPath), 'Native probe did not complete');
-    else if (exitCode !== 0) throw new Error(purpose + ' failed with exit ' + exitCode + '\n' + output);
+    if (report) {
+      assert.ok(existsSync(reportPath), purpose + ' did not complete');
+      return JSON.parse(readFileSync(reportPath, 'utf8'));
+    }
+    if (exitCode !== 0) throw new Error(purpose + ' failed with exit ' + exitCode + '\n' + output);
     return output.trim();
   } finally { clearTimeout(limit); if (poll) clearInterval(poll); }
 }
@@ -66,18 +70,29 @@ const patch = path.join(run, 'smoke.argv.json');
 const probe = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), 'smoke-release-probe.mjs')).href;
 writeFileSync(patch, JSON.stringify([{ id: 'session-log-deepseek', disabled: true }, { id: 'session-title-llm', disabled: true },
   { insert: [{ id: 'crewbee-deepseek-release-smoke', name: probe }] }]), { flag: 'wx' });
-const listener = net.createServer();
-listener.listen(0, '127.0.0.1');
-await once(listener, 'listening');
-const port = listener.address().port;
-await new Promise((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
-await invoke(['--profile', 'web', '--patch', patch, '--host', '127.0.0.1', '--port', String(port), '--no-open'], 'Native DSH smoke', true);
-const result = JSON.parse(readFileSync(reportPath, 'utf8'));
+async function boot(phase) {
+  const listener = net.createServer();
+  listener.listen(0, '127.0.0.1');
+  await once(listener, 'listening');
+  const port = listener.address().port;
+  await new Promise((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+  return invoke(['--profile', 'web', '--patch', patch, '--host', '127.0.0.1', '--port', String(port), '--no-open'], 'Native DSH ' + phase, phase);
+}
+const result = await boot('installed');
 assert.ifError(result.error);
 assert.equal(result.presets.length, 4);
 assert.equal(result.modelStreams, 0);
 assert.equal(result.teamDigest, verification.sameDigest);
+await invoke(['plugin', '--profile', 'web', 'remove', 'crewbee-deepseek-harness', '--ignore-scripts', '--store-dir', dirs.store, ...pnpm], 'Official plugin removal');
+const updated = JSON.parse(readFileSync(path.join(profile, 'package.json'), 'utf8'));
+assert.ok(!Object.hasOwn(updated.dependencies ?? {}, 'crewbee-deepseek-harness'));
+assert.ok(!updated.dsh.profile.bundles.includes('crewbee-deepseek-harness'));
+assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'), verification.tarballSha256);
+const removal = await boot('removed');
+assert.ifError(removal.error);
+assert.equal(removal.presetsAbsent, result.presets.length);
+assert.equal(removal.modelStreams, 0);
 const summary = { host: '0.2.3-alpha.3', node: process.version, package: path.basename(archive), sha256: verification.tarballSha256,
-  officialCliInstalled: true, native: result, mode: mode ?? 'default-peers' };
+  officialCliInstalled: true, native: result, removal, mode: mode ?? 'default-peers' };
 writeFileSync(path.join(path.dirname(archive), 'native-verification.json'), JSON.stringify(summary, null, 2) + '\n', { flag: 'wx' });
 console.log(JSON.stringify(summary, null, 2));
