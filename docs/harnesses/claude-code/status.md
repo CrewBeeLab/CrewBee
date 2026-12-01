@@ -157,3 +157,11 @@ node scripts/harnesses/claude-code/pack.mjs integrations/claude-code/example-tea
 **本轮验证**：仅新增/受影响测试，合计 **3 通过、1 跳过、0 失败**（分两次执行）；限定 TypeScript 检查通过。通过项为 binding 说明/投影路径、模拟 tar 不可用时不生成候选且重复打包保留旧文件、模拟预检子进程环境。Windows 未授予文件 symlink 权限，因此 symlink 回归跳过；保留跨平台测试由正常 CI 执行，本地不宣称通过。预检 mock 的 `nativePluginValidation=true` 是模拟返回，绝非原生验证。测试内生成的第二份候选完成摘要/tar/Hook 离线检查，SHA-256 `763b643767a548a45ab2fe1b60f8d5a4cb5a97ace52856822fbef9a1fd9a7c52`；旧候选证据不转用于本次。
 
 复现命令为 `node --test --test-name-pattern=self-review tests/harnesses/claude-code/adapter.test.mjs`，本轮先运行前三项、增加预检修复后仅运行第四项，未重复已通过的前三项。未重跑完整 verify、旧 11/6 项套件、G1–G6 或宿主实验。初始 PR head 的自动 CI（含 Ubuntu/Windows 离线任务）曾通过；新 head 的 CI 结果需单独读取，不沿用初始结论。共享冲突的本地只读复现确认正文 marker 丢失；收到主 session 修复通知后不再重复该公共用例。
+
+### 2026-12-02 可构建的 CLI 预览
+
+与 `origin/main` 的 `eb62253313dd7bfb05952afb20d85813f531954f` 合成验证。公共 strictBody 修复已随 #12 合入，示例及宿主验证集无需改写资产。新增 [英文使用指南](../../../integrations/claude-code/README.md)，归档内 README 同步说明校验、按 scoped leader 选择、新会话切换、定制保护、回滚和停用。CI 改为只取本轮选出的归档、摘要和回执三件产物，避免传入测试生成的候选，缺产物时会报错。
+
+组合验证执行 `node scripts/harnesses/claude-code/verify.mjs`。限定类型检查通过，18 项本宿主测试中 17 通过，1 项因本机 Windows 文件 symlink 权限跳过。示例归档生成成功，4 个 Agent、11 个内容文件摘要、归档往返和离线 Hook 检查通过。合成树本地候选为 `package-YWxfJd/crewbee-native-review-team-0.1.0-preview.1.tgz`，SHA-256 `80caa8dfbcce7abda43758356cecffbf7df6c53199952812fdc6253620dcac66`。GitHub runner 重新打包的摘要以其 sidecar 为准。
+
+当前可交付的是可构建、有使用说明的 CLI 预览。原生 CLI 加载和发现仍有客户端阻塞，运行时 Hook、并行协作、重载及 GUI 能力保持原有验证状态。后续接受条件和重现步骤见 [英文 issue 草稿](follow-up-issues.md)。

@@ -1,6 +1,6 @@
 # 打包与发布边界
 
-状态：有限验证，已保留实验脚本，**不准备实际发布**。当前仅有 CLI 文档目标 2.1.319（preflight 接受 2.1.319+ 的 2.1 系列），没有任何真实宿主支持认证。运行 Hook 需 Node 18+；构建使用仓库已有 TypeScript/esbuild/yaml 和系统 tar，本地检查在 Node 24.13.1 完成。
+状态：可构建的 CLI 预览，使用方式见 [英文使用指南](../../../integrations/claude-code/README.md)。当前 CLI 文档目标为 2.1.319（preflight 接受 2.1.319+ 的 2.1 系列），原生验证待补。运行 Hook 需 Node 18+；构建使用仓库已有 TypeScript/esbuild/yaml 和系统 tar，本地检查在 Node 24.13.1 完成。
 
 ## 本地可复核命令
 
@@ -22,7 +22,7 @@ node scripts/harnesses/claude-code/release.mjs
 
 ## CI/CD 候选
 
-- `harness-claude-code-ci.yml`：PR 路径过滤和手动触发，Ubuntu/Windows，Node 24，隔离验证并上传 CI artifact。工作流仅编写，未执行。
+- `harness-claude-code-ci.yml`：PR 路径过滤和手动触发，Ubuntu/Windows，Node 24。每个 job 将该次验证的一个候选归档、SHA-256 sidecar 与 `verification.json` 上传为 CI artifact。在 [Actions 页面](https://github.com/CrewBeeLab/CrewBee/actions/workflows/harness-claude-code-ci.yml) 选择对应修订的成功运行。
 - `harness-claude-code-release.yml`：手动 prepare 为默认；显式 publish=true 才进发布 job，指定 environment，最小 contents 权限。**命名 environment 不等于已配置 required reviewer**，须管理员另行设置并取得用户授权。
 - 版本来自适配器 `adapterVersion`，与根 npm 版本分离；候选标签 `harness-claude-code-v0.1.0-preview.1`。不创建、不推送 tag。发布脚本只允许预先存在且指向 HEAD 的正确标签、干净 checkout、真实宿主证据，创建 GitHub prerelease；不发布 npm、不上传插件市场。
 - 真机证据 JSON 须包括 revision、client=cli、version、references（人工可复核证据）和 nativePluginValidation/parallelWorkers/messageHandoff/independentReview/userIntervention/readonlyDenied/outOfTeamDenied/failureCancelResume 全部为 true。证据可以在被测 revision 之后另行提交，但被测 revision 必须是 HEAD 祖先，代码、源资产、构建脚本、测试、工作流、依赖和 TypeScript 配置必须无差异。不存在填写好的证据文件，离线结果不可代填。布尔字段检查不是对证据内容的独立认证，仍需人类审阅。
@@ -35,3 +35,5 @@ node scripts/harnesses/claude-code/release.mjs
 2026-11-29 修复后本地候选：`package-Dxt25O/crewbee-native-review-team-0.1.0-preview.1.tgz`（位于 `.artifacts/harnesses/claude-code/`），SHA-256 `bb22f2438787736eb34ece2a666237704223adeaeb6fa165b4c6db22789312ac`。源加载现在启用公共 strictBody，无标题或重名正文会使打包失败；合法补充字段保留并按 include 渲染。独占 scripts/tests 子进程均显式隐藏 Windows 窗口。6 项相关回归、类型检查与新候选离线归档 smoke 通过；证据为 `strict-body-fix-2XLlgy/verification.json`。预览版本保持不变，候选以独立目录及摘要区分；无实际发布。旧候选及其历史环境记录不移用为新候选宿主证明，真实验收和发布门槛仍未满足。
 
 PR #16 自审后：打包先使用 `.pending-package-*`，只有归档及摘要成功后才转为 `package-*`，失败不会被现有候选上传 glob 选中；待诊断文件保留，不自动清理。重复运行不覆盖已有候选，也不合并用户手改投影。只消费普通 manifest/policy/Agent 源文件；源符号链接应改为显式复制的普通文件，防止引入 Team 外资产。预检使用隔离 home 和 OS 环境白名单，不继承认证/provider 配置。协作 binding 说明随投影保留。新增回归内候选 SHA-256 为 `763b643767a548a45ab2fe1b60f8d5a4cb5a97ace52856822fbef9a1fd9a7c52`，仅离线验证；Windows 本地 symlink 回归因权限跳过。仍需 #12 的公共 strictBody 冲突修复及独立真机验收，不解除发布门槛。详见 [status 自审记录](status.md#2026-11-29-pr-16-代码自审)。
+
+2026-12-02 交付更新：#12 的公共修复已随 main 合入组合树，新候选构建通过。候选交付走 PR CI artifact，独立的 GitHub Release 仍要满足真机证据和人工授权门槛。剩余工作见 [英文 issue 草稿](follow-up-issues.md)。

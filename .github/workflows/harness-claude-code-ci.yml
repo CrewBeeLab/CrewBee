@@ -12,6 +12,7 @@ on:
       - 'integrations/claude-code/**'
       - 'scripts/harnesses/claude-code/**'
       - 'tests/harnesses/claude-code/**'
+      - 'docs/harnesses/claude-code/**'
       - 'package*.json'
       - 'tsconfig*.json'
       - '.github/workflows/harness-claude-code-ci.yml'
@@ -32,11 +33,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node scripts/harnesses/claude-code/verify.mjs
+      - id: candidate
+        run: node scripts/harnesses/claude-code/verify.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: claude-code-preview-${{ matrix.os }}
+          include-hidden-files: true
+          if-no-files-found: error
           path: |
-            .artifacts/harnesses/claude-code/package-*/*.tgz
-            .artifacts/harnesses/claude-code/package-*/*.sha256
-            .artifacts/harnesses/claude-code/package-*/verification.json
+            ${{ steps.candidate.outputs.archive }}
+            ${{ steps.candidate.outputs.checksum }}
+            ${{ steps.candidate.outputs.verification }}
