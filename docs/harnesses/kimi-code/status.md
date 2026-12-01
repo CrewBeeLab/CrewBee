@@ -1,5 +1,13 @@
 # Kimi Code 适配状态
 
+## 2026-12-02 可构建预览交付
+
+当前交付为 **Kimi Code CLI preview candidate**。安装、选择 Team、定制保护与卸载步骤见 [English user guide](../../../integrations/kimi-code/README.md)。#12 已合入 `main`，当前分支包括共享的 `strictBody` 修正。Kimi 专属的 `verify.mjs` 通过 32 项测试并生成带 SHA-256 回执的八文件 ZIP。
+
+最终 ZIP 解压后，在隔离的 Windows Kimi Code CLI 2.8.1 上通过官方本地 REST 安装与卸载。托管目录的八个文件与解压文件完全一致，卸载后安装记录消失，托管文件和原始文件均保留。
+
+11 月 30 日曾按授权提交一次只读共同任务。官方宿主接受提示，但首个 Leader 回合以 `provider.auth_error` 结束，服务端报告当前账号订阅无权使用 Kimi Code。原生记录显示没有成员、工具调用、交接或 Reviewer 运行。这些限制不阻塞预览交付，后续验证见 [issue-ready English follow-ups](follow-up-issues.md)。
+
 日期：2026-11-28。结论：**CLI 有限验证；桌面、VS Code、Web 为后续阶段**。这是依据本轮用户补充优先级规则做出的范围调整，不以已写代码作为继续扩张的理由。
 
 ## 2026-11-29 原生安装、角色绑定与定制保留

@@ -84,7 +84,7 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
   }
   const diagnostics: Diagnostic[] = [
     { code: "permission_inheritance", message: "Explicit inherit-host binding: allow/ask are not approval rules; Kimi parent permissions govern operations. Deny-all rules become tool exclusions." },
-    { code: "delegation_boundary_unverified", message: "Explicit subagents emitted. Main-agent allowlist behavior differs in docs/source; resume and discovery shadowing require native acceptance." },
+    { code: "delegation_boundary_unverified", message: "Explicit subagents are included. Higher-precedence Agent files can shadow plugin roles. Live dispatch and resume enforcement remain unverified." },
     { code: "owner_relay", message: "Members return self-contained results. Peer collaboration requests are routed by Owner; no peer mailbox or live message tool is claimed." },
     { code: "exposure_not_enforced", message: "Kimi can select any discovered Agent as main; internal-only is a usage convention." },
   ];
@@ -147,7 +147,25 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
   const pluginId = `crewbee-${team.manifest.id}`;
   files["kimi.plugin.json"] = json({ name: pluginId, version: ADAPTER_VERSION, description: `CrewBee ${team.manifest.name}; native Agent preview`, agents: "./agents/", commands: "./commands/" });
   files["commands/start.md"] = `---\ndescription: Explain how to start this CrewBee Team\n---\nThis command does not change the current session's bound agent. Tell the user to start a NEW terminal session with kimi --agent ${leader}. Once selected, the task is: $ARGUMENTS\n`;
-  files["README.md"] = `# ${team.manifest.name} — Kimi Code preview\n\nBaseline: Kimi Code CLI ${KIMI_BASELINE}; model-driven collaboration acceptance pending.\n\nInstall this reviewed directory with /plugins install <directory>, then restart Kimi and run: kimi --agent ${leader}\n\nDo not use /new to keep Team selection: /new returns to the default main agent. Resume with kimi --session <id>, without --agent.\n\nKimi reinstallation replaces the managed copy, including edits made there. Keep an independent copy of the previous export. Edit your source Team, export a new directory, and use CrewBee's preflight-reinstall to check the installed directory against the previous export before reinstalling. If the copy has drifted, preserve it and reconcile user changes into the source Team first.\n\nSee crewbee.projection.json for diagnostics and canonical ids. Only the Leader delegates; members report to Owner. Read-only profiles restrict tool access, not filesystem visibility.\n`;
+  files["README.md"] = [
+    `# ${team.manifest.name} — Kimi Code preview`,
+    "",
+    `This plugin targets Kimi Code CLI ${KIMI_BASELINE}. Native installation and role binding have been verified. Model-driven collaboration is pending.`,
+    "",
+    "1. If you received a ZIP, extract it into a new directory. Use the directory containing `kimi.plugin.json`.",
+    "2. In Kimi Code, run `/plugins install <absolute-extracted-directory>`.",
+    `3. From the intended workspace, start a new terminal session with \`kimi --agent ${leader}\`. This binds the Team Leader.`,
+    `4. To uninstall, run \`/plugins remove ${pluginId}\`, confirm removal, and open a new session. Kimi leaves the managed files and original source on disk.`,
+    "",
+    "Project, extra and user Agents with the same name take priority over plugin Agents. Use a workspace without these collisions to select this Team. `/new` starts with the default Agent. To resume an already bound session, use `kimi --session <id>`.",
+    "",
+    "Edit the original CrewBee Team, then export into a new directory. Before reinstalling, keep an independent prior export and use CrewBee's `preflight-reinstall` command to compare it with Kimi's installed copy. Kimi replaces that copy on reinstall. If the preflight reports drift, preserve the copy and reconcile edits into the source Team first.",
+    "",
+    "The projection records canonical role IDs and capability diagnostics in `crewbee.projection.json`. The Leader coordinates and relays handoffs. Kimi settings govern approvals. Read-only profiles constrain tools and can still read files outside the workspace.",
+    "",
+    "See the [user guide](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/integrations/kimi-code/README.md) and [report an issue](https://github.com/CrewBeeLab/CrewBee/issues/new). Include the host version, role IDs and a redacted error or description.",
+    "",
+  ].join("\n");
   // Sanitized semantic provenance: no private/local paths and no copied source documents.
   files["crewbee.projection.json"] = json({
     schemaVersion: 1, adapterVersion: ADAPTER_VERSION, hostBaseline: KIMI_BASELINE,
