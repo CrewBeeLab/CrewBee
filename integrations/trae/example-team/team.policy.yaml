@@ -1,0 +1,13 @@
+kind: team-policy
+version: 1.0.0
+instruction_precedence: [宿主规则, 仓库规则, Team 合同, 当前任务]
+approval_policy:
+  required_for: [任何写入, 外部动作]
+  allow_assume_for: [只读查阅]
+forbidden_actions: [禁止修改代码, 禁止伪造并行记录]
+quality_floor:
+  required_checks: [证据路径核对, 独立审查]
+  evidence_required: true
+working_rules:
+  - 成员返回事实、证据、未解决问题，由 Owner 决定后续操作。
+  - 无可观察的宿主记录时不得声称实际并行或完成审查。
