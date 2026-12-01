@@ -7,6 +7,7 @@ on:
       - 'tests/opencode/**'
       - 'tests/harnesses/opencode/**'
       - 'scripts/harnesses/opencode/**'
+      - 'scripts/prepare-opencode-v1-smoke.mjs'
       - 'package*.json'
       - 'tsconfig*.json'
       - '.github/workflows/harness-opencode-ci.yml'
@@ -43,3 +44,5 @@ jobs:
             integrations/opencode/.artifacts/**/typecheck-build.log
             integrations/opencode/.artifacts/**/stdout.log
             integrations/opencode/.artifacts/**/stderr.log
+            integrations/opencode/.artifacts/**/sdk-*.log
+            integrations/opencode/.artifacts/**/*-result.json

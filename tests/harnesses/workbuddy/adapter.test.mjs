@@ -124,7 +124,8 @@ test("copy command creates an editable sibling and refuses overwrite/nesting", (
   const target = path.join(path.dirname(source), "custom");
   const script = path.join(repoRoot, "scripts/harnesses/workbuddy/copy-team.mjs");
   const run = (destination) => spawnSync(process.execPath, [script, source, destination], { encoding: "utf8" });
-  assert.equal(run(target).status, 0);
+  const copied = run(target);
+  assert.equal(copied.status, 0, copied.stderr);
   assert.notEqual(run(target).status, 0);
   assert.notEqual(run(path.join(source, "nested")).status, 0);
   assert.ok(existsSync(path.join(target, "team.manifest.yaml")));

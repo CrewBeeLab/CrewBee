@@ -36,7 +36,7 @@ test("real file Team projects canonical members, main-session entry, policy and 
   assert.match(p.files["commands/crewbee/inspection-team.md"], /independent reviewer/i);
 });
 test("saved customization reloads through the common loader and changes provenance", () => {
-  const dir = mkdtempSync(resolve(".artifacts/harnesses/qwen-code/custom-"));
+  const dir = join(mkdtempSync(resolve(".artifacts/harnesses/qwen-code/custom-")), "team");
   cpSync(source, dir, { recursive: true, force: false, errorOnExist: true });
   const file = join(dir, "explorer.agent.md");
   writeFileSync(file, readFileSync(file, "utf8").replaceAll("Locate relevant", "Inspect customized"));
