@@ -1,0 +1,55 @@
+name: harness-copilot-cli-ci
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/harness-copilot-cli-ci.yml'
+      - 'integrations/copilot-cli/**'
+      - 'scripts/harnesses/copilot-cli/**'
+      - 'src/adapters/copilot-cli/**'
+      - 'src/agent-teams/**'
+      - 'src/core/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'tests/harnesses/copilot-cli/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify the packaged launcher
+        run: node --test tests/harnesses/copilot-cli/launch-preflight.test.mjs
+      - name: Build and verify the preview archive
+        id: pack
+        run: |
+          result=$(node scripts/harnesses/copilot-cli/package.mjs)
+          archive=$(jq -er '.archive' <<< "$result")
+          release_dir=$(dirname "$archive")
+          (cd "$release_dir" && sha256sum -c "$(basename "$archive").sha256")
+          test -s "$release_dir/contents.sha256.json"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "inventory=$release_dir/contents.sha256.json" >> "$GITHUB_OUTPUT"
+      - name: Upload review candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: crewbee-copilot-cli-preview
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            ${{ steps.pack.outputs.archive }}
+            ${{ steps.pack.outputs.archive }}.sha256
+            ${{ steps.pack.outputs.inventory }}
