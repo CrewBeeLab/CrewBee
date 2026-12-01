@@ -16,7 +16,7 @@ export function run(command, args, options = {}) {
 export function build() {
   mkdirSync(artifacts, { recursive: true });
   const out = mkdtempSync(path.join(artifacts, "build-"));
-  run(process.execPath, [path.join(root, "node_modules/typescript/bin/tsc"), "-p", "scripts/harnesses/gemini-cli/tsconfig.json", "--outDir", out]);
+  run(process.execPath, [createRequire(import.meta.url).resolve("typescript/bin/tsc"), "-p", "scripts/harnesses/gemini-cli/tsconfig.json", "--outDir", out]);
   return out;
 }
 export function adapter(out) {
@@ -26,7 +26,7 @@ export function materialize(projection, destination) {
   // A new directory is mandatory: no generated/user files are overwritten.
   const files = { ...projection.files,
     "hooks/boundary.cjs": readFileSync(path.join(root, "integrations/gemini-cli/hooks/boundary.cjs"), "utf8"),
-    "README.md": readFileSync(path.join(root, "integrations/gemini-cli/README.md"), "utf8"),
+    "README.md": readFileSync(path.join(root, "integrations/gemini-cli/PREVIEW.md"), "utf8"),
     "LICENSE": readFileSync(path.join(root, "LICENSE"), "utf8"),
   };
   for (const name of Object.keys(files)) assertPackagePath(name);

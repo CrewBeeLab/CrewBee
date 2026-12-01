@@ -1,5 +1,7 @@
 # CrewBee for Gemini CLI（实验适配）
 
+[English quick start and feedback](PREVIEW.md)
+
 基线：Gemini CLI `0.71.1`，Node.js 20+；建议 Node.js 24。当前包为只读研究与独立审查示例，包含 Leader、两个研究成员与 Reviewer。不是完整 Coding Team 的兼容声明。
 
 本目录的 `teams/` 保存可编辑 CrewBee 源资产；生成 Extension 是只读运行投影。不要直接修改生成的 `agents/`、`GEMINI.md` 或边界文件。修改源资产后输出到新目录，保留旧版本用于回滚。

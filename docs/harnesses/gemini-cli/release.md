@@ -1,5 +1,7 @@
 # 分发边界与已保留脚本
 
+2026-12-02 更新：可交付本地预览候选 `0.1.0-preview.1`。使用 [English quick start](../../../integrations/gemini-cli/PREVIEW.md) 的 `pack` 命令构建，将归档与 SHA-256 配对交付。最终归档包含同一英文说明，解包到新目录后按 Gemini CLI 的目录安装入口操作。隔离 Windows 已验证安装、发现和卸载。后续验证见 [英文 issue 草案](preview-issues.md)。下文保留先前实验和打包边界。
+
 状态：有限验证；**没有新增 CI/CD 工作流，没有实际发布或市场提交**。优先级修正前写出的打包脚本保留，仅用于验证产物可搬运和内容一致性。
 
 已有 `cli.mjs project|pack`：复用本仓库 TypeScript/YAML 依赖，构建到 `integrations/gemini-cli/.artifacts/build-<unique>/`，不碰根 dist，不安装依赖、不修改 lockfile。生成目录必须不存在。`pack` 使用系统 tar 创建 `tar.gz` 并附 SHA-256；归档根是 Extension 根，不含 node_modules、源仓库、凭据或用户配置。
