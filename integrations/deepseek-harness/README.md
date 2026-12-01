@@ -44,3 +44,5 @@ The file tools are `read`, `glob`, and `grep`. Unsupported write permissions, ex
 Team authoring uses source files. The host's preset view supports inspection. GUI Team editing, profile-to-source sync, generalized upgrade merges, and active-session migration are deferred. The checks use local tarballs. Registry installation by package name is a post-publication check.
 
 For an installation, preset, or collaboration problem, include the DSH and Node versions, archive filename, Team digest from `plan.json`, and steps with expected and actual behavior. Remove credentials and private workspace data from logs. [Report an issue](https://github.com/CrewBeeLab/CrewBee/issues/new/choose)
+
+Follow known gaps and work across preview hosts in the [harness preview tracker](https://github.com/CrewBeeLab/CrewBee/issues/26).
