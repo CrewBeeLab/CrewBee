@@ -1,0 +1,40 @@
+name: harness-opencode-release-candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/harnesses/opencode/verify.mjs
+      - run: node scripts/harnesses/opencode/host-smoke.mjs 1.18.29
+      - run: node scripts/harnesses/opencode/host-smoke.mjs 2.2.0
+      - run: node scripts/harnesses/opencode/host-smoke.mjs 2.4.2
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: opencode-release-candidate
+          include-hidden-files: true
+          if-no-files-found: error
+          path: integrations/opencode/.artifacts/verify-*/*.tgz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opencode-release-evidence
+          include-hidden-files: true
+          path: |
+            integrations/opencode/.artifacts/**/summary.json
+            integrations/opencode/.artifacts/**/failure.json
+            integrations/opencode/.artifacts/**/stdout.log
+            integrations/opencode/.artifacts/**/stderr.log
+            integrations/opencode/.artifacts/**/tests.log
+      # Publishing remains in CrewBee's existing reviewed release-ci/tag/publish
+      # chain. This workflow never bumps a version, tags, commits or publishes.
