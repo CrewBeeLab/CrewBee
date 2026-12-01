@@ -7,6 +7,14 @@
 
 ## 0. 最新验证结果与执行收敛（2026-12-02）
 
+### WorkBuddy 源资产复制保护（2026-12-02 05:30 轮次）
+
+实践测试发现 `copy-team.mjs` 只比较路径文本，Windows junction 或目录 symlink 可使看似外部的目标实际位于源目录内。旧命令失败前已在合成源目录新增 `nested`，构成可复现的源资产污染。修复在任何写入前解析源目录和目标现有父目录的真实路径，再检查包含关系；保留正常同级复制及已有目标拒绝覆盖。
+
+[PR #40](https://github.com/CrewBeeLab/CrewBee/pull/40) 已以 `af55d0b` 合入 dev。Windows 两项定向复制测试通过（新回归修复前失败、修复后通过，未跳过）；[PR 通用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46749912320) 全部通过，其中 Linux 完整测试 400/400，包含目录 symlink 回归；[WorkBuddy 项目归档检查](https://github.com/CrewBeeLab/CrewBee/actions/runs/46749912311) 通过。PR 共 10 项检查成功。合并提交 `af55d0b` 的 [dev CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46750490792) 9/9 通过。
+
+本次不承诺抵御检查后文件系统被其他进程并发替换；不涉及宿主 UI、模型执行或升级器。#28 的原生验证事项仍开放。main 未改、未发布，Codex 本机接入与验收继续暂停。
+
 ### 预览入口可发现性修复（2026-12-02 05:00 轮次）
 
 实时核对 dev CI 仍为通过，#38 已关闭，没有新增失败。本轮从首次贡献者路径检查发现：中英文 README 仍将其他 harness 全部写为“下一阶段”，未提供已合入的 11 个预览入口；WorkBuddy 控制表直链的是带占位符的生成模板，不能作为直接安装入口。
