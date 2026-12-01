@@ -23,5 +23,6 @@ jobs:
             integrations/trae/.artifacts/release-*/*.tar.gz
             integrations/trae/.artifacts/release-*/*.sha256
             integrations/trae/.artifacts/release-*/verification.json
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
