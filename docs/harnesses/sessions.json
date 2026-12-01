@@ -61,16 +61,16 @@
       "threadId": "01a222b4-0e91-7660-b7b8-d3d34c67b10e",
       "hostId": "local",
       "branch": "harness/claude-code",
-      "commit": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
+      "commit": "f08a199f2b1e870547834d1ddd3a88b10415a0c1",
       "pushed": true,
       "pullRequest": {
         "number": 16,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/16",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/claude-code",
-        "headRefOid": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
+        "headRefOid": "f08a199f2b1e870547834d1ddd3a88b10415a0c1",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -111,6 +111,22 @@
           "headRefOid": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
           "evidence": "核对当前候选归档摘要和四个角色 ID，确认官方无凭据验证入口。",
           "remaining": "缺完整且可校验的 Windows x64 2.1.332 CLI。"
+        },
+        "mergedAt": "2026-12-01T20:26:07Z",
+        "mergeCommit": "d2662df99c86dd19d99246b9521c67c231b70149",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "17 项通过、1 权限跳过，归档解包通过；原生发现后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/claude-code/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/30",
+          "checksAtSnapshot": {
+            "FAILURE": 1,
+            "IN_PROGRESS": 2,
+            "SUCCESS": 10,
+            "QUEUED": 1
+          },
+          "ciHead": "f08a199f2b1e870547834d1ddd3a88b10415a0c1"
         }
       }
     },
@@ -120,16 +136,16 @@
       "threadId": "01a222b4-10e1-7d23-8d57-692acc28cf18",
       "hostId": "local",
       "branch": "harness/workbuddy",
-      "commit": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
+      "commit": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2",
       "pushed": true,
       "pullRequest": {
         "number": 13,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/13",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/workbuddy",
-        "headRefOid": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
+        "headRefOid": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -169,6 +185,20 @@
           "headRefOid": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
           "evidence": "核对官方项目 Agent 字段、项目优先级和工作区信任条件，准备两份隔离项目供验证发现和覆盖。",
           "remaining": "待桌面隔离时段。斜杠补全只能证明项目发现，Agent 与规则加载仍需单独核验。专家团 ZIP 继续暂缓。"
+        },
+        "mergedAt": "2026-12-01T20:24:59Z",
+        "mergeCommit": "df2682631258e79b0f3e85cc2de9b9aea338d7e0",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "通用与 Coding 项目 ZIP 通过；完整专家团导入暂缓",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/workbuddy/project-preview.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/28",
+          "checksAtSnapshot": {
+            "QUEUED": 11,
+            "IN_PROGRESS": 2
+          },
+          "ciHead": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2"
         }
       }
     },
@@ -178,16 +208,16 @@
       "threadId": "01a222b4-1358-7192-b0df-a20ec1b148cb",
       "hostId": "local",
       "branch": "harness/deepseek-harness",
-      "commit": "2f7cf932dff44474e8ee0145442569b463ade070",
+      "commit": "42f13c4735dd11bac81b17b298b85fe5810250b7",
       "pushed": true,
       "pullRequest": {
         "number": 24,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/24",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "main",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/deepseek-harness",
-        "headRefOid": "2f7cf932dff44474e8ee0145442569b463ade070",
+        "headRefOid": "42f13c4735dd11bac81b17b298b85fe5810250b7",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-30T12:52:33+08:00",
@@ -346,6 +376,22 @@
             "Main-commit candidate and npm publisher package permission",
             "Post-publication registry integrity and official package-name install"
           ]
+        },
+        "mergedAt": "2026-12-01T20:25:43Z",
+        "mergeCommit": "7a1019c6fec010b0618db9c1cf82e07528549449",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "原生安装、四 preset、卸载通过；固定旧归档模型协作已有证据",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/deepseek-harness/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/35",
+          "checksAtSnapshot": {
+            "QUEUED": 11,
+            "SKIPPED": 2,
+            "SUCCESS": 1,
+            "IN_PROGRESS": 1
+          },
+          "ciHead": "42f13c4735dd11bac81b17b298b85fe5810250b7"
         }
       }
     },
@@ -355,16 +401,16 @@
       "threadId": "01a222b4-37cb-7c02-b93a-07726162a4f8",
       "hostId": "local",
       "branch": "harness/kimi-code",
-      "commit": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+      "commit": "78957496531a387b7cd487dc00df5504a4698d36",
       "pushed": true,
       "pullRequest": {
         "number": 15,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/15",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/kimi-code",
-        "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+        "headRefOid": "78957496531a387b7cd487dc00df5504a4698d36",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T19:03:50+08:00",
@@ -430,6 +476,21 @@
             "Use an entitled Kimi Code account in the isolated profile before another attempt",
             "Actual member execution, handoff and review"
           ]
+        },
+        "mergedAt": "2026-12-01T20:25:07Z",
+        "mergeCommit": "8d75d33f469543099adee8c05b268b1abb3fcf0d",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "32 项通过，原生安装与卸载通过；模型账号权限后续处理",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/kimi-code/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/34",
+          "checksAtSnapshot": {
+            "QUEUED": 10,
+            "SKIPPED": 2,
+            "SUCCESS": 2
+          },
+          "ciHead": "78957496531a387b7cd487dc00df5504a4698d36"
         }
       }
     },
@@ -439,16 +500,16 @@
       "threadId": "01a222b4-3a46-7a80-97a8-1a2227392372",
       "hostId": "local",
       "branch": "harness/qwen-code",
-      "commit": "9837146763596236d42dc0a2a5feb35591835a05",
+      "commit": "619f9c1bfb279158d00ec359f26ea72899dc6128",
       "pushed": true,
       "pullRequest": {
         "number": 21,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/21",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/qwen-code",
-        "headRefOid": "9837146763596236d42dc0a2a5feb35591835a05",
+        "headRefOid": "619f9c1bfb279158d00ec359f26ea72899dc6128",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -489,6 +550,22 @@
           "headRefOid": "9837146763596236d42dc0a2a5feb35591835a05",
           "evidence": "用 v0.29.0 官方解析器验证独立命名副本及可编辑字段，三方差异预览检出描述和提示正文冲突，源文件字节保持不变。",
           "remaining": "官方更新解析会丢弃未知字段，整段提示正文无法可靠还原为结构化 Team。真实客户端与无损写回待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:28Z",
+        "mergeCommit": "acf1c0889fadacd0a34ab88624a3bff393b63697",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "8 文件候选及两项回归通过；原生安装和 GUI 副本后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/qwen-code/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/37",
+          "checksAtSnapshot": {
+            "QUEUED": 10,
+            "IN_PROGRESS": 2,
+            "SKIPPED": 2,
+            "SUCCESS": 2
+          },
+          "ciHead": "619f9c1bfb279158d00ec359f26ea72899dc6128"
         }
       }
     },
@@ -498,16 +575,16 @@
       "threadId": "01a222b4-3cbe-7e41-9e0b-513c4dacc70c",
       "hostId": "local",
       "branch": "harness/codebuddy-code",
-      "commit": "df2de34f46a1b56ba74d13558359b2a829958108",
+      "commit": "4e672cc382fc6cbcde25d872175888080f215aa2",
       "pushed": true,
       "pullRequest": {
         "number": 17,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/17",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/codebuddy-code",
-        "headRefOid": "df2de34f46a1b56ba74d13558359b2a829958108",
+        "headRefOid": "4e672cc382fc6cbcde25d872175888080f215aa2",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -548,6 +625,22 @@
           "headRefOid": "df2de34f46a1b56ba74d13558359b2a829958108",
           "evidence": "Windows 官方 2.187.0 验证并启用了当前 preview.3，原生 reload 计数为 4 个 Agent、0 错误。插件根 `settings.json` 的 Leader 字段能被读取，显式 `--agent` 也能改变宿主报告的默认字符串。",
           "remaining": "两条路径的 job dispatch 目录仍只列内置 `cli`。ACP 空会话要求认证，Leader 实际绑定和逐角色执行待验证。Web UI 方向仍缺公开绑定机制。"
+        },
+        "mergedAt": "2026-12-01T20:24:01Z",
+        "mergeCommit": "413eba08303c728d7da793bbb18287f6b9e44cf7",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "15 项测试及双模式归档通过；原生 manifest 通过，Leader 绑定后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/docs/harnesses/codebuddy-code/quickstart.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/36",
+          "checksAtSnapshot": {
+            "FAILURE": 1,
+            "IN_PROGRESS": 2,
+            "SUCCESS": 9,
+            "QUEUED": 4
+          },
+          "ciHead": "4e672cc382fc6cbcde25d872175888080f215aa2"
         }
       }
     },
@@ -557,16 +650,16 @@
       "threadId": "01a222b4-3ed2-7761-ba0e-424c61a4792a",
       "hostId": "local",
       "branch": "harness/cursor",
-      "commit": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
+      "commit": "4ec362fe10c5b3aefcea5127c360039b9518c151",
       "pushed": true,
       "pullRequest": {
         "number": 22,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/22",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/cursor",
-        "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
+        "headRefOid": "4ec362fe10c5b3aefcea5127c360039b9518c151",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T18:02:51+08:00",
@@ -607,6 +700,21 @@
           "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
           "evidence": "`b4375bb` 修复生成 Skill 名称和描述超限。4 项定向检查、2 份官方 schema 校验、11 项 PR CI 通过。",
           "remaining": "未取得可用 CLI，真实客户端发现和执行待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:36Z",
+        "mergeCommit": "76f27a895233babdb239740dabc0d758673ca8c2",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "自定义 Team 的复制、验证、安装通过；真实宿主执行后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/cursor/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/32",
+          "checksAtSnapshot": {
+            "QUEUED": 9,
+            "IN_PROGRESS": 3,
+            "SUCCESS": 2
+          },
+          "ciHead": "4ec362fe10c5b3aefcea5127c360039b9518c151"
         }
       }
     },
@@ -616,16 +724,16 @@
       "threadId": "01a222b4-74e8-7470-9613-8abb1b15bb17",
       "hostId": "local",
       "branch": "harness/gemini-cli",
-      "commit": "6af9d36175ad27948354154185d7b1352ff45ff3",
+      "commit": "9add95938d551c330571ce8a8b842dc1f97fbe2d",
       "pushed": true,
       "pullRequest": {
         "number": 19,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/19",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/gemini-cli",
-        "headRefOid": "6af9d36175ad27948354154185d7b1352ff45ff3",
+        "headRefOid": "9add95938d551c330571ce8a8b842dc1f97fbe2d",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -665,6 +773,21 @@
           "headRefOid": "6af9d36175ad27948354154185d7b1352ff45ff3",
           "evidence": "官方 0.71.1 在隔离目录原生发现 Extension 为 active，正确解析三名角色的正文、模型配置和工具，13 个安装文件与投影哈希一致。",
           "remaining": "安装命令复制完成后超时。正常退出及真实会话中的 Agent、Hook、Policy 生效待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:14Z",
+        "mergeCommit": "e8caff164ed539f1eb85a8e982f90236394fc8f6",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "隔离安装、三角色发现与卸载通过；模型协作待试用",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/gemini-cli/PREVIEW.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/33",
+          "checksAtSnapshot": {
+            "IN_PROGRESS": 3,
+            "QUEUED": 8,
+            "SUCCESS": 1
+          },
+          "ciHead": "9add95938d551c330571ce8a8b842dc1f97fbe2d"
         }
       }
     },
@@ -674,16 +797,16 @@
       "threadId": "01a222b4-78fa-7681-8814-d21de0a8c122",
       "hostId": "local",
       "branch": "harness/copilot-cli",
-      "commit": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
+      "commit": "9ee7ae68faddc068a2330230aaf014cf3f3ea315",
       "pushed": true,
       "pullRequest": {
         "number": 18,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/18",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/copilot-cli",
-        "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
+        "headRefOid": "9ee7ae68faddc068a2330230aaf014cf3f3ea315",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T18:02:51+08:00",
@@ -723,6 +846,19 @@
           "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
           "evidence": "`fe88bf5` 在打包后的启动器加入只读预检，核对四个角色 ID、Leader 和源摘要，发现标准用户或项目目录内同名定义时停止启动。4 项定向检查和 9 项 PR CI 通过。",
           "remaining": "宿主真正选用的来源、外部插件或组织策略覆盖，以及 VS Code 隔离与 GUI 仍待验证。"
+        },
+        "mergedAt": "2026-12-01T20:26:14Z",
+        "mergeCommit": "780742f51a47c7190ef8fa9649bc7d0642fbeb09",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "12 文件归档与四角色预检通过；原生 CLI/GUI 后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/copilot-cli/preview-guide.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/31",
+          "checksAtSnapshot": {
+            "QUEUED": 13
+          },
+          "ciHead": "9ee7ae68faddc068a2330230aaf014cf3f3ea315"
         }
       }
     },
@@ -732,16 +868,16 @@
       "threadId": "01a222b4-7d2f-7523-8bd9-b2f355573191",
       "hostId": "local",
       "branch": "harness/trae",
-      "commit": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
+      "commit": "e41551b52b3425dcd8433344fc81f50861088da9",
       "pushed": true,
       "pullRequest": {
         "number": 25,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/25",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/trae",
-        "headRefOid": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
+        "headRefOid": "e41551b52b3425dcd8433344fc81f50861088da9",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -782,6 +918,24 @@
           "headRefOid": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
           "evidence": "官方 CLI 2.0 文档确认 `TRAE_HOME` 隔离和角色入口。",
           "remaining": "缺可用宿主，CLI 与桌面的角色文件兼容及来源刷新未验证。完整 Team 暂缓。"
+        },
+        "mergedAt": "2026-12-01T20:24:09Z",
+        "mergeCommit": "23a551016f81be18e0f20b9512e0e876b101088a",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "25 文件归档与四平台专项 CI 通过；原生 Team 执行后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/trae/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/27",
+          "checksAtSnapshot": {
+            "FAILURE": 1,
+            "IN_PROGRESS": 1,
+            "SKIPPED": 2,
+            "SUCCESS": 7,
+            "CANCELLED": 1,
+            "QUEUED": 6
+          },
+          "ciHead": "e41551b52b3425dcd8433344fc81f50861088da9"
         }
       }
     },
@@ -866,16 +1020,16 @@
       "threadId": "01a222b5-27da-7fc1-9f73-516d3beebe58",
       "hostId": "local",
       "branch": "harness/antigravity",
-      "commit": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
+      "commit": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1",
       "pushed": true,
       "pullRequest": {
         "number": 20,
         "url": "https://github.com/CrewBeeLab/CrewBee/pull/20",
-        "state": "OPEN",
-        "isDraft": true,
-        "baseRefName": "harness/shared",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
         "headRefName": "harness/antigravity",
-        "headRefOid": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
+        "headRefOid": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1",
         "dependencyPr": 12,
         "ciReview": {
           "checkedAt": "2026-11-29T05:03:37+08:00",
@@ -915,20 +1069,33 @@
           "headRefOid": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
           "evidence": "校验 Google 官方 CLI 1.5.20 的 SHA-512 后，当前候选通过严格校验。隔离用户目录中发现插件及四个角色，主 Agent 列表显示 Leader。",
           "remaining": "同包在测试项目目录中未出现在列表。App、会话内派发、刷新及相对原生方案的收益仍待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:22Z",
+        "mergeCommit": "91d5d594c93d8f69071440cdb2f2bba73a4ac5a8",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "官方 CLI 严格校验、四角色发现通过；项目作用域与协作后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/antigravity/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/29",
+          "checksAtSnapshot": {
+            "QUEUED": 13
+          },
+          "ciHead": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1"
         }
       }
     }
   ],
-  "controlBranch": "main",
+  "controlBranch": "dev",
   "sharedBranch": "harness/shared",
   "gitDelivery": {
     "date": "2026-11-29",
     "status": "harness-branches-pushed",
     "sharedCommit": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
-    "controlBranch": "main",
+    "controlBranch": "dev",
     "scope": "Git delivery only; adapter acceptance stages unchanged",
-    "reviewStatus": "shared-and-opencode-merged-remaining-adapters-draft",
-    "reviewCheckedDate": "2026-11-29",
+    "reviewStatus": "eleven-preview-adapters-merged-into-dev-codex-paused",
+    "reviewCheckedDate": "2026-12-02",
     "ciReviewCheckedAt": "2026-11-29T05:03:37+08:00",
     "originalSharedCommit": "854ec247e7c6853efb51d11403e95ac0c4155088",
     "selfReviewCheckedAt": "2026-11-29T05:03:37+08:00"
