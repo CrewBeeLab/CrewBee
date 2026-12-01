@@ -125,3 +125,11 @@ upgrade-audit.mjs 是只读三快照比较器，CLI 有冲突返回 2；没有�
 包内新增 `node PATH_TO_PACKAGE/launch.mjs --check`，从预定项目目录运行。它核对插件清单与合同标记、Leader/成员文件名和 hook 所需文件，检查 `COPILOT_HOME/agents`（未指定则为默认位置）及工作目录到 Git 根的标准 .github/agents 和 .claude/agents。检查只枚举竞争角色的文件名。`--execute` 启动前必须通过同一检查。清单和合同中的 sourceDigest 是生成来源标记，不对角色文件内容做加密验真。宿主最终选择、其他插件同名及实际 hook、消息、模型仍待验。
 
 执行 `node --test tests/harnesses/copilot-cli/launch-preflight.test.mjs`，4/4 通过。测试在独立工作目录与配置根生成一个当前候选，核对包内 --check 报告四个准确 ID、Leader 和 sourceDigest，阻断缺失 profile、错配清单，以及用户、Git 根和内层项目定义的遮蔽。未启动 Copilot 或 VS Code，未重跑既有套件。CLI 保持有限验证，G1 获得启动前证据，真实宿主发现仍待验证。用户目前无需操作。
+
+## CLI preview handoff (2026-12-02)
+
+The CLI is a buildable preview candidate. The `0.1.0-preview.2` archive includes the same [operator guide](../../../integrations/copilot-cli/preview-guide.md) as the repository. It covers checksum, one-session mount, persistent install, Leader selection, preservation of editable Team source, version switching, uninstall, and feedback. The package builder only writes a fresh candidate directory.
+
+The adapter was combined with `origin/main` at `eb62253`, which contains the shared loader fix from PR #12. The demo passed the merged strict loader and packaged launch preflight. Native CLI discovery, runtime hooks, and multi-agent execution remain pending. VS Code GUI and authentication remain pending. Cloud execution stays deferred. See the [issue-ready follow-ups](preview-follow-ups.md) for reproduction steps and completion criteria.
+
+The four targeted launcher tests passed on the combined tree. A separate default build produced the preview archive. Its SHA-256 matched the sidecar, all 12 extracted files matched the recorded inventory, and the extracted launcher identified the four demo roles in a disposable project with a separate Copilot home.

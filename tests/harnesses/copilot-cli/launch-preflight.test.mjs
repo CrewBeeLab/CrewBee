@@ -32,7 +32,7 @@ function runLauncher(args) {
 }
 
 test('the packaged --check reports the exact roles and digest for an isolated project', () => {
-  assert.match(readFileSync(resolve(pkg.root, 'README.md'), 'utf8'), /launch\.mjs --check/);
+  assert.match(readFileSync(resolve(pkg.root, 'README.md'), 'utf8'), /launch\.mjs" --check/);
   const check = runLauncher(['--check']);
   assert.equal(check.status, 0, check.stderr);
   assert.deepEqual(JSON.parse(check.stdout), {

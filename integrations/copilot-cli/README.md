@@ -1,7 +1,11 @@
-# GitHub Copilot 有限验证切片
+# GitHub Copilot preview
 
-状态、范围、官方证据与操作路径见 `docs/harnesses/copilot-cli/`。CLI 与 VS Code 为有限验证，云端后置；不代表全端支持。
+Build the CLI preview from the repository root with Node.js 22 or later, repository development dependencies, and `tar` available.
 
-从仓库根运行 `node scripts/harnesses/copilot-cli/package.mjs` 生成只读示例 Team 的 CLI 预览包。源目录 `teams/copilot-demo-team` 是可复制定制的真实 Team 资产；`cli.json`、`vscode.json`、`cloud.json` 明确分离客户端。
+```shell
+node scripts/harnesses/copilot-cli/package.mjs
+```
 
-默认只生成新隔离目录，不安装配置、不调用模型、不发布。包内 launch.mjs 默认显示启动参数，加 --execute 才会开始真实 CLI 会话。运行前阅读 contract 限制和宿主来源，特别是同名 Agent、hook 超时和入口切换限制。
+The command prints the archive and SHA-256 and leaves the candidate in a fresh directory under `.artifacts/harnesses/copilot-cli/`. Follow the [preview guide](preview-guide.md) to check, install, select, customize, and remove the plugin. The archive includes the same guide. Keep editable Team assets under your own version control. The demo source is [copilot-demo-team](teams/copilot-demo-team).
+
+CLI discovery and runtime behavior are pending. VS Code is a separate projection with GUI testing pending, and GitHub cloud execution is deferred. See the [verification status](../../docs/harnesses/copilot-cli/status.md) and [follow-up cases](../../docs/harnesses/copilot-cli/preview-follow-ups.md).

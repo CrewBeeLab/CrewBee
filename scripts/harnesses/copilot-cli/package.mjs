@@ -81,7 +81,7 @@ export async function packageTeam({ teamDir, binding, version }) {
     }]]));
     files['com.github.copilot/hooks/hooks.json'] = JSON.stringify({ version: 1, hooks }, null, 2) + '\n';
   }
-  files['README.md'] = `# CrewBee ${team.manifest.name} / ${binding.target}\n\nGenerated from validated Team assets. Version ${version}.\nSource digest: ${projection.contract.sourceDigest}\n\nRead crewbee-contract.json limitations before use. This is a preview integration, not full-host certification.\n\n${binding.target === 'cli' ? 'From the intended project directory, use the path to this package’s launcher.\nCheck the candidate and local role-name conflicts: node PATH_TO_PACKAGE/launch.mjs --check\nPreview arguments: node PATH_TO_PACKAGE/launch.mjs "TASK" EVIDENCE_DIR\nStart Copilot after the same preflight: node PATH_TO_PACKAGE/launch.mjs --execute "TASK" EVIDENCE_DIR\nConfirm the selected role’s plugin source in Copilot before relying on it.\nPersistent install: copilot plugin install PATH\nReinstall local plugins after changes; plugin cache is not the source asset.\n' : 'Review .github/agents/*.agent.md before copying into a repository. This package performs no installation.\n'}\n`;
+  files['README.md'] = `# CrewBee ${team.manifest.name} / ${binding.target}\n\nGenerated from validated Team assets. Version ${version}.\nSource digest: ${projection.contract.sourceDigest}\n\nRead crewbee-contract.json limitations before use. This is a preview integration, not full-host certification.\n\n${binding.target === 'cli' ? readFileSync(new URL('../../../integrations/copilot-cli/preview-guide.md', import.meta.url), 'utf8').trimEnd() : 'Review .github/agents/*.agent.md before copying into a repository. This package performs no installation.\n'}\n`;
   writeProjection(root, files);
   writeFileSync(resolve(releaseDir, 'contents.sha256.json'), JSON.stringify(inventory(root), null, 2) + '\n', { flag: 'wx' });
   const archive = resolve(releaseDir, `crewbee-${binding.target}-${version}.tgz`);
@@ -89,6 +89,6 @@ export async function packageTeam({ teamDir, binding, version }) {
   return { root, releaseDir, archive, sha256, sourceDigest: projection.contract.sourceDigest };
 }
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
-  const [teamDir = 'integrations/copilot-cli/teams/copilot-demo-team', bindingFile = 'integrations/copilot-cli/cli.json', version = '0.1.0-preview.1'] = process.argv.slice(2);
+  const [teamDir = 'integrations/copilot-cli/teams/copilot-demo-team', bindingFile = 'integrations/copilot-cli/cli.json', version = '0.1.0-preview.2'] = process.argv.slice(2);
   console.log(JSON.stringify(await packageTeam({ teamDir, binding: JSON.parse(readFileSync(bindingFile, 'utf8')), version }), null, 2));
 }
