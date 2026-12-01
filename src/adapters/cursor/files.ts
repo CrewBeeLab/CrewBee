@@ -92,11 +92,25 @@ export function installProject(projectionRoot: string, projectRoot: string, acce
   // Receipt is also immutable. It records the installed set for review/rollback.
   const receipt = `.crewbee/cursor/receipts/${metadata.team.id}-${metadata.team.sha256.slice(0, 16)}.json`;
   const additions = Object.fromEntries(plan.filter(p => p.state === "add").map(p => [p.relative, files[p.relative]!]));
-  const receiptText = `${JSON.stringify({ team: metadata.team, options: metadata.options, files: plan.map(({ relative, sha256: hash }) => ({ relative, sha256: hash })) }, null, 2)}\n`;
+  const receiptData = {
+    team: metadata.team,
+    options: metadata.options,
+    files: plan.map(({ relative, sha256: hash }) => ({ relative, sha256: hash })),
+  };
   const receiptFile = safePath(projectRoot, receipt);
   const oldReceipt = stat(receiptFile);
-  if (oldReceipt && (!oldReceipt.isFile() || readFileSync(receiptFile, "utf8") !== receiptText)) throw new Error("Install receipt conflict.");
-  if (!oldReceipt) additions[receipt] = receiptText;
+  if (oldReceipt) {
+    if (!oldReceipt.isFile()) throw new Error("Install receipt conflict.");
+    const { addedFiles, ...previous } = JSON.parse(readFileSync(receiptFile, "utf8"));
+    const planned = new Set(plan.map(({ relative }) => relative));
+    // Older receipts have no ownership record. Preserve them and make no ownership claim.
+    if (!isDeepStrictEqual(previous, receiptData) || (addedFiles !== undefined && (
+      !Array.isArray(addedFiles) || new Set(addedFiles).size !== addedFiles.length ||
+      addedFiles.some(file => typeof file !== "string" || !planned.has(file))
+    ))) throw new Error("Install receipt conflict.");
+  } else {
+    additions[receipt] = `${JSON.stringify({ ...receiptData, addedFiles: Object.keys(additions) }, null, 2)}\n`;
+  }
   writeNewFiles(projectRoot, additions);
 }
 /** Copy authoring assets without modifying the original Team or following links. */

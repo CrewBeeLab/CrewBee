@@ -1,6 +1,6 @@
 # Cursor 状态与适配优先级
 
-更新：2026-11-29。结论：**编辑器、CLI：有限验证；托管云端：后续阶段。尚未达到完整 Harness 验收。** 当前遵守下文“不干扰桌面”约束；历史 GUI 发现记录不构成继续操作授权。
+更新：2026-12-02。**可构建交付预览：Grok Build 桌面端（原 Cursor）及旧版 `cursor-agent` 的文档入口。** 归档及离线项目流程已验证，宿主发现与实际运行待验收。新版 `grok` TUI、托管云端及 Projects 暂缓。
 
 ## 价值判断（按用户最新优先级要求）
 
@@ -141,3 +141,11 @@ G1–G6 历史结果不变：G1–G4/G6 **未验证**，G5 **受限**。必须�
 隔离编译、Cursor 类型检查和 4 项定向用例通过。标准及 56 字符边界的实际 `.cursor-plugin/plugin.json` 均通过 Cursor 官方仓库固定提交 `5229aad` 下的 manifest JSON Schema。此结果覆盖静态格式，不计入 G1 真机发现。原生验收和 C 有限验证评级不变。
 
 来源：[CLI 安装](https://cursor.com/docs/cli/installation)、[CLI 参数](https://cursor.com/docs/cli/reference/parameters)、[CLI slash commands](https://cursor.com/docs/cli/reference/slash-commands)、[ACP](https://cursor.com/docs/cli/acp)、[Cursor Skills](https://cursor.com/docs/skills)、[Agent Skills 规范](https://agentskills.io/specification)、[固定版本 manifest schema](https://github.com/cursor/plugins/blob/5229aad76c37451561c5b81a9b5072ae1c549a5b/schemas/plugin.schema.json)。
+
+## Packaged delivery preview (2026-12-02)
+
+The Cursor branch uses the shared strict-body loader from main after #12. An archive smoke test uncovered a custom-Team verification mismatch caused by an authoring-only documentation warning. The portable projection now omits that warning and retains all runtime diagnostics. The install receipt records which paths the installer added, preserving the distinction for manual cleanup. Legacy receipts remain readable and provide no ownership claim.
+
+The Windows build with Node v24.13.1 verified 42 archived files and ran the extracted CLI through General Team copy, preview, verify, plan and install in disposable directories. Eight targeted tests and the Cursor type check passed. There is no native host execution in this round. Use the [English quickstart](../../../integrations/cursor/README.md) and the [issue drafts](follow-up-issues.en.md) for handoff.
+
+The vendor renamed Cursor desktop to Grok Build. The documented Desktop and legacy CLI routes still use Cursor paths. The new `grok` terminal product uses separate paths and remains deferred. [Vendor announcement](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) · [Plugin discovery](https://docs.grok.com/build/agents-window/plugins)

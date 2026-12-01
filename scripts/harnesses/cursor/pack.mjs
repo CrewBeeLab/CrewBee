@@ -24,6 +24,7 @@ copyPackagedTemplate(path.join(root, "templates/teams/general-team"), path.join(
 cpSync(path.join(root, "integrations/cursor/README.md"), path.join(stage, "README.md"));
 cpSync(path.join(root, "LICENSE"), path.join(stage, "LICENSE"));
 cpSync(path.join(root, "integrations/cursor/coding-preview.json"), path.join(stage, "cursor-options.json"));
+cpSync(path.join(root, "integrations/cursor/general-project-options.json"), path.join(stage, "general-project-options.json"));
 const hashes = {};
 function walk(dir, prefix = "") {
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -47,10 +48,23 @@ const report = createCheckedArchive(run, `crewbee-cursor-${CURSOR_ADAPTER_VERSIO
   }
   readVerifiedProjection(path.join(unpacked, "plugin"));
   readVerifiedProjection(path.join(unpacked, "project"));
-  execFileSync(process.execPath, [path.join(unpacked, "crewbee-cursor.mjs"), "--help"], { stdio: "pipe" });
+  const cli = (...args) => execFileSync(process.execPath, [path.join(unpacked, "crewbee-cursor.mjs"), ...args], { cwd: unpacked, encoding: "utf8" });
+  cli("--help");
+  // Exercise the public README flow using only the extracted package and disposable paths.
+  const work = path.join(run, "cli-smoke"); mkdirSync(work);
+  const source = path.join(work, "my-team"), preview = path.join(work, "my-preview"), project = path.join(work, "workspace");
+  cli("copy-team", "--from", "templates/general-team", "--out", source);
+  cli("preview", "--team-dir", source, "--options", "general-project-options.json", "--out", preview);
+  const verified = JSON.parse(cli("verify", "--from", preview));
+  if (verified.team.id !== "general-team") throw new Error("Extracted CLI did not load the packaged General Team.");
+  const plan = () => JSON.parse(cli("plan-install", "--from", preview, "--project", project)).plan;
+  const before = plan();
+  if (before.length === 0 || !before.every(({ state }) => state === "add")) throw new Error("Extracted CLI did not plan a new project installation.");
+  cli("install", "--from", preview, "--project", project, "--accept-advisory");
+  if (!plan().every(({ state }) => state === "unchanged")) throw new Error("Extracted CLI did not install the planned project files.");
   const archiveSha256 = createHash("sha256").update(readFileSync(pending)).digest("hex");
   writeFileSync(`${archive}.sha256`, `${archiveSha256}  ${path.basename(archive)}\n`, { flag: "wx" });
-  const report = { version: CURSOR_ADAPTER_VERSION, archive: path.relative(root, archive).replaceAll("\\", "/"), archiveSha256, filesVerified: Object.keys(shipped).length, extractedCliSmoke: "passed", hostExecution: "not-tested", published: false };
+  const report = { version: CURSOR_ADAPTER_VERSION, archive: path.relative(root, archive).replaceAll("\\", "/"), archiveSha256, filesVerified: Object.keys(shipped).length, extractedCliSmoke: "passed", extractedGeneralProjectSmoke: "passed", hostExecution: "not-tested", published: false };
   writeFileSync(path.join(run, "pack-report.json"), `${JSON.stringify(report, null, 2)}\n`, { flag: "wx" });
   return report;
 });

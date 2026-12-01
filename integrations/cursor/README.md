@@ -1,48 +1,58 @@
-# CrewBee Cursor 适配预览
+# CrewBee for Cursor and Grok Build desktop
 
-本包使用 Cursor 原生 Team skill + custom subagents，版本 `0.1.0-preview.1`。这是实验适配；本地验证不代表 Cursor 真机验收通过。无新增守护进程、MCP 服务或模型调用。
+This preview packages the CrewBee Coding Team as a host Skill and custom subagents. It also includes the editable General Team template and a bundled Node CLI for preparing project files. The archive and offline project workflow have automated checks. Host discovery and model execution need separate verification.
 
-## 使用发行候选包
+| Surface | Preview entry |
+| --- | --- |
+| Grok Build desktop (formerly Cursor) | Import the native plugin through Customize, or use project `.cursor/` files. Availability depends on your build and local import policy. |
+| Legacy Cursor CLI (`cursor-agent`) | Pass the extracted plugin folder to `--plugin-dir` if your installed build lists the option in `--help`. |
+| New Grok Build Terminal UI (`grok`), hosted Cloud Agents, and Projects | Deferred. The new TUI uses different discovery paths, and cloud/Projects are separate host surfaces. |
 
-需要 Node.js 18+；包内 CLI 已打包依赖。解压后先阅读 `plugin/crewbee-diagnostics.json`。
+[Official desktop plugin reference](https://docs.grok.com/build/agents-window/reference/plugins) · [Official terminal documentation](https://docs.grok.com/build/features/skills-plugins-marketplaces)
+
+## Install and choose the Coding Team
+
+1. Download a `cursor-preview` artifact from the PR Checks, extract the inner `crewbee-cursor-*.tgz`, and open the resulting `crewbee-cursor` folder. Use Node.js 22 or newer for the bundled CLI. Keep the `.sha256` file to check the original archive.
+2. Read `plugin/crewbee-diagnostics.json` and run `node crewbee-cursor.mjs verify --from plugin` from that folder.
+3. In desktop Customize, choose **Import from Disk** if available and select the inner **`plugin/`** directory. For local-folder discovery, copy that directory's contents to `~/.cursor/plugins/local/crewbee-coding-team/` and reload the window. Review any existing directory before copying and use only one installation of this Team at a time.
+4. In a new chat in the intended project, search for `/crewbee-coding-team`. Choose the Skill for one turn or use the host's Custom Mode shortcut (`Alt+Enter` on Windows) to keep it active. The Skill defines the parent Owner. The custom subagents are separate delegation targets.
+
+For a temporary legacy CLI session, run this from your project and pass the absolute path to the extracted plugin folder:
 
 ```sh
-node crewbee-cursor.mjs verify --from plugin
-node crewbee-cursor.mjs verify --from project
+cursor-agent --plugin-dir "/absolute/path/to/crewbee-cursor/plugin"
 ```
 
-CLI 的临时插件入口（由人类执行，会启动 Cursor，会产生模型用量）：
+The packaged `project/` folder is an alternative for the same Coding Team. Use it as `--from` for `plan-install` and `install` below and select `/crewbee-coding-team` in the host. Keep only one layout active per Team.
 
-```sh
-agent --plugin-dir ./plugin
-```
+## Customize the General Team and preview a project installation
 
-编辑器可在 Customize 使用 Import from Disk（若当前版本/管理员允许），选择 **plugin 子目录**；或复制到 `~/.cursor/plugins/local/crewbee-coding-team/` 后 Reload Window。不要复制整个发行包，不要同时加载同名市场插件、local plugin 和 project 投影。云端不会读取本机 local plugin：使用项目 `.cursor/agents/`、`.cursor/skills/`，或经账户/团队安装的插件。
-
-进入 `/crewbee-coding-team` skill，使用 Custom Mode 保持整个任务的 Owner 合同；Agent 模式用于实施，Ask 模式用于只读父会话。输入目标与范围，让 Owner 按 Team 约束调用真实成员。不要把同名 `/coding-leader` 子 Agent 当作父会话的自动身份切换。
-
-## 定制与预览
-
-普通用户优先在 Cursor Customize 管理安装、作用域和启用状态。完整 Team 字段的图形编辑/回写尚未核实：可在原生 Agent 对话中要求“复制模板到新目录，只修改该目录的 Team 源资产，并展示差异供我审阅”，由 Agent 执行下面的底层流程。手改 YAML/Markdown 是高级/后备入口，不是普通用户必须完成的操作。当前没有 UI 与 CrewBee 的自动双向同步；若 UI 改了生成投影，保留修改并审阅冲突，不能直接重新生成覆盖。
+Keep the copied Team source under your control. Edit `team.manifest.yaml`, `team.policy.yaml`, and the relevant `*.agent.md` files there. You can use a host conversation to propose edits in that folder and review its diff. Keep role Markdown body instructions under distinct `##` headings with keys that do not duplicate frontmatter. Team IDs must be 56 characters or fewer for the Skill entry.
 
 ```sh
 node crewbee-cursor.mjs copy-team --from templates/general-team --out my-team
+# Edit the files in my-team, then generate a new preview directory.
+node crewbee-cursor.mjs preview --team-dir my-team --options general-project-options.json --out my-preview
+node crewbee-cursor.mjs verify --from my-preview
+node crewbee-cursor.mjs plan-install --from my-preview --project "/absolute/path/to/project"
 ```
 
-让 Agent 按定制要求修改新目录中的 `team.manifest.yaml`、`team.policy.yaml`、`*.agent.md`，检查差异后保存；熟悉格式的用户也可手工编辑。源原文与未知字段须保留，是否纳入版本管理由用户决定。创建 `my-cursor.json`，例如：
-
-```json
-{"client":"editor","layout":"project","constraintMode":"advisory","communication":"owner-relay","models":{}}
-```
+Read the diagnostics and inspect the plan. When the Team's requirements allow advisory behavior and the plan has no conflicts, install:
 
 ```sh
-node crewbee-cursor.mjs preview --team-dir my-team --options my-cursor.json --out my-preview-v1
-node crewbee-cursor.mjs plan-install --from my-preview-v1 --project PATH_TO_PROJECT
-node crewbee-cursor.mjs install --from my-preview-v1 --project PATH_TO_PROJECT --accept-advisory
+node crewbee-cursor.mjs install --from my-preview --project "/absolute/path/to/project" --accept-advisory
 ```
 
-`--accept-advisory` 是使用者审阅权限差异后的明确选择；不可用于需要硬隔离的 Team。默认 strict 会拒绝当前无法强制的 Team 委派/审批等保证。安装只新增 `.cursor/` 文件及 `.crewbee/cursor/receipts/` 收据，相同文件不重复写入；任何冲突均在写入前拒绝。没有隐式扫描其他宿主配置，也不会覆盖已有规则或配置。`models` 使用 canonical agent id 和 Cursor model id；没有映射时明确采用 inherit 并报告源模型策略未应用。
+Open a new host chat in that project and look for `/crewbee-general-team`. Re-run the plan against a new preview after each source edit. Identical files are kept and conflicting changes stop installation. Preserve manual host edits and compare them with the new projection before changing either side. Retain the raw Team source and old candidate if you need to restore a previous version. The normalized snapshot is a verification input and can omit unsupported source fields.
 
-升级先保留旧包，生成新目录并运行 `plan-install`。差异文件需人工审查、备份和确认后替换；本工具不自动覆盖、卸载或清理配置。回滚采用旧包和收据核对，恢复前同样确认用户改动。不要通过改动生成文件来管理 Team，修改源资产并重新生成。
+## Uninstall
 
-项目安装后在新的 Cursor 会话确认 skill 与 agents 出现；观察子任务卡片、实际 agent ID 和结果，再运行独立 reviewer。安装哈希检查只证明包内一致性，不证明来源可信或原生权限生效。查看仓库 `docs/harnesses/cursor/` 获取研究、协作和验收清单。
+- **Legacy CLI**: exit the session and omit `--plugin-dir` on subsequent starts.
+- **Desktop plugin**: disable or remove the imported plugin in Customize and reload. For the local-folder route, back up any custom edits, then remove the specific plugin folder you installed and reload.
+- **Project files**: open `.crewbee/cursor/receipts/` in the project and identify the receipt for your Team. Consider removal only for paths in `addedFiles` whose current SHA-256 still matches the corresponding `files` entry. Use `Get-FileHash -Algorithm SHA256 <path>` in PowerShell or `shasum -a 256 <path>` in a POSIX shell where `shasum` is installed. Keep modified files, previously existing files, and files another installation uses. For a receipt without `addedFiles`, use your pre-install Git diff or backup to establish ownership. Keep the Team source separate from cleanup. The CLI does not delete project files or receipts.
+
+## Limits and feedback
+
+This preview uses host-native Skills and subagent definitions. Team membership, approvals, review and completion rules are advisory. Strict mode refuses projection, and `direct-required` refuses the unsupported peer-to-peer contract. Native `readonly` is emitted on mapped subagents and needs host validation. Verify the parent session's permissions independently. Native discovery, activation, handoff, and the available UI vary by host and version. The bundled CLI never calls a model.
+
+See the [preview tracking issue](https://github.com/CrewBeeLab/CrewBee/issues/26) for status. Search [CrewBee issues](https://github.com/CrewBeeLab/CrewBee/issues?q=is%3Aissue%20cursor) before reporting a problem. Include the archive version or commit, host surface and version, OS, layout, and minimal redacted steps with expected and actual results. Keep credentials, private Team contents and unredacted host logs out of reports.

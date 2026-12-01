@@ -75,7 +75,11 @@ export function projectCursorTeam(input: AgentTeamDefinition, rawOptions: Cursor
   for (const key of [...Object.keys(options.models), ...options.readonlyAgents, ...options.backgroundAgents]) {
     if (!ids.has(key)) throw new Error(`Unknown canonical agent id in Cursor options: ${key}`);
   }
-  const diagnostics: CursorDiagnostic[] = issues.map(x => ({ code: x.code ?? "team-validation", message: x.message }));
+  // The portable source excludes documentation paths. Omit its authoring-only warning
+  // so a valid file Team verifies consistently after the source snapshot is reloaded.
+  const diagnostics: CursorDiagnostic[] = issues
+    .filter(issue => issue.code !== "team_documentation_missing")
+    .map(issue => ({ code: issue.code ?? "team-validation", message: issue.message }));
   diagnostics.push({ code: "advisory-team-boundary", message: "Delegation allowlists, internal-only exposure, approval and completion policies are prompt guidance; Cursor subagent files do not enforce the full CrewBee policy." });
   const policy = renderNormalizedPromptDocument(buildTeamPromptDocument(team.manifest, team.policy));
   const teamContext = `## Team\n\n${json({ id: team.manifest.id, version: team.manifest.version, mission: team.manifest.mission, scope: team.manifest.scope, workflow: team.manifest.workflow, members: team.manifest.members })}\n## Team Contract\n\n${policy}`;

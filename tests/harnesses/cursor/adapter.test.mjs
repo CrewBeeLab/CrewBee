@@ -63,6 +63,9 @@ test("file Team copy, customization, reload and prompt projection use the shared
   const result = projectCursorTeam(loadCursorTeam(target), options);
   assert.equal(result.agents.length, 6);
   assert.match(result.files[".cursor/skills/crewbee-general-team/SKILL.md"], /My Research Team/);
+  const preview = path.join(temp(), "custom-preview");
+  writeProjection(preview, result);
+  assert.equal(readVerifiedProjection(preview).metadata.team.id, "general-team");
   assert.throws(() => copyTeam(template, target), /must not exist/);
   writeFileSync(path.join(target, "broken.agent.md"), "not frontmatter");
   assert.throws(() => loadCursorTeam(target), /Team load issues/);
@@ -206,4 +209,30 @@ test("Cursor Team entry respects Agent Skills name and description limits", () =
   }
   team.manifest.id += "a";
   assert.throws(() => projectCursorTeam(team, options), /Team id must be at most 56 characters/);
+});
+
+
+test("installation receipt excludes pre-existing identical files and preserves legacy ownership uncertainty", () => {
+  const dir = temp(), preview = path.join(dir, "preview"), project = path.join(dir, "project");
+  const projection = coding();
+  const unchanged = ".cursor/agents/coding-reviewer.md";
+  const added = ".cursor/agents/coding-executor.md";
+  writeProjection(preview, projection);
+  mkdirSync(path.join(project, ".cursor/agents"), { recursive: true });
+  writeFileSync(path.join(project, unchanged), projection.files[unchanged]);
+  installProject(preview, project, true);
+  const receipts = path.join(project, ".crewbee/cursor/receipts");
+  const receipt = path.join(receipts, readdirSync(receipts)[0]);
+  const text = readFileSync(receipt, "utf8");
+  const data = JSON.parse(text);
+  assert.ok(data.files.some(x => x.relative === unchanged));
+  assert.ok(data.addedFiles.includes(added));
+  assert.ok(!data.addedFiles.includes(unchanged));
+  installProject(preview, project, true);
+  assert.equal(readFileSync(receipt, "utf8"), text);
+  delete data.addedFiles;
+  const legacy = JSON.stringify(data);
+  writeFileSync(receipt, legacy);
+  installProject(preview, project, true);
+  assert.equal(readFileSync(receipt, "utf8"), legacy);
 });

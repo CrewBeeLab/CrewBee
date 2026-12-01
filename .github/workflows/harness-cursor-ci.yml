@@ -36,4 +36,5 @@ jobs:
             .artifacts/harnesses/cursor/releases/**/*.tgz
             .artifacts/harnesses/cursor/releases/**/*.sha256
             .artifacts/harnesses/cursor/releases/**/pack-report.json
+          include-hidden-files: true
           if-no-files-found: error
