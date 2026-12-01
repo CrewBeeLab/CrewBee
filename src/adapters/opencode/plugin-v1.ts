@@ -1,6 +1,5 @@
 import type { Plugin } from "@opencode-ai/plugin";
 
-import { ensureCrewBeeConfigFile, loadDefaultTeamLibrary } from "../../agent-teams";
 import { resolveOpenCodeConfigRoot } from "../../install";
 import { createSessionRuntimeBinding, type SessionRuntimeBinding } from "../../runtime";
 
@@ -14,17 +13,17 @@ import { logCrewBee } from "./logging";
 import { createSystemTransformHook } from "./system-transform-hook";
 import { createToolDefinitionHook, createToolExecuteAfterHook, createToolExecuteBeforeHook } from "./tool-hooks";
 import { startBackgroundReleaseRefresh } from "../../update/refresh";
+import { initializeOpenCodeTeamLibrary } from "./team-loading";
 
 /**
  * OpenCode V1 adapter.
  *
- * Kept verbatim (apart from its module location) so OpenCode 1.x hosts keep working: the V2 entry
- * point exposes this function as `server`, which V1 calls instead of `setup`.
+ * The V2 entry exposes this function as `server`, which V1 calls instead of `setup`.
  */
 export const OpenCodeCrewBeePlugin: Plugin = async (ctx) => {
-  const crewbeeConfigUpdate = ensureCrewBeeConfigFile({
-    configRoot: resolveOpenCodeConfigRoot(),
-    mode: "startup",
+  const { library: teamLibrary, configUpdate: crewbeeConfigUpdate } = initializeOpenCodeTeamLibrary({
+    globalConfigRoot: resolveOpenCodeConfigRoot(),
+    projectWorktree: ctx.worktree,
   });
   if (crewbeeConfigUpdate.changed) {
     await logCrewBee(ctx, "CrewBee auto-repaired Team config", {
@@ -34,7 +33,6 @@ export const OpenCodeCrewBeePlugin: Plugin = async (ctx) => {
     }, "warn");
   }
 
-  const teamLibrary = loadDefaultTeamLibrary(ctx.worktree);
   await validateAndLogTeamLibrary(ctx, teamLibrary);
 
   const initial = await createInitialBootstrap(ctx, teamLibrary);
