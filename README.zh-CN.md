@@ -20,7 +20,9 @@ CrewBee 帮助你为专项业务场景定制可复用 Agent Team：不只是 age
 不是平铺 agent 列表。
 不是另一个大而全 multi-agent runtime。
 
-**当前优先适配 OpenCode。** OpenCode 是 CrewBee 当前的首个正式适配宿主；Project Context、Team 模板生态和更多 Agent Harness 适配属于下一阶段方向。
+**当前正式支持 OpenCode。** OpenCode 是 CrewBee 的首个正式适配宿主。
+
+**`dev` 已提供 11 个其他宿主的源码预览。** 从[预览安装索引](docs/harnesses/PREVIEW.md)选择宿主和使用指南，详细证据见[适配控制文档](docs/harnesses/CONTROL.md)。这些预览尚未包含在稳定 npm 版本中；原生加载、GUI 和模型协作的验证范围因宿主而异。贡献 PR 以 `dev` 为目标，`main` 保持稳定。
 
 ---
 

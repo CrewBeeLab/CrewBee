@@ -22,7 +22,9 @@ Not another all-in-one multi-agent runtime.
 
 Supported hosts: **OpenCode 1.18.29+ (1.x) and 2.2.0+ (2.x)**. See the [V2 adapter and compatibility notes](docs/developer/opencode-v2-port.md).
 
-**Available for OpenCode today.** OpenCode is CrewBee’s first officially supported host; Project Context, the Team template ecosystem, and more Agent Harness adapters are next-stage directions.
+**Available for OpenCode today.** OpenCode is CrewBee’s first officially supported host.
+
+**Multi-harness previews on `dev`:** Eleven additional adapters now have source deliveries and host-specific guides. Start with the [preview installation index](docs/harnesses/PREVIEW.md) to choose a host and check its limits. These previews are not included in the stable npm release; native, GUI, and model validation varies by adapter. Contributor PRs target `dev`, while `main` stays stable.
 
 ---
 

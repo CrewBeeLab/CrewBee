@@ -7,6 +7,12 @@
 
 ## 0. 最新验证结果与执行收敛（2026-12-02）
 
+### 预览入口可发现性修复（2026-12-02 05:00 轮次）
+
+实时核对 dev CI 仍为通过，#38 已关闭，没有新增失败。本轮从首次贡献者路径检查发现：中英文 README 仍将其他 harness 全部写为“下一阶段”，未提供已合入的 11 个预览入口；WorkBuddy 控制表直链的是带占位符的生成模板，不能作为直接安装入口。
+
+已在中英文 README 增加 dev 预览入口，并新增英文 [预览安装索引](PREVIEW.md)，集中提供独立 checkout、11 个宿主指南、实际验证边界和反馈要求。WorkBuddy 应先使用[构建指南](../../integrations/workbuddy/README.md)，再使用生成 README 的准确命令。逐一核验索引的本地文档链接及目标文件；仅文档变化，不重复模型或代码验证。main、发布和 Codex 暂停边界不变。后续优先推进 #27–#37 中无需账号或桌面的原生/配置验证；本轮没有提升宿主验收评级。
+
 ### dev 集成交付（2026-12-02）
 
 用户决定由 dev 集成适配，main 保持线上稳定基线。既有 dev 原为 main 的祖先，已快进后通过各自 PR 合入 11 个适配，全部采用 merge commit。main 固定在 6b748d7。后续功能和本控制文档在 dev 推进，稳定发布另行安排。
@@ -16,7 +22,7 @@
 | 使用指南 | PR / dev 合并提交 | 当前可交付范围与限制 | 后续质量 |
 | --- | --- | --- | --- |
 | [TRAE](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/trae/README.md) | [#25](https://github.com/CrewBeeLab/CrewBee/pull/25) / 23a5510 | 25 文件归档与四平台专项 CI 通过；原生 Team 执行后续 | [#27](https://github.com/CrewBeeLab/CrewBee/issues/27) |
-| [WorkBuddy](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/workbuddy/project-preview.md) | [#13](https://github.com/CrewBeeLab/CrewBee/pull/13) / df26826 | 通用与 Coding 项目 ZIP 通过；完整专家团导入暂缓 | [#28](https://github.com/CrewBeeLab/CrewBee/issues/28) |
+| [WorkBuddy](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/workbuddy/README.md) | [#13](https://github.com/CrewBeeLab/CrewBee/pull/13) / df26826 | 通用与 Coding 项目 ZIP 通过；完整专家团导入暂缓 | [#28](https://github.com/CrewBeeLab/CrewBee/issues/28) |
 | [Antigravity](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/antigravity/README.md) | [#20](https://github.com/CrewBeeLab/CrewBee/pull/20) / 91d5d59 | 官方 CLI 严格校验、四角色发现通过；项目作用域与协作后续 | [#29](https://github.com/CrewBeeLab/CrewBee/issues/29) |
 | [Claude Code](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/claude-code/README.md) | [#16](https://github.com/CrewBeeLab/CrewBee/pull/16) / d2662df | 17 项通过、1 权限跳过，归档解包通过；原生发现后续 | [#30](https://github.com/CrewBeeLab/CrewBee/issues/30) |
 | [GitHub Copilot](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/copilot-cli/preview-guide.md) | [#18](https://github.com/CrewBeeLab/CrewBee/pull/18) / 780742f | 12 文件归档与四角色预检通过；原生 CLI/GUI 后续 | [#31](https://github.com/CrewBeeLab/CrewBee/issues/31) |
