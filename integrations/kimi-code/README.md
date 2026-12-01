@@ -68,5 +68,7 @@ Multi-agent execution, independent review with a live model, and GUI editing
 remain unverified. See the [verification status](../../docs/harnesses/kimi-code/status.md)
 and [follow-up validation items](../../docs/harnesses/kimi-code/follow-up-issues.md).
 
-[Report a problem](https://github.com/CrewBeeLab/CrewBee/issues/new). Include the
-Kimi version, operating system, plugin and role IDs, steps, and a redacted error.
+Check the [preview tracking issue](https://github.com/CrewBeeLab/CrewBee/issues/26)
+for known gaps. [Report a new problem](https://github.com/CrewBeeLab/CrewBee/issues/new)
+with the Kimi version, operating system, plugin and role IDs, steps, and a
+redacted error.
