@@ -9,6 +9,7 @@ import { DEFAULT_OPENCODE_EXECUTION_MODE } from "./defaults";
 import { logCrewBee } from "./logging";
 import { listOpenCodeAvailableModels } from "./model-availability";
 import { createProjectedAgentAliasIndex, type OpenCodeAgentAliasEntry } from "./projection";
+import { assertOpenCodeTeamLibrary } from "./team-loading";
 
 function summarizeProjectedAgents(boot: OpenCodeBootstrapOutput): Array<{
   configKey: string;
@@ -27,11 +28,8 @@ function getConfig(cfg: { agent?: Record<string, unknown> }): OpenCodeConfigLike
 }
 
 export async function validateAndLogTeamLibrary(ctx: PluginInput, teamLibrary: TeamLibrary): Promise<void> {
+  assertOpenCodeTeamLibrary(teamLibrary);
   const issues = validateTeamLibrary(teamLibrary);
-  const errors = issues.filter((issue: TeamValidationIssue) => issue.level === "error" && issue.blocking !== false);
-  if (errors.length > 0) {
-    throw new Error(errors.map((issue: TeamValidationIssue) => issue.message).join("\n"));
-  }
 
   await Promise.all(
     issues.map((issue: TeamValidationIssue) => ctx.client.app.log({
