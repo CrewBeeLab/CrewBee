@@ -41,6 +41,9 @@ const env = {
 };
 if (major === 1) {
   const versionResult = spawnSync(executable, ["--version"], { env, encoding: "utf8", windowsHide: true, timeout: 15_000, shell: process.platform === "win32" && /\.cmd$/i.test(executable) });
+  writeFileSync(path.join(root, "version-stdout.log"), versionResult.stdout ?? "");
+  writeFileSync(path.join(root, "version-stderr.log"), versionResult.stderr ?? "");
+  writeFileSync(path.join(root, "version-result.json"), JSON.stringify({ phase: "host-version", status: versionResult.status, signal: versionResult.signal, error: versionResult.error?.message }, null, 2));
   assert.equal(versionResult.status, 0, "Unable to read V1 host version");
   prepareV1Dependencies({ version: versionResult.stdout.trim(), configRoot, env, evidenceRoot: root });
 }
