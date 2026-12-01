@@ -83,7 +83,7 @@ assert.ifError(result.error);
 assert.equal(result.presets.length, 4);
 assert.equal(result.modelStreams, 0);
 assert.equal(result.teamDigest, verification.sameDigest);
-await invoke(['plugin', '--profile', 'web', 'remove', 'crewbee-deepseek-harness', '--ignore-scripts', '--store-dir', dirs.store, ...pnpm], 'Official plugin removal');
+await invoke(['plugin', '--profile', 'web', 'remove', 'crewbee-deepseek-harness', '--store-dir', dirs.store], 'Official plugin removal');
 const updated = JSON.parse(readFileSync(path.join(profile, 'package.json'), 'utf8'));
 assert.ok(!Object.hasOwn(updated.dependencies ?? {}, 'crewbee-deepseek-harness'));
 assert.ok(!updated.dsh.profile.bundles.includes('crewbee-deepseek-harness'));

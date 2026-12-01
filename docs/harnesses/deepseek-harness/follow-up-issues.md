@@ -41,3 +41,13 @@ The initial delivery supports the installed read-only Team and source-file custo
 **Actual.** Earlier model runs verified one direct message and cold resume within a single host process, plus a separate parallel and independent review workflow. Active-target delivery, user interruption, and host-restart recovery await verification.
 
 **Done when.** Record successful delivery and failure cases, distinct session IDs, interruption outcome, message delivery count, and behavior when the target revision is missing.
+
+## Measure reuse value against native presets
+
+**Steps.** Set up the same read-only research and review Team in two isolated profiles. Use native presets in one profile and an existing CrewBee Team in the other. Change one role rule and one review rule in each, then start a fresh session and verify the changes.
+
+**Expected.** Reusing a CrewBee Team reduces repeated changes for teams already maintaining source assets, with comparable prompts, tool access, and role behavior.
+
+**Actual.** Successful projection and native loading are documented. A matched comparison of setup, changes, and maintenance effort is still open.
+
+**Done when.** Publish the task, starting assumptions, setup steps, duplicated edit points, and outcomes for both profiles. Identify which user workflows benefit from reuse.
