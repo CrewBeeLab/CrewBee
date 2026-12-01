@@ -9,7 +9,7 @@ import { createV2SessionClient } from "../../dist/src/adapters/opencode/v2/sessi
 
 // A deterministic host fixture: admission and execution completion are separate,
 // just as they are in V2. These tests exercise the real adapter/delegation engine.
-async function fixture(t) {
+async function fixture(t, options = {}) {
   const root = mkdtempSync(path.join(os.tmpdir(), "crewbee-v2-"));
   const previous = { OPENCODE_CONFIG_DIR: process.env.OPENCODE_CONFIG_DIR, XDG_CACHE_HOME: process.env.XDG_CACHE_HOME, CREWBEE_AUTO_UPDATE: process.env.CREWBEE_AUTO_UPDATE };
   Object.assign(process.env, { OPENCODE_CONFIG_DIR: path.join(root, "config"), XDG_CACHE_HOME: path.join(root, "cache"), CREWBEE_AUTO_UPDATE: "0" });
@@ -36,7 +36,7 @@ async function fixture(t) {
   const ctx = {
     location: { directory: root }, app: { version: "2.2.0" },
     model: {
-      list: async () => ({ data: [{ providerID: "test", id: "default" }] }),
+      list: async () => ({ data: options.models ?? [{ providerID: "test", id: "default" }] }),
       default: async () => ({ data: { providerID: "test", id: "default" } }),
     },
     agent: { transform: async (fn) => fn({
@@ -104,8 +104,67 @@ async function fixture(t) {
     for (let i = 0; i < 100 && admissions.length < count; i++) await tick();
     assert.equal(admissions.length, count, "expected prompt admission");
   }
-  return { ctx, agents, tools, hooks, sessions, interrupts, admissions, toolContext, complete, admitted, cleanup, isStopped: () => stopped };
+  return { ctx, agents, tools, hooks, sessions, interrupts, admissions, toolContext, complete, admitted, emit, cleanup, isStopped: () => stopped };
 }
+
+test("V2 two background members overlap, owner hands evidence to independent reviewer", async (t) => {
+  const f = await fixture(t);
+  const task = f.tools.get("subagent");
+  const launch = async (agent, prompt) => JSON.parse((await task.execute({ agent, prompt, background: true }, f.toolContext())).content);
+  const first = await launch("coding-codebase-explorer", "Map the affected files; do not edit");
+  const second = await launch("coding-executor", "Implement the isolated change");
+  await f.admitted(2);
+  assert.notEqual(first.session_id, second.session_id);
+  assert.equal(f.sessions.get(first.session_id).outcome, undefined);
+  assert.equal(f.sessions.get(second.session_id).outcome, undefined);
+  const status = async (ref, context = f.toolContext()) => JSON.parse((await f.tools.get("delegate_status").execute({ task_ref: ref }, context)).content);
+  f.sessions.get(first.session_id).messages.push({ type: "assistant", content: [{ type: "text", text: "Still exploring" }] });
+  assert.equal((await status(first.task_ref)).status, "running");
+  assert.equal((await status(first.task_ref, { ...f.toolContext(), sessionID: second.session_id })).status, "failed");
+  f.complete(first.session_id);
+  f.complete(second.session_id);
+  await tick();
+  const evidence = await status(second.task_ref);
+  assert.equal(evidence.status, "completed");
+  const review = await launch("coding-reviewer", `Independently check implementation and test evidence: ${evidence.message}`);
+  await f.admitted(3);
+  assert.equal(f.sessions.get(review.session_id).agent, "coding-reviewer");
+  for (const action of ["edit", "shell"]) {
+    assert.equal(f.agents.get("coding-reviewer").permissions.filter((rule) => rule.action === action && rule.resource === "*").at(-1)?.effect, "deny");
+  }
+  assert.match(f.admissions[2].text, /Independently check/);
+  f.complete(review.session_id);
+  await tick();
+  assert.equal((await status(review.task_ref)).status, "completed");
+});
+
+test("V2 cancellation survives late lifecycle events and refuses unrelated sessions", async (t) => {
+  const f = await fixture(t);
+  const launched = JSON.parse((await f.tools.get("task").execute({ agent: "coding-reviewer", prompt: "Review", background: true }, f.toolContext())).content);
+  await f.admitted(1);
+  const cancel = f.tools.get("delegate_cancel");
+  assert.equal(JSON.parse((await cancel.execute({ task_ref: launched.task_ref }, { ...f.toolContext(), sessionID: "outsider" })).content).ok, false);
+  assert.deepEqual(f.interrupts, []);
+  await cancel.execute({ task_ref: launched.task_ref }, f.toolContext());
+  f.emit("session.status", launched.session_id, { status: { type: "busy" } });
+  f.emit("session.execution.failed", launched.session_id, { error: "late failure" });
+  f.emit("session.idle", launched.session_id);
+  await tick();
+  assert.equal(JSON.parse((await f.tools.get("delegate_status").execute({ task_ref: launched.task_ref }, f.toolContext())).content).status, "cancelled");
+});
+
+test("V2 explicit non-strict background model fallback can recover a failed attempt", async (t) => {
+  const f = await fixture(t, { models: [{ providerID: "openai", id: "gpt-5.5" }] });
+  const task = JSON.parse((await f.tools.get("task").execute({ agent: "coding-reviewer", prompt: "Review", background: true }, f.toolContext())).content);
+  await f.admitted(1);
+  assert.equal(f.admissions[0].model.providerID, "openai");
+  f.complete(task.session_id, { message: "Model not found" });
+  await f.admitted(2);
+  assert.equal(f.admissions[1].model.providerID, "test");
+  f.complete(task.session_id);
+  await tick();
+  assert.equal(JSON.parse((await f.tools.get("delegate_status").execute({ task_ref: task.task_ref }, f.toolContext())).content).status, "completed");
+});
 
 test("V2 projects Team agents, runs foreground delegation, and preserves compaction continuity", async (t) => {
   const f = await fixture(t);
