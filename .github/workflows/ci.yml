@@ -26,7 +26,17 @@ jobs:
       - name: Install supported host
         run: npm install --prefix .artifacts/host '${{ matrix.package }}' --no-audit --no-fund
       - name: Verify real host loading
+        id: host
         run: node scripts/smoke-opencode-host.mjs .artifacts/host/node_modules/.bin/opencode '${{ matrix.major }}'
+      - name: Upload isolated host diagnostics
+        if: always() && steps.host.outputs.evidence != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-smoke-v${{ matrix.major }}
+          path: |
+            ${{ steps.host.outputs.evidence }}/*.log
+            ${{ steps.host.outputs.evidence }}/*-result.json
+          if-no-files-found: error
 
   test:
     runs-on: ubuntu-latest

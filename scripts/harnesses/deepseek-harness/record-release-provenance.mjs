@@ -22,6 +22,6 @@ if (event === 'pull_request') {
   provenance.head = pr.head.sha;
 } else {
   assert.equal(event, 'push');
-  assert.equal(ref, 'refs/heads/main');
+  assert.match(ref, /^refs\/heads\/(main|dev)$/, 'Expected a main or dev preview build');
 }
 writeFileSync(path.join(pack, 'build-provenance.json'), JSON.stringify(provenance, null, 2) + '\n', { flag: 'wx' });
