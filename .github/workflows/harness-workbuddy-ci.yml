@@ -1,0 +1,38 @@
+name: WorkBuddy project preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/harness-workbuddy-ci.yml'
+      - 'integrations/workbuddy/**'
+      - 'scripts/harnesses/workbuddy/**'
+      - 'src/adapters/workbuddy/**'
+      - 'src/agent-teams/**'
+      - 'src/core/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'templates/teams/general-team/**'
+      - 'tests/harnesses/workbuddy/**'
+
+permissions:
+  contents: read
+
+jobs:
+  project-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx --no-install tsc -p integrations/workbuddy/tsconfig.json
+      - run: node --test tests/harnesses/workbuddy/project-preview.test.mjs
+      - run: node scripts/harnesses/workbuddy/pack-project.mjs --team-dir templates/teams/general-team

@@ -10,6 +10,8 @@ import re
 import tempfile
 import stat
 
+if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] != "project"):
+    raise ValueError("Usage: zip-package.py DIRECTORY ARCHIVE [project]")
 root = pathlib.Path(sys.argv[1]).absolute()
 target = pathlib.Path(sys.argv[2])
 def linked(item):
@@ -19,32 +21,49 @@ if linked(root) or not root.is_dir():
     raise ValueError("Package root must be a regular directory")
 if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", root.name):
     raise ValueError("Unsafe archive root name")
-payloads = {}
+package_files = {}
 def collect(directory):
     for item in sorted(directory.iterdir()):
         if linked(item):
             raise ValueError("Symlinks and junctions are not allowed")
         if item.is_file():
-            payloads[item.relative_to(root).as_posix()] = item.read_bytes()
+            package_files[item.relative_to(root).as_posix()] = item
         elif item.is_dir():
             collect(item)
         else:
             raise ValueError("Unsupported package file")
 
 collect(root)
-manifest = json.loads(payloads[".codebuddy-plugin/plugin.json"])
-expected = {".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md"}
-for name in manifest["agents"]:
-    if not re.fullmatch(r"\./agents/[a-z0-9]+(?:-[a-z0-9]+)*\.md", name):
-        raise ValueError("Invalid native agent path")
-    expected.add(name[2:])
-for name in [manifest["avatar"], *(member["avatar"] for member in manifest["members"])]:
-    if not re.fullmatch(r"avatars/[a-z0-9]+(?:-[a-z0-9]+)*\.png", name):
-        raise ValueError("Invalid native avatar path")
-    expected.add(name)
-sums = json.loads(payloads["checksums.json"])
-if set(sums) != expected or set(payloads) != expected | {"checksums.json"}:
+if len(sys.argv) == 4:
+    manifest = json.loads(package_files["crewbee-project.json"].read_bytes())
+    command = manifest["command"]
+    id_pattern = r"[a-z]+(?:-[a-z]+)*"
+    if manifest["kind"] != "workbuddy-project-preview" or not re.fullmatch(id_pattern, command):
+        raise ValueError("Invalid project preview manifest")
+    expected = {
+        "crewbee-project.json", "README.md", f".codebuddy/commands/{command}.md", f".codebuddy/rules/{command}.md",
+    }
+    for agent_id in manifest["agentIds"].values():
+        if not re.fullmatch(id_pattern, agent_id) or not agent_id.startswith(command + "-"):
+            raise ValueError("Invalid project Agent id")
+        expected.add(f".codebuddy/agents/{agent_id}.md")
+else:
+    manifest = json.loads(package_files[".codebuddy-plugin/plugin.json"].read_bytes())
+    expected = {".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md"}
+    for name in manifest["agents"]:
+        if not re.fullmatch(r"\./agents/[a-z0-9]+(?:-[a-z0-9]+)*\.md", name):
+            raise ValueError("Invalid native agent path")
+        expected.add(name[2:])
+    for name in [manifest["avatar"], *(member["avatar"] for member in manifest["members"])]:
+        if not re.fullmatch(r"avatars/[a-z0-9]+(?:-[a-z0-9]+)*\.png", name):
+            raise ValueError("Invalid native avatar path")
+        expected.add(name)
+if set(package_files) != expected | {"checksums.json"}:
     raise ValueError("Native package allowlist mismatch")
+payloads = {name: file.read_bytes() for name, file in package_files.items()}
+sums = json.loads(payloads["checksums.json"])
+if set(sums) != expected:
+    raise ValueError("Native package checksum inventory mismatch")
 for name, digest in sums.items():
     if hashlib.sha256(payloads[name]).hexdigest() != digest:
         raise ValueError("Checksum mismatch: " + name)

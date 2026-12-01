@@ -11,6 +11,7 @@ import { buildTeamPromptDocument } from "../../normalize/build-team-prompt-docum
 import { renderNormalizedPromptDocument } from "../../render/prompt-document-renderer";
 import { metadataSchema, type Diagnostic, type WorkBuddyProjection } from "./types";
 export { metadataSchema } from "./types";
+export { projectWorkBuddyWorkspace } from "./project";
 export type { WorkBuddyMetadata, WorkBuddyProjection, Diagnostic } from "./types";
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
@@ -25,7 +26,7 @@ export function loadWorkBuddyTeam(source: { teamDir: string } | { embedded: "cod
   }
   if (typeof source.teamDir !== "string" || !source.teamDir.trim()) throw new Error("Team directory must not be empty");
   const loaded = loadTeamDefinitionFromDirectoryWithIssues(source.teamDir, source.teamDir, { strictBody: true });
-  if (loaded.issues.length) throw new Error(`Incomplete Team load: ${loaded.issues.map((issue) => issue.code ?? issue.message).join(", ")}`);
+  if (loaded.issues.length) throw new Error(`Incomplete Team load: ${loaded.issues.map((issue) => issue.message).join("; ")}`);
   if (!loaded.team.policy) throw new Error("Standalone WorkBuddy Team requires team.policy.yaml");
   return { ...loaded.team, policy: loaded.team.policy };
 }

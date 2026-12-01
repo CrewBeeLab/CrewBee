@@ -1,4 +1,14 @@
-# WorkBuddy 有限验证实验
+# WorkBuddy project preview
+
+Build a project archive from the repository root with Node.js, Python 3 and the existing CrewBee dependencies:
+
+```sh
+node scripts/harnesses/workbuddy/pack-project.mjs --team-dir templates/teams/general-team
+```
+
+The command prints the ZIP path, SHA256 and Team slash command. Choose another source with `--team-dir DIR` or `--embedded coding-team`. Add `--out NEW_DIR` to set a new output directory. Read the generated `README.md` for the exact project, customization and uninstall steps. See the [project preview guide](project-preview.md) and [issue-ready follow-ups](../../docs/harnesses/workbuddy/preview-follow-ups.md).
+
+The private Expert Team ZIP export below remains an offline experiment.
 
 这里保存原生专家团包的展示元数据和隔离构建配置。**未正式支持 WorkBuddy；没有安装或发布。**
 

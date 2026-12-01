@@ -1,5 +1,7 @@
 # 本地打包与分发边界
 
+更新（2026-12-02）：项目文件路径已提供 WorkBuddy 项目预览 ZIP。构建命令为 `node scripts/harnesses/workbuddy/pack-project.mjs --team-dir templates/teams/general-team`，安装、选用、定制保护与卸载见 [项目预览指南](../../../integrations/workbuddy/project-preview.md)。PR CI 检查这一归档，桌面发现与运行留作 [后续验证](preview-follow-ups.md)。本文以下是独立的私有 Expert Team ZIP 实验记录，该路径仍暂缓。
+
 状态：有限验证，未发布。用户新增优先级要求后，**不新增 CI/CD workflow**，不申请市场账号，不上传。已有脚本用于本地审阅，保留供后续是否投入的判断。
 
 2026-11-29 决定：**完整专家团 ZIP 导入/升级适配暂缓（后续阶段）**。公开规范与模板只证明包格式；尚未查明本地精确导入、保存定义导出、版本替换、刷新、冲突保留与回滚。模板复查仍为 `setting.json`，规范为 `settings.json`；既有复数输出不代表兼容验收，不新增双文件猜测。Buddy App 的 JSON 配置往返及发布审核不等于专家团 ZIP 生命周期。项目代码模式的 `.codebuddy/agents/` 是单独的待验证候选，不能使用下列包命令冒充该路径。恢复条件与用户后续动作见 [status.md](status.md#继续条件与确切用户动作)。
