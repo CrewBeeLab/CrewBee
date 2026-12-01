@@ -27,3 +27,10 @@ node scripts/harnesses/antigravity/host-check.mjs <插件目录> --required
 候选打包先运行内部 verifyPackage，使用独立白名单（plugin.json、README、LICENSE、checksums、两个 crewbee JSON、源角色对应 agents）和 Team 身份比对；归档按明确文件列表生成，不递归收集目录。摘要不是签名，白名单也不证明受信发布者。`.partial` 和失败遗留插件目录不得作为发布候选；只使用成功返回的 `.tgz` 与摘要。输出树与校验 bundle 根拒绝符号链接/junction，不声称抵御检查后的恶意并发替换。
 
 本轮成功候选仅通过离线检查，未运行官方校验。host-check 的 `--required` 仍只验证原生 schema/加载检查命令退出状态；它不是安装、执行、GUI、权限或价值验收，更不能取代内部白名单检查。公共 parser 未知字段诊断和正文冲突修复需由 #12 解决，见 status.md。本 PR 仍为草稿，不新增工作流或发布行为。
+
+
+## 2026-12-02 CLI 预览交付
+
+本轮包按当前 `main` 组合树重新生成，继续使用单独的 `.tgz` 和相邻 SHA-256。新增 `harness-antigravity-ci` 在相关 `main` 草稿 PR 变动上运行专属类型检查、投影和归档回归。CI 无模型或宿主下载，CLI 1.5.20 的严格校验与隔离发现有独立的本轮原生证据。
+
+[用户交付指南](../../../integrations/antigravity/README.md) 提供可执行安装与卸载命令、定制保护和反馈路径。本轮使用隔离文件放置验证原生发现。安装、卸载和同名替换是官方路径及待验证项，实际 App 或 Team 会话也留待后续。候选仍通过草稿 PR 审阅，正式发布留待后续授权。 [原生证据](evidence/native-preview-2026-12-02.json)

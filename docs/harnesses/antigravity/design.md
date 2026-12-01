@@ -4,7 +4,7 @@
 
 ## 原生 UI 能力与资产往返
 
-文档基线：App 2.36.0（2026-11-27）、CLI 1.5.16（2026-11-24）、独立 IDE 2.8.0（2026-11-19），来自 [Changelog](https://antigravity.google/docs/changelog/)。以下能力表以官方文档为依据；后续已观察本机 App 2.36.0 的部分控件，但**尚无插件发现、定制或执行闭环的真机验收**，见 status.md。本轮发现不等于逐字段兼容认证。
+文档基线：App 2.36.0（2026-11-27）、CLI 1.5.16（2026-11-24）、独立 IDE 2.8.0（2026-11-19），来自 [Changelog](https://antigravity.google/docs/changelog/)。以下能力表以官方文档为依据。Windows CLI 1.5.20 已通过严格校验和隔离用户目录的插件与 Agent 发现；App 2.36.0 仅观察过部分控件。原生定制与执行闭环均待验证。详见 [状态](status.md)。
 
 | 客户端 / 能力 | 真实入口与可操作字段 | 保存作用域、刷新、导出 / 回写 | 判定与来源 |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ App 还受界面布局影响：个人账号 v2.30.0+ 的 Settings → General �
 | 审核交付 | 查看成员结果及单独 Reviewer 的证据 | 审核与完成要求是约定，不是新增硬闸门 |
 | 升级回滚 | 停止旧任务，禁用旧版本，检查新包后重新安装；需要时恢复保留的旧目录 | 原包和 SHA-256 保留；不自动迁移运行中会话 |
 
-原生入口依据：[Plugins](https://antigravity.google/docs/plugins/)、[Build plugins](https://antigravity.google/docs/build-plugins/)、[Subagents](https://antigravity.google/docs/subagents/)。当前尚无实际安装，步骤是待验收操作路径。
+原生入口依据：[Plugins](https://antigravity.google/docs/plugins/)、[Build plugins](https://antigravity.google/docs/build-plugins/)、[Subagents](https://antigravity.google/docs/subagents/)。CLI 通过隔离文件放置验证了用户目录发现。安装和卸载命令、App 工作区路径及升级步骤仍待原生验收。
 
 ## 唯一编辑源与一致性协议
 

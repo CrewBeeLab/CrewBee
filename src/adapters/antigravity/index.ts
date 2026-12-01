@@ -86,7 +86,7 @@ export function projectAntigravityTeam(team: AgentTeamDefinition, options: Proje
   const leader = localToNative.get(team.manifest.leader.agentRef)!;
   const pluginName = `crewbee-${team.manifest.id}`;
   const warnings = [
-    "Native agent loading, tools, parallel execution and messages require real Antigravity verification.",
+    "Plugin validation and Agent discovery are separate from session execution, tool enforcement, and parallel collaboration.",
     "Routing, review and completion gates are instructions, not enforced access control; send_message is host-provided to all agents.",
     "Workspace customizations remain inherited; MCP inheritance is disabled. Inspect host policy before running.",
   ];
@@ -133,7 +133,23 @@ export function projectAntigravityTeam(team: AgentTeamDefinition, options: Proje
     routing: options.routing, routes, warnings, routingEnforced: false,
     sourceHash: createHash("sha256").update(files["crewbee/team.json"]).digest("hex"),
   }, null, 2) + "\n";
-  files["README.md"] = `# ${team.manifest.name}\n\nExperimental CrewBee native-agent plugin, Team ${team.manifest.version}, adapter ${adapterVersion}.\n\nInstall after review: \`agy plugin validate --strict <directory>\`, \`agy plugin install <directory>\`. Inspect \`agy agents\`; start \`agy --agent ${leader}\`. App: Customizations > Installed > Agents.\n\nAuthor source Team assets separately; regenerate to a fresh directory after edits. Disable the old plugin before installing an upgrade or restoring a saved version. Do not edit generated profiles in place.\n\n${warnings.map((warning) => `- ${warning}`).join("\n")}\n`;
+  files["README.md"] = [
+    `# ${team.manifest.name}`,
+    `CrewBee Antigravity preview. Team ${team.manifest.version}, adapter ${adapterVersion}.`,
+    "Extract the archive and run the following commands from the extraction directory. Inspect the installed source and version before starting a session.",
+    "```sh\n" + [
+      `agy plugin validate --strict "./${pluginName}"`,
+      `agy plugin install "./${pluginName}"`,
+      "agy plugin list --json",
+      "agy agents",
+      `agy --agent ${leader}`,
+    ].join("\n") + "\n```",
+    `In the App, the documented entry is Customizations > Installed, followed by the conversation's agent selector. Look for ${leader}. The App path still needs acceptance testing.`,
+    "Keep the original Team manifest, policy and Agent profiles as your editable source. Copy and version those files, then export to a fresh directory and retain the prior archive. The bundled normalized snapshot is for inspection and may omit unknown fields. Use a distinct Team ID for a side-by-side variant and confirm that the resulting plugin and Agent IDs are unique.",
+    `From the CLI, disable with \`agy plugin disable ${pluginName}\` or remove with \`agy plugin uninstall ${pluginName}\`. Back up edits to the installed copy before removal. Keep the separate CrewBee source directory for future builds.`,
+    "Report feedback with versions, scope and sanitized reproduction steps at <https://github.com/CrewBeeLab/CrewBee/issues>.",
+    warnings.map((warning) => `- ${warning}`).join("\n"),
+  ].join("\n\n") + "\n";
   return { files, leader, pluginName, warnings };
 }
 

@@ -1,0 +1,38 @@
+name: harness-antigravity-ci
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/harnesses/antigravity/**'
+      - 'integrations/antigravity/**'
+      - 'scripts/harnesses/antigravity/**'
+      - 'src/adapters/antigravity/**'
+      - 'src/agent-teams/**'
+      - 'src/core/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'tests/harnesses/antigravity/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/harness-antigravity-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  preview-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install tsc -p integrations/antigravity/tsconfig.json
+      - name: Verify Team projection and archive boundaries
+        run: node --test tests/harnesses/antigravity/*.test.mjs

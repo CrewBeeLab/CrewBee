@@ -1,6 +1,16 @@
 # Antigravity 状态与交接
 
-更新日期：2026-11-29。**结论：有限验证，尚非正式支持宿主。** App / CLI 保留最小原型；IDE、SDK、云端为后续阶段。用户补充价值优先级后停止扩大实现，没有创建 CI/CD 工作流。
+更新日期：2026-12-02。**结论：可构建的 Antigravity CLI 预览候选。** 支持边界是 native 插件归档、严格校验和隔离用户目录发现。App/工作区入口、实际并行和复用收益继续以 issue 跟进。IDE、SDK、云端继续暂缓。
+
+## 2026-12-02 交付验证
+
+- 已合入本轮开始时最新的 `origin/main`（`eb62253313dd7bfb05952afb20d85813f531954f`），包含原 #12。组合后使用共享 strictBody 的示例无需额外修正。
+- Windows x64 / Node 24.13.1 专属类型检查通过，17 项 Antigravity 测试通过。示例归档包含 10 个白名单文件及 SHA-256 摘要。CLI 1.5.20 对该新归档严格校验退出 0，唯一发现为默认图标提示。
+- 在全新的隔离用户目录，`agy plugin list --json` 列出已启用的 `crewbee-audit-team@0.1.0`、四个角色及正确来源路径。主 Agent 列表显示 `audit-leader`。早轮项目 `.agents/plugins/` 副本未出现在两个 CLI shell 列表。这里仅声明实测用户目录路径。
+- [交付指南](../../../integrations/antigravity/README.md) 说明构建或解包、官方 CLI 安装 / 选 Team、定制源保护、手动升级与卸载，并链接反馈入口。新增专属 PR CI 运行类型检查及归档回归。 [本轮原生证据](evidence/native-preview-2026-12-02.json)
+- 本轮通过隔离目录放置插件文件来验证发现。原生安装和卸载命令、App UI、模型会话、权限与并行行为仍待验证。 [英文 issue 草案](follow-up-issues.md)
+
+下文保留各历史轮次的原始边界和状态。
 
 ## PR #20 代码自审（2026-11-29）
 

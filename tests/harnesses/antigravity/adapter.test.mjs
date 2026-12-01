@@ -95,6 +95,12 @@ test('native package roundtrip, hashes, exact inventory, tamper detection and no
   assert.equal(unpack.status, 0, unpack.stderr);
   const directory = path.join(extracted, 'crewbee-audit-team');
   assert.equal((await verifyPackage(directory)).agents, 4);
+  const guide = await readFile(path.join(directory, 'README.md'), 'utf8');
+  for (const command of [
+    'agy plugin install "./crewbee-audit-team"',
+    'agy --agent audit-leader',
+    'agy plugin uninstall crewbee-audit-team',
+  ]) assert.ok(guide.includes(command), command);
   await writeFile(path.join(directory, 'README.md'), 'tampered');
   await assert.rejects(verifyPackage(directory), /Checksum mismatch/);
   const extra = path.join(second.pluginDirectory, 'unexpected');
