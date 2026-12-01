@@ -9,7 +9,7 @@ export const packageSourceFiles = [
   ...['README.md', 'owner.agent.md', 'structure.agent.md', 'tests.agent.md', 'reviewer.agent.md',
     'team.manifest.yaml', 'team.policy.yaml'].map(name => [`integrations/trae/example-team/${name}`, `example-team/${name}`]),
   ...['research.md', 'design.md', 'collaboration.md', 'release.md', 'status.md', 'host-acceptance.md',
-    'integration-requests.md', 'evidence/2026-11-28-native-loop/environment-probe.json',
+    'integration-requests.md', 'follow-up.md', 'evidence/2026-11-28-native-loop/environment-probe.json',
     'evidence/2026-11-28-native-loop/offline-roundtrip.json'].map(name => [`docs/harnesses/trae/${name}`, `docs/${name}`]),
 ];
 

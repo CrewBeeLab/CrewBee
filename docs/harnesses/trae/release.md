@@ -1,3 +1,7 @@
+# Preview delivery policy (2026-12-02)
+
+The offline exporter archive can be delivered before full native acceptance. Successful PR CI uploads platform-specific candidates, SHA-256 and verification receipts. The English package README covers installation, source editing, conflict review, removal and issue reporting. Native discovery, GUI and live collaboration remain open follow-ups in [follow-up.md](follow-up.md). Earlier requirements below that defer all archive delivery until native/value acceptance are superseded for this experimental exporter. Full Team runtime support remains deferred.
+
 # 打包与发布边界
 
 状态：有限验证草稿，0.1.0；未发布、未创建标签。范围修正前已编写脚本保留，停止扩展渠道。
