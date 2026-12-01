@@ -11,7 +11,7 @@
 
 用户决定由 dev 集成适配，main 保持线上稳定基线。既有 dev 原为 main 的祖先，已快进后通过各自 PR 合入 11 个适配，全部采用 merge commit。main 固定在 6b748d7。后续功能和本控制文档在 dev 推进，稳定发布另行安排。
 
-本轮按预览标准接收已有本地构建、归档和专项检查的交付，部分托管 CI 仍排队或运行。Claude/Copilot 所在组合的共享 OpenCode 1.18.29 启动超时单独登记 [#38](https://github.com/CrewBeeLab/CrewBee/issues/38)，尚未证实为适配代码回归。预览可从固定分支源码构建，Actions 产物需确认对应 job 已成功后下载。
+本轮按预览标准接收已有本地构建、归档和专项检查的交付。集成后的 CI 问题已通过 [PR #39](https://github.com/CrewBeeLab/CrewBee/pull/39) 修复并合入 dev；合并提交 `4710462` 的通用 CI 9/9 与 DeepSeek 预览检查均通过。共享 OpenCode 1.18.29 启动超时 [#38](https://github.com/CrewBeeLab/CrewBee/issues/38) 的两条真实宿主加载路径已通过，具体证据见下节。预览可从固定分支源码构建，Actions 产物需确认对应 job 已成功后下载。
 
 | 使用指南 | PR / dev 合并提交 | 当前可交付范围与限制 | 后续质量 |
 | --- | --- | --- | --- |
@@ -32,6 +32,18 @@ OpenCode #23 已在 main，dev 继承其加固。npm 0.2.0 早于该加固，试
 合并组合首次 npm test 暴露 7 个测试入口缺少宿主 bundle 的问题，已新增统一测试准备脚本复用各宿主构建器。修复后完整测试 399 项，397 通过、2 跳过、0 失败。类型编译及插件 bundle 同时通过。通用 CI 的 push 目标增加 dev，DeepSeek 预览 CI 同步增加 dev。原生模型和 GUI 实验没有在本轮集成中重跑。
 
 [统一交付与反馈 #26](https://github.com/CrewBeeLab/CrewBee/issues/26) 汇集所有入口。各宿主 issue 已包含验证步骤和完成条件，可由贡献者认领。以下旧日期记录保留各轮证据与当时边界。
+
+### dev CI 修复与 OpenCode 1.x 超时收敛（2026-12-02）
+
+[PR #39](https://github.com/CrewBeeLab/CrewBee/pull/39) 已以 merge commit [`4710462`](https://github.com/CrewBeeLab/CrewBee/commit/4710462b883fb9ff064058ee1c5c5a04d3cbbdf0) 合入 dev。原生模型与 GUI 用例没有重跑，main 仍为 `6b748d7`，未发布；Codex 本机接入、构建和验收继续暂停。
+
+- **OpenCode 1.x**：在两个隔离配置目录显式安装与宿主相同版本的真实 `@opencode-ai/plugin`，将 SDK 准备与宿主发现分开计时。保留真实 `coding-leader` 加载断言及原有 120 秒加载超时；新增版本、依赖准备、加载的退出状态、信号与脱敏日志归档。官方 1.18.29 源码确认启动会检查两处 SDK 依赖，但旧失败日志不足以确定具体卡住的网络请求，因此不把 SDK 自动安装停滞写成已证实根因。
+- **实际加载证据**：PR 专项 1.18.29 检查先通过 114 项测试，SDK 准备分别耗时 4,611 / 2,351 ms，随后真实加载成功；通用检查中对应耗时为 4,516 / 2,366 ms，真实加载同样成功，均未调用模型。[专项日志](https://github.com/CrewBeeLab/CrewBee/actions/runs/46740628876/job/142976477465) · [通用日志](https://github.com/CrewBeeLab/CrewBee/actions/runs/46740629138/job/142976479950)
+- **Linux 复制兼容**：修复 Qwen 测试夹具及 WorkBuddy 复制入口向已存在目录执行排他复制导致的 `EEXIST`，继续拒绝覆盖用户已有输出。
+- **DeepSeek 来源校验**：允许来自 `main` 或 `dev` 的 push 产物，继续核对精确提交 SHA，拒绝其他 ref。4 项定向校验通过；没有开放发布权限或触发发布。
+- **验证**：本地完整测试 399 项，397 通过、2 跳过、0 失败。PR 最终提交 `787e0be` 的 16 项托管检查全部通过，覆盖 OpenCode 1.18.29 / 2.2.0 / 2.4.2、Qwen Windows/Linux、WorkBuddy、DeepSeek 与公共检查。合并提交 `4710462` 的 [通用 CI 9/9](https://github.com/CrewBeeLab/CrewBee/actions/runs/46741569798) 和 [DeepSeek 预览 CI 1/1](https://github.com/CrewBeeLab/CrewBee/actions/runs/46741570004) 全部通过。
+
+旧 `a0307f7` 的 Linux 测试和 dev 来源校验失败由上述结果替代。#38 的诊断与真实加载完成条件已满足；其余宿主的原生、模型与 GUI 边界仍按 #27–#37 跟进，不因 CI 通过而升级为完整验收。后续仅更新控制文档的提交复用上述精确代码提交的结果，不重复运行相同验证。
 
 ### 预览交付优先（2026-12-02）
 

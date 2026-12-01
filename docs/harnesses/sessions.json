@@ -1157,5 +1157,41 @@
         "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46190557841"
       }
     }
+  },
+  "devCiFollowUp": {
+    "date": "2026-12-02",
+    "status": "passed",
+    "fixPullRequest": "https://github.com/CrewBeeLab/CrewBee/pull/39",
+    "resolvedIssue": "https://github.com/CrewBeeLab/CrewBee/issues/38",
+    "mergeCommit": "4710462b883fb9ff064058ee1c5c5a04d3cbbdf0",
+    "mainUnchanged": "6b748d7056d6609e6cfe1c23e0c1990a671a93fa",
+    "preMergeSuccessfulChecks": 16,
+    "postMergeRuns": [
+      {
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46741569798",
+        "successfulJobs": 9,
+        "conclusion": "SUCCESS"
+      },
+      {
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46741570004",
+        "successfulJobs": 1,
+        "conclusion": "SUCCESS"
+      }
+    ],
+    "localTests": {
+      "total": 399,
+      "passed": 397,
+      "skipped": 2,
+      "failed": 0
+    },
+    "fixes": [
+      "Separate exact-version OpenCode V1 SDK preparation from real host loading; retain native assertions and upload diagnostics",
+      "Fix Linux exclusive directory-copy behavior in Qwen fixtures and WorkBuddy entry point",
+      "Accept main/dev push provenance with exact SHA validation for DeepSeek preview"
+    ],
+    "evidenceBoundary": "Both V1 native loading paths passed. The exact request behind the original timeout remains unconfirmed. No model or GUI acceptance rerun.",
+    "publication": "not-published",
+    "codexLocalAcceptance": "paused",
+    "documentationOnlyFollowUp": "Reuses CI for the exact merge commit above; no duplicate code validation."
   }
 }
