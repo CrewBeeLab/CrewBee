@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { cp, readFile, writeFile, mkdir, readdir, symlink } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -87,15 +88,22 @@ test('new candidate archive contains only allowed files; rehashed extra content 
 });
 
 test('tar failure leaves no final archive or checksum sidecar', async () => {
-  const before = new Set(await readdir(artifactRoot));
+  const source = await sourceCopy();
+  const id = `archive-failure-${path.basename(source).split('-').at(-1).toLowerCase()}`;
+  const manifestPath = path.join(source, 'team.manifest.yaml');
+  const manifest = await readFile(manifestPath, 'utf8');
+  await writeFile(manifestPath, manifest.replace(/^id: audit-team$/m, `id: ${id}`));
   const savedPath = process.env.PATH;
   try {
     process.env.PATH = '';
-    await assert.rejects(packageTeam(example), /tar failed/);
+    await assert.rejects(packageTeam(source), /tar failed/);
   } finally {
     if (savedPath === undefined) delete process.env.PATH; else process.env.PATH = savedPath;
   }
-  const created = (await readdir(artifactRoot)).filter(name => !before.has(name) && name.startsWith('package-'));
+  // Other test workers also write package directories during this call.
+  const created = (await readdir(artifactRoot)).filter(name =>
+    name.startsWith('package-') && existsSync(path.join(artifactRoot, name, `crewbee-${id}`)),
+  );
   assert.equal(created.length, 1);
   assert.equal((await readdir(path.join(artifactRoot, created[0]))).some(name => /\.tgz(?:\.sha256)?$/.test(name)), false);
 });
