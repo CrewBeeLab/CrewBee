@@ -7,6 +7,12 @@
 
 ## 0. 最新验证结果与执行收敛（2026-12-02）
 
+### Gemini 跨平台预览归档（2026-12-02 06:00 轮次）
+
+针对已有源码预览缺少专用 Actions 下载产物的问题，[PR #41](https://github.com/CrewBeeLab/CrewBee/pull/41) 新增 Linux、Windows、macOS 的隔离契约/打包边界检查、实际归档构建和逐文件完整性复核，仅上传 `.tar.gz` 与 SHA-256。英文试用指南已增加下载入口；没有发布工作流或原生模型步骤。
+
+[专项 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46755178845) 的 Linux 与 Windows 已通过，下载后独立核验两个归档的 SHA-256、完整文件集合和逐文件摘要，两平台 13 个内容文件的摘要完全一致。macOS 随后通过相同检查；三个平台各 12/12 测试通过，无跳过，最终三份下载归档的 13 个内容摘要一致。PR 共 12 项检查通过，已以 `4805f1b` 合入 dev，[合并后 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46757642079) 9/9 通过。原生安装/卸载、模型协作、GUI 及更新覆盖仍按 #33 跟进，打包检查不替代这些验收。main 未变、未发布，Codex 暂停保持。
+
 ### WorkBuddy 源资产复制保护（2026-12-02 05:30 轮次）
 
 实践测试发现 `copy-team.mjs` 只比较路径文本，Windows junction 或目录 symlink 可使看似外部的目标实际位于源目录内。旧命令失败前已在合成源目录新增 `nested`，构成可复现的源资产污染。修复在任何写入前解析源目录和目标现有父目录的真实路径，再检查包含关系；保留正常同级复制及已有目标拒绝覆盖。
