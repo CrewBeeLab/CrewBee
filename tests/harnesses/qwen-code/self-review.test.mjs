@@ -71,7 +71,11 @@ test("archive contains only projected files and refuses existing output", () => 
   const archive = join(out, "crewbee-qwen-code.tar.gz");
   const list = spawnSync("tar", ["-tzf", archive], {encoding: "utf8", windowsHide: true});
   assert.equal(list.status, 0, list.stderr);
-  assert.deepEqual(list.stdout.trim().split(/\r?\n/).sort(), [...Object.keys(p.files), "checksums.json"].sort());
+  assert.deepEqual(list.stdout.trim().split(/\r?\n/).sort(), [...Object.keys(p.files), "LICENSE", "checksums.json"].sort());
+  const installedLicense = readFileSync(join(out, "extension", "LICENSE"));
+  assert.deepEqual(installedLicense, readFileSync("LICENSE"));
+  const checksums = JSON.parse(readFileSync(join(out, "extension", "checksums.json"), "utf8"));
+  assert.equal(checksums.LICENSE, createHash("sha256").update(installedLicense).digest("hex"));
   const bytes = readFileSync(archive);
   assert.equal(readFileSync(join(out, "archive.sha256"), "utf8").trim(), createHash("sha256").update(bytes).digest("hex"));
   assert.throws(() => writePackage(p, out), /EEXIST/);

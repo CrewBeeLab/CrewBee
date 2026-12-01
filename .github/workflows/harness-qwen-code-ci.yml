@@ -10,6 +10,8 @@ on:
       - 'src/render/**'
       - 'src/runtime/**'
       - 'integrations/qwen-code/**'
+      - 'docs/harnesses/qwen-code/**'
+      - 'LICENSE'
       - 'scripts/harnesses/qwen-code/**'
       - 'tests/harnesses/qwen-code/**'
       - '.github/workflows/harness-qwen-code-*.yml'
@@ -36,4 +38,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: qwen-code-preview-${{ matrix.os }}
-          path: .artifacts/harnesses/qwen-code/ci-package/
+          path: |
+            .artifacts/harnesses/qwen-code/ci-package/crewbee-qwen-code.tar.gz
+            .artifacts/harnesses/qwen-code/ci-package/archive.sha256
+          include-hidden-files: true
+          if-no-files-found: error

@@ -1,5 +1,11 @@
 # Qwen Code 状态
 
+## 2026-12-02 CLI preview delivery
+
+The Qwen Code 0.29.0 Inspection Team preview builds against `origin/main` at `eb62253313dd7bfb05952afb20d85813f531954f`, including merged shared loader PR #12. Scoped TypeScript checking, isolated bundling, the strict-body sample and archive regressions, and a fresh eight-file archive passed locally. The archive ships the MIT license and checksums. See the [preview guide](../../../integrations/qwen-code/README.md) for install, Team selection, source edits, rollback, and removal.
+
+Live install, dispatch and cleanup remain unverified in this environment because a complete verified Qwen client was unavailable. Native GUI copy import and writeback stay deferred. The [English follow-up issue drafts](issue-ready.md) give reproduction steps and completion criteria. November 29 entries below describe the earlier validation rounds.
+
 更新日期：2026-11-29。**投入等级：有限验证。真实宿主闭环待验证（获取受阻）；现有单向扩展的 GUI 定制集成暂缓。** 后者是编辑源无法往返的设计判断，不是因下载失败否定平台能力。CLI 与 Web Shell GUI 路径尚未通过真实加载运行；Desktop 安装版 / IDE / 云端运行适配后续阶段。不是已支持宿主，不是完整多 Agent 适配验收通过。
 
 ## 草稿 PR #21 代码自审（2026-11-29）

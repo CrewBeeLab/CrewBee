@@ -22,7 +22,12 @@ export function writePackage(projection, requestedOutput, { runTar = spawnSync }
   if (!names.length || names.some(name => !allowed.test(name)) || !names.includes("qwen-extension.json")) {
     throw new Error("Unexpected projection filename; refusing archive");
   }
-  files["checksums.json"] = JSON.stringify(Object.fromEntries(names.map(name => [name, digest(files[name])])), null, 2) + "\n";
+  // Bundle the repository license with the distributed Team projection.
+  files.LICENSE = readFileSync(new URL("../../../LICENSE", import.meta.url));
+  files["checksums.json"] = JSON.stringify(
+    Object.fromEntries(Object.entries(files).map(([name, content]) => [name, digest(content)])),
+    null, 2,
+  ) + "\n";
   mkdirSync(dirname(output), { recursive: true });
   // Exclusive directory claim also rejects files, existing outputs and dangling symlinks.
   mkdirSync(output);

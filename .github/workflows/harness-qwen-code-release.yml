@@ -18,5 +18,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: crewbee-qwen-code-candidate-${{ github.sha }}
-          path: .artifacts/harnesses/qwen-code/release-candidate/
+          path: |
+            .artifacts/harnesses/qwen-code/release-candidate/crewbee-qwen-code.tar.gz
+            .artifacts/harnesses/qwen-code/release-candidate/archive.sha256
+          include-hidden-files: true
+          if-no-files-found: error
       # Actual release creation/tagging/marketplace upload requires separate user approval.

@@ -1,5 +1,7 @@
 # 预检和分发方案（未发布）
 
+The December 2 deliverable is a Qwen Code 0.29.0 CLI preview archive. See the [English installation, customization, and uninstall guide](../../../integrations/qwen-code/README.md) and the [follow-up issue drafts](issue-ready.md). First-party workflows build and upload candidate artifacts for review. Live host and GUI follow-ups do not gate this preview artifact.
+
 优先级调整前已编写的打包与工作流保留，当前仅作为有限验证资产，不推动正式发版。
 
 本地前置条件：仓库现有依赖、Node.js >=22、tar。运行时 extension 不依赖 CrewBee 守护进程，也不含 npm 依赖、hooks、MCP 或安装脚本。构建只使用既有 TypeScript、esbuild、yaml；本轮没有安装根依赖或改 lockfile。
