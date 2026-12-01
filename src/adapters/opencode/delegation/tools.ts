@@ -64,6 +64,9 @@ async function createChildSession(input: {
     body: { parentID: input.parentSessionID, title: input.title },
   }));
   const sessionID = (created as { id: string }).id;
+  if (typeof sessionID !== "string" || !sessionID) {
+    throw new Error("OpenCode did not return a delegated session id.");
+  }
   input.store.putSession({
     sessionID,
     parentSessionID: input.parentSessionID,
@@ -134,7 +137,12 @@ async function resolveChildSession(input: {
     return createFailedResult(requestedSessionID, "agent_session_mismatch", "The delegated session is already bound to a different agent.");
   }
 
-  const exists = await input.client.session.get({ path: { id: requestedSessionID } }).then(() => true).catch(() => false);
+  const activeTask = input.store.getTaskBySession(requestedSessionID);
+  if (activeTask?.status === "queued" || activeTask?.status === "running") {
+    return createFailedResult(requestedSessionID, "session_busy", "Wait for or cancel the current background task before resuming this session.");
+  }
+
+  const exists = await input.client.session.get({ path: { id: requestedSessionID } }).then(unwrapSdkResponse).then(() => true).catch(() => false);
   if (!exists) {
     input.store.clearSession(requestedSessionID);
     return createChildSession(input);
@@ -162,27 +170,27 @@ async function runForeground(input: {
   });
   input.store.setCheckpoint(input.sessionID, createCheckpoint(input.target, model));
   try {
-    await input.client.session.prompt({
+    unwrapSdkResponse(await input.client.session.prompt({
       path: { id: input.sessionID },
       body: {
         agent: input.target.configKey,
         model: createPromptModel(model),
         parts: [{ type: "text", text: envelope }],
       },
-    });
+    }));
   } catch (error) {
     if (!model || model.strict || !isModelUnavailableError(error)) {
       throw error;
     }
 
     input.store.setCheckpoint(input.sessionID, createCheckpoint(input.target, undefined));
-    await input.client.session.prompt({
+    unwrapSdkResponse(await input.client.session.prompt({
       path: { id: input.sessionID },
       body: {
         agent: input.target.configKey,
         parts: [{ type: "text", text: envelope }],
       },
-    });
+    }));
   }
   const message = await extractAssistantText(input.client, input.sessionID, anchor);
   const result: DelegateTaskResult = {
@@ -244,12 +252,14 @@ function launchBackground(input: {
       model: createPromptModel(model),
       parts: [{ type: "text", text: envelope }],
     },
-  }).catch((error) => {
+  }).then(unwrapSdkResponse).catch((error) => {
+    if (input.store.getTask(input.taskRef)?.status === "cancelled") return;
     if (!model || model.strict || !isModelUnavailableError(error)) {
       input.store.setTaskStatus(input.taskRef, "failed", { lastError: String(error), message: String(error) });
       return;
     }
 
+    if (!input.store.prepareModelFallback(input.taskRef)) return;
     input.store.setCheckpoint(input.sessionID, createCheckpoint(input.target, undefined));
     void launcher({
       path: { id: input.sessionID },
@@ -257,7 +267,7 @@ function launchBackground(input: {
         agent: input.target.configKey,
         parts: [{ type: "text", text: envelope }],
       },
-    }).catch((retryError) => {
+    }).then(unwrapSdkResponse).catch((retryError) => {
       input.store.setTaskStatus(input.taskRef, "failed", { lastError: String(retryError), message: String(retryError) });
     });
   });
@@ -329,7 +339,7 @@ export function createDelegateTools(input: CreateDelegateToolsInput) {
         store: input.store,
         canonicalAgentId: target.canonicalAgentId,
         configKey: target.configKey,
-      }).catch((error: DelegateTaskResult) => error);
+      }).catch((error: unknown) => createFailedResult(ctx.sessionID, "delegate_error", error instanceof Error ? error.message : String(error)));
       if (typeof child === "object" && "status" in child && child.status === "failed") {
         return stringifyDelegateTaskResult(child);
       }
@@ -391,18 +401,13 @@ export function createDelegateTools(input: CreateDelegateToolsInput) {
     args: {
       task_ref: z.string().describe("CrewBee background task reference"),
     },
-    async execute(args: DelegateStatusArgs) {
-      let task = input.store.getTask(args.task_ref);
-      if (!task) {
+    async execute(args: DelegateStatusArgs, ctx: CrewBeeToolContext) {
+      const task = input.store.getTask(args.task_ref);
+      if (!task || task.parentSessionID !== ctx.sessionID) {
         return stringifyDelegateStatusResult({ status: "failed", task_ref: args.task_ref, message: "Unknown background task reference." });
       }
-
-      if (task.status === "queued" || task.status === "running") {
-        const message = await extractAssistantText(input.client, task.sessionID, task.anchor).catch(() => undefined);
-        if (message) {
-          task = input.store.setTaskStatus(task.taskRef, "completed", { message }) ?? task;
-        }
-      }
+      // Assistant text can be an intermediate progress update. Only host lifecycle
+      // events may finalize the run; polling must not turn partial output into success.
 
       return stringifyDelegateStatusResult({
         status: task.status,
@@ -418,9 +423,9 @@ export function createDelegateTools(input: CreateDelegateToolsInput) {
     args: {
       task_ref: z.string().describe("CrewBee background task reference"),
     },
-    async execute(args: DelegateCancelArgs) {
+    async execute(args: DelegateCancelArgs, ctx: CrewBeeToolContext) {
       const task = input.store.getTask(args.task_ref);
-      if (!task) {
+      if (!task || task.parentSessionID !== ctx.sessionID) {
         return stringifyDelegateCancelResult({ ok: false, task_ref: args.task_ref, message: "Unknown background task reference." });
       }
 
@@ -433,7 +438,7 @@ export function createDelegateTools(input: CreateDelegateToolsInput) {
         });
       }
 
-      const aborted = await input.client.session.abort({ path: { id: task.sessionID } }).then(() => true).catch(() => false);
+      const aborted = await input.client.session.abort({ path: { id: task.sessionID } }).then(unwrapSdkResponse).then(() => true).catch(() => false);
       if (!aborted) {
         return stringifyDelegateCancelResult({
           ok: false,
@@ -443,7 +448,10 @@ export function createDelegateTools(input: CreateDelegateToolsInput) {
         });
       }
 
-      input.store.setTaskStatus(task.taskRef, "cancelled", { message: "Delegated session cancelled." });
+      const updated = input.store.setTaskStatus(task.taskRef, "cancelled", { message: "Delegated session cancelled." });
+      if (updated?.status !== "cancelled") {
+        return stringifyDelegateCancelResult({ ok: false, task_ref: task.taskRef, session_id: task.sessionID, message: `Task became ${updated?.status ?? "unknown"} before cancellation was confirmed.` });
+      }
       return stringifyDelegateCancelResult({
         ok: true,
         task_ref: task.taskRef,
