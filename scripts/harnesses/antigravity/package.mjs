@@ -4,15 +4,27 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildAdapter, createArtifactDirectory, root } from './build.mjs';
-import { verifyPackage } from './verify-package.mjs';
+import { verifyArchive, verifyPackage } from './verify-package.mjs';
+import { logoPath } from './manifest.mjs';
 
-export async function packageTeam(teamDirectory, routing = 'owner-mediated') {
+export async function packageTeam(teamDirectory, routing = 'owner-mediated', release) {
   const { modulePath } = await buildAdapter();
   const adapter = await import(pathToFileURL(modulePath).href);
-  const bundle = adapter.projectAntigravityTeam(adapter.loadAntigravityTeam(teamDirectory), { routing });
+  const team = adapter.loadAntigravityTeam(teamDirectory);
+  if (release && release.version !== team.manifest.version) throw new Error('Release tag must match team.manifest.yaml version.');
+  const bundle = adapter.projectAntigravityTeam(team, { routing });
   const directory = await createArtifactDirectory('package-');
   const pluginDirectory = path.join(directory, bundle.pluginName);
   const files = { ...bundle.files, 'LICENSE': await readFile(path.join(root, 'LICENSE'), 'utf8') };
+  if (release) {
+    const manifest = JSON.parse(files['plugin.json']);
+    manifest.logo = logoPath;
+    if (release.author) manifest.author = release.author;
+    if (release.homepage) manifest.homepage = release.homepage;
+    if (release.repository) manifest.repository = release.repository;
+    files['plugin.json'] = JSON.stringify(manifest, null, 2) + '\n';
+    files[logoPath] = await readFile(path.join(root, 'assets/crewbee-icon-nobg.png'));
+  }
   const hashes = {};
   for (const [name, body] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
     const target = path.join(pluginDirectory, name);
@@ -30,6 +42,7 @@ export async function packageTeam(teamDirectory, routing = 'owner-mediated') {
   const tar = spawnSync('tar', ['-czf', pendingArchive, '-C', directory, '--', ...archiveEntries], { encoding: 'utf8' });
   if (tar.status !== 0) throw new Error(`tar failed: ${tar.error?.message ?? tar.stderr}`);
   const archiveSha256 = createHash('sha256').update(await readFile(pendingArchive)).digest('hex');
+  if (release) await verifyArchive(pluginDirectory, pendingArchive, archiveSha256);
   await writeFile(`${archive}.sha256`, `${archiveSha256}  ${path.basename(archive)}\n`, { flag: 'wx' });
   await rename(pendingArchive, archive);
   return { pluginDirectory, archive, archiveSha256, leader: bundle.leader, warnings: bundle.warnings };
