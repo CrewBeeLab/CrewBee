@@ -1,5 +1,11 @@
 # Kimi Code 适配状态
 
+## 2026-12-03 发布准备
+
+样例候选升级到 `0.1.0-preview.2`。新增 MIT 正文、官方字段可读的展示元数据，以及从最终 ZIP 复核清单和逐文件摘要的预检。CLI 仍能检查未附许可的旧版导出。Windows/Ubuntu CI 共用独立构建脚本，归档、SHA-256、验证回执和审核材料进入候选目录。
+
+本地检查与远端阻塞分别记录。维护者审核、正式资产 URL 安装、Desktop 和模型协作仍待验证。Kimi Work 的个人插件送审公开可查，其结果能否进入 Kimi Code Official 或 Curated 尚待 Kimi 确认。见 [发布预检和渠道说明](release.md)。
+
 ## 2026-12-02 可构建预览交付
 
 当前交付为 **Kimi Code CLI preview candidate**。安装、选择 Team、定制保护与卸载步骤见 [English user guide](../../../integrations/kimi-code/README.md)。#12 已合入 `main`，当前分支包括共享的 `strictBody` 修正。Kimi 专属的 `verify.mjs` 通过 32 项测试并生成带 SHA-256 回执的八文件 ZIP。
