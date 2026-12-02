@@ -14,6 +14,7 @@ on:
       - 'scripts/harnesses/kimi-code/**'
       - 'tests/harnesses/kimi-code/**'
       - '.github/workflows/harness-kimi-code-ci.yml'
+      - 'LICENSE'
       - 'package*.json'
       - 'tsconfig*.json'
   workflow_dispatch:
@@ -39,33 +40,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
-      - name: Verify contracts, export, and package boundaries
+      - name: Verify and prepare a Kimi Code preview candidate
+        id: candidate
         run: node scripts/harnesses/kimi-code/verify.mjs
-      - name: Verify the final ZIP and every packaged file
-        shell: bash
-        run: |
-          python - <<'PY'
-          import hashlib, json, pathlib, zipfile
-          archives = list(pathlib.Path('.artifacts/harnesses/kimi-code').glob('build-*/crewbee-audit-team-0.1.0-preview.1.zip'))
-          assert len(archives) == 1, 'Expected one final sample archive'
-          archive = archives[0]
-          checksum = pathlib.Path(str(archive) + '.sha256').read_text().split()
-          assert checksum == [hashlib.sha256(archive.read_bytes()).hexdigest(), archive.name]
-          with zipfile.ZipFile(archive) as package:
-              assert package.testzip() is None
-              names = package.namelist()
-              assert len(names) == len(set(names)), 'Duplicate archive entry'
-              hashes = json.loads(package.read('crewbee.projection.json'))['fileSha256']
-              assert set(names) == set(hashes) | {'crewbee.projection.json'}, 'Unexpected archive inventory'
-              for name, expected in hashes.items():
-                  assert not name.startswith('/') and all(p not in ('', '.', '..') for p in name.split('/'))
-                  assert hashlib.sha256(package.read(name)).hexdigest() == expected, name
-          print(f'ZIP checksum and {len(hashes)} file hashes verified; no native host or model invoked.')
-          PY
       - uses: actions/upload-artifact@v4
         with:
           name: kimi-code-preview-${{ matrix.os }}
-          path: |
-            .artifacts/harnesses/kimi-code/build-*/crewbee-audit-team-0.1.0-preview.1.zip
-            .artifacts/harnesses/kimi-code/build-*/crewbee-audit-team-0.1.0-preview.1.zip.sha256
+          path: ${{ steps.candidate.outputs.files }}
+          include-hidden-files: true
           if-no-files-found: error

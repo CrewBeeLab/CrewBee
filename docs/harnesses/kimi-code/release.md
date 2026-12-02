@@ -1,36 +1,115 @@
-# Kimi 本地打包与发布边界
+# Kimi Code preview release preparation
 
-2026-12-02 06:30 轮次：按预览交付优先的现行授权，新增 `harness-kimi-code-ci.yml`，在 Linux、Windows 复用现有 `verify.mjs` 完成隔离类型检查、契约测试、导出与打包，独立核验最终 ZIP、SHA-256、文件集合和逐文件摘要。Actions 仅上传示例 ZIP 与校验和，不上传 CLI、临时测试目录、原生配置或凭据。没有 CD 或发布，也没有启动 Kimi 宿主、登录或运行模型。以下“暂不建立 CI/CD”是先前阶段决定，CI 部分以本段为准；发布与原生验收边界不变。
+The repository-owned Audit Team ships as an installable Kimi Code plugin ZIP.
+Windows and Ubuntu packaging CI use the same local build. Kimi Code CLI 2.8.1
+on Windows is the historical native validation baseline. See the
+[user guide](../../../integrations/kimi-code/README.md) and
+[validation status](status.md).
 
-2026-12-02 更新：当前可从预览分支构建并交付本地 ZIP 候选。安装、选择、升级预检、卸载和反馈入口见 [English user guide](../../../integrations/kimi-code/README.md)。本轮不创建正式发布或市场上架。
+## Build and inspect
 
-优先级调整后保留已实现的本地包实验，**暂不建立 CI/CD，不发布、不上传市场**。当前输出是开发预览，不是正式支持版本。
+From the root of an isolated checkout, use Git, Node.js 22.19 or later,
+Python 3.10 or later, and the repository dependencies.
 
-## 已实现
+```sh
+node scripts/harnesses/kimi-code/verify.mjs
+```
 
-`node scripts/harnesses/kimi-code/verify.mjs` 执行宿主目录隔离的类型检查、esbuild 打包、Node 契约测试、CLI 发现/导出/哈希核验、Python ZIP 打包与读取验证。根 `package.json`、lockfile、tsconfig、共享 dist 和已有 workflow 没有修改。
+The script typechecks and builds the adapter in isolation, runs the Kimi
+contract tests, projects the repository example, and verifies the generated
+folder and final ZIP. It prints a fresh
+`.artifacts/harnesses/kimi-code/build-*/release-candidate/` directory with:
 
-插件目录包含 `kimi.plugin.json`、四个 `agents/*.md`、`commands/start.md`、README、`crewbee.projection.json`。不包含原始用户配置、凭据、会话日志、内部资料或绝对来源路径。来源记录为语义哈希；包内容 hashes 用于检测意外手工修改，不是签名或信任保证。CLI bundling 的法律声明由 esbuild 生成并随本地构建保留；本轮不分发 CLI。
+- `crewbee-audit-team-0.1.0-preview.2.zip` and its `.sha256` sidecar.
+- `verification.json` tying the archive digest to the checkout commit and
+  recording local checks and checkout cleanliness.
+- `release-plan.json` with separate GitHub Release and official catalog blockers.
+- `release-notes.md` with installation, permission, and reviewer information.
+
+The ZIP contains a root `kimi.plugin.json`, four Agent Markdown files, the
+start command, README, provenance, and the actual repository MIT license.
+The release sample declares its author, license, and display information.
+Custom Team exports retain their source owner's license choice. The ZIP
+verifier checks the checksum, archive inventory, regular-file entries,
+JSON and plugin schema, exact MIT notice, and each declared file digest.
+The checksum checks integrity. Review the build's source separately.
+
+The workflow uploads only the five files listed above. The build also leaves
+the exported `plugin/` directory and CLI in the parent directory for local
+customization. The installed plugin requires no CrewBee service or Python.
+The CI job has read-only repository permission and runs no Kimi session.
+
+Use the same preflight without generating any files:
+
+```sh
+python scripts/harnesses/kimi-code/release.py --archive <candidate-zip> --tag crewbee-kimi-code-v0.1.0-preview.2
+```
+
+The tag defaults to the version in the archive. Exit `0` means the local checks
+passed. GitHub and marketplace can still be `blocked` with next actions in JSON.
+Missing or invalid materials and tag mismatches return exit `1`. The script
+makes no network requests and requires no publisher identity. If manually
+preparing another clean candidate, `--write-review-materials` creates the two
+review files alongside the ZIP and refuses to overwrite them.
+
+Developers can also package a generic CrewBee projection locally:
 
 ```sh
 python scripts/harnesses/kimi-code/package.py <generated-plugin-directory> <new-output.zip>
 ```
 
-ZIP 文件名排序、固定 entry 时间戳；同一输入在当前 Python/zlib 环境连续打包字节一致。打包前严格检查哈希与文件集合，拒绝符号链接、缺文件、额外文件、手改产物和已存在的 ZIP。产出 `.sha256`。跨 Python/zlib 版本不保证压缩字节一致。
+The packager validates the inventory and file hashes before exposing a ZIP.
+It rejects links, altered files, and existing targets. It stages the archive
+in the destination directory, verifies the ZIP, and uses create-only hard
+links for the checksum and ZIP. A filesystem without hard-link support fails
+closed. Sorted entries and fixed timestamps give repeatable bytes within the
+same Python/zlib environment. Use the checksum from the actual asset on other
+environments.
 
-2026-11-29 自审修正：归档集合限制为声明的 `agents/<id>.md`、固定 plugin/command/README/provenance 文件；修改 hash manifest 不能把任意配置、测试或私有文件加入归档。原生 plugin 的名称、版本、发现入口及字段集合一起检查。根/内部符号链接和 Windows reparse point（含 junction）均拒绝。内容哈希仍不是签名，不证明源资产可信或原生已经加载。
+## GitHub distribution after approval
 
-打包在目标父目录下新建独占临时目录，验证 ZIP 后先创建回执、最后创建最终 ZIP；目标和回执都使用不可覆盖的硬链接。文件系统不支持硬链接时直接失败，不降级覆盖。正常异常清理只移除本次临时内容及仍指向本次内容的回执；进程被强杀可能留下临时目录或孤立回执，重试应使用新输出名并由人审阅残留。不存在自动清理用户目录或安装副本的行为。
+1. A maintainer reviews the source and authorizes the exact clean commit and
+   version. Rebuild from that checkout and verify the Windows/Ubuntu CI
+   results, release plan, and asset digest. If the checkout was dirty or used
+   a PR merge test commit, prepare the actual release from the approved commit.
+2. Check GitHub Releases and remote tags for an existing version. Use
+   `crewbee-kimi-code-v<preview-version>` and keep the proposed tag identical to
+   the plan. The root `v*` namespace triggers CrewBee's npm publish workflow.
+3. An authorized maintainer creates a draft prerelease with the verified ZIP
+   and SHA-256 file as its two assets. Use the approved source SHA as the tag
+   target. After checking both uploads and the notes, publish it as a
+   prerelease with Latest disabled. [GitHub CLI release flags](https://cli.github.com/manual/gh_release_create)
 
-基线：Kimi Code CLI 2.8.1 / Node >=22.19.0。开发构建使用仓库已有 TypeScript、esbuild、yaml、zod；ZIP 用 Python 标准库。生成后的插件不需要 Node CrewBee 服务或 Python 常驻程序。
+   ```sh
+   gh release create <planned-tag> <candidate-zip> <sha256-file> --repo CrewBeeLab/CrewBee --target <approved-full-sha> --draft --prerelease --latest=false --notes-file <reviewed-release-notes>
+   ```
 
-## 将来升为优先推进后的流程（未实施）
+4. Before announcing it, verify the checksum of the exact downloaded asset and
+   install that asset's direct HTTPS URL in an isolated Kimi Code CLI profile.
+   Test role binding and removal. If direct URL installation fails, record the
+   error and use the documented local-directory installation for preview
+   distribution. Keep prior assets and independent Team sources for rollback.
+   The monorepo's repository or tag page resolves to a source ZIP in Kimi.
+   Use the actual attachment URL or its extracted plugin root.
+   [Kimi CLI plugin sources](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins#installation-and-management)
 
-- 单独 preview 版本，不改 CrewBee 根发布版本。Team version 与 adapter version 分开追踪；本地样例当前为 `0.1.0-preview.1`。
-- CI 复用现有独立 verify 入口，在 Linux/Windows 干净 checkout 测试；真实宿主测试单独门禁，不能用 mock 代替。
-- CD 默认仅预检/打包；人工触发，并且完成真实加载/并行/权限/介入验收后才进入发布。代码审阅、发布账号与审批设置仍需用户授权。
-- Kimi 插件安装可使用已批准的 ZIP URL/固定 GitHub tag。CrewBee monorepo 根没有 Kimi manifest，不能未经验证就让用户安装仓库根 URL。
-- 回滚保留旧包和源资产，用户重装对应目录/固定版本，然后开新会话。当前会话绑定和快照不承诺自动迁移。
-- 市场上架的审核流程与条件本轮未验证，不设计自动上传脚本，不假称已接入市场。
+## Official catalog
 
-暂不创建 `.github/workflows/harness-kimi-code-ci.yml` 或 `harness-kimi-code-release.yml`，避免在增益与宿主约束尚未确认时扩大维护成本。
+As of 2026-12-03 the Kimi Code plugin manager documents Official, Curated and
+Custom sources. Its public documentation and CLI 2.8.1 source establish local
+and remote installation and the manifest fields used in the candidate.
+The available personal-plugin review form follows the Kimi Work Desktop
+Personal workflow. A public Kimi Code-specific submission mechanism and
+cross-listing from Kimi Work are unconfirmed.
+[Kimi Code plugin docs](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins)
+· [CLI 2.8.1 manifest parser](https://github.com/MoonshotAI/kimi-code/blob/62402f1/packages/agent-core-v2/src/app/plugin/manifest.ts)
+· [Create a personal plugin](https://www.kimi.com/en/help/plugins-and-skills/create)
+· [Kimi review form instructions](https://www.kimi.com/en/help/plugins-and-skills/publish)
+
+Before applying, ask Kimi to confirm the target client, eligibility of the
+external ZIP, and required evidence. If Kimi confirms the Work route, a
+maintainer with a Kimi account opens the personal plugin's details, selects
+the publication application in the feedback form, and supplies a contact
+email. Review the generated notes, immutable source and ZIP links, tool
+permissions, and native test evidence before sending. The public process
+describes human review. No marketplace publication is wired into CI.
