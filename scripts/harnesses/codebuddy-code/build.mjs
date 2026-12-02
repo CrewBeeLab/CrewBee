@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { mkdir, mkdtemp, writeFile, readFile, readdir, lstat } from 'node:fs/promises';
-import { build } from 'esbuild';
 
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const artifactRoot = path.join(root, 'integrations/codebuddy-code/.artifacts');
 export async function compileAdapter() {
+  const { build } = await import('esbuild');
   await mkdir(artifactRoot, { recursive: true });
   const output = await mkdtemp(path.join(artifactRoot, 'build-'));
   await build({ entryPoints: [path.join(root, 'src/adapters/codebuddy-code/index.ts')], outfile: path.join(output, 'adapter.cjs'), bundle: true, platform: 'node', format: 'cjs', target: 'node18', logLevel: 'silent' });
@@ -17,6 +17,11 @@ export async function writeProjection(projection, target, hook) {
   // Exclusive directory creation: never merge with or overwrite an installed plugin.
   await mkdir(target, { recursive: false });
   const files = { ...projection.files, 'scripts/guard.cjs': hook, LICENSE: await readFile(path.join(root, 'LICENSE'), 'utf8') };
+  const config = JSON.parse(await readFile(path.join(root, 'integrations/codebuddy-code/publishing.json'), 'utf8'));
+  const { name, repository, homepage } = config.publisher;
+  const manifestPath = '.codebuddy-plugin/plugin.json';
+  const manifest = { ...JSON.parse(files[manifestPath]), author: { name }, repository, homepage };
+  files[manifestPath] = JSON.stringify(manifest, null, 2) + '\n';
   for (const [relative, content] of Object.entries(files)) {
     if (relative.includes('\\') || relative.startsWith('/') || relative.split('/').some((p) => p === '..' || p === '.')) throw new Error('Unsafe output path');
     const output = path.join(target, relative);

@@ -6,7 +6,7 @@
 
 收敛诊断更新（同日）：一次同隔离状态重启已加载角色 B；插件 Leader 仍不在派发目录，settings 普通键可读而所测 dotted key 仍 404。**暂缓该 Web UI 集成及 Mods/UI/CD 扩展**，保留 CLI 插件切片为有限验证；分类与重启条件见末节。
 
-当前交付为 `0.1.0-preview.4` CLI 插件预览。用户路径见 [Quickstart](quickstart.md)，待改进的验收点见 [Issue drafts](issue-ready.md)。Windows 2.187.0 曾验证指定 `.3` Owner 包的原生加载和角色计数。主角色绑定、成员执行、模型行为及 Web UI 仍待验证。
+当前分发准备候选为 `0.1.0-preview.5` Owner CLI 插件，用户路径见 [Quickstart](quickstart.md)，分发候选见 [marketplace readiness](marketplace.md)。Windows 2.187.0 曾验证指定 `.3` Owner 包的原生加载和角色计数，并对 `.4` 做了清单校验。主角色绑定、成员执行、模型行为、市场安装生命周期及 Web UI 仍待验证。
 
 ## 优先级判断（按用户最新修正）
 

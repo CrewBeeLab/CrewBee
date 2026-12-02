@@ -10,7 +10,7 @@ import { buildTeamPromptDocument } from "../../normalize/build-team-prompt-docum
 import { buildAgentPromptDocumentWithOverrides } from "../../normalize/build-agent-prompt-document";
 import { renderNormalizedPromptDocument } from "../../render/prompt-document-renderer";
 
-export const ADAPTER_VERSION = "0.1.0-preview.4";
+export const ADAPTER_VERSION = "0.1.0-preview.5";
 export const RESEARCH_HOST_VERSION = "2.187.0";
 export const SUPPORT_BOUNDARY = {
   status: "experimental-cli-plugin-subagents",
@@ -224,6 +224,8 @@ export function projectCodeBuddyPlugin(library: TeamLibrary, options: Projection
     `Source digest: \`${contract.sourceDigest}\`. This digest describes normalized data. Keep the original files, since unknown nested constraints may be omitted during normalization.`,
     "## Known limits",
     contract.limitations.map(x => `- ${x}`).join("\n"),
+    "## Hook permissions",
+    "Enabling this plugin registers session-wide SessionStart and PreToolUse hooks. They start the bundled Node script with your user permissions, read the packaged contract and host event from stdin, and return context or a tool decision. The script makes no network requests and writes no user files. Use a single CrewBee plugin in each session.",
     "Report feedback through [CrewBee Issues](https://github.com/CrewBeeLab/CrewBee/issues/new). Include CLI and adapter versions, Team ID, mode, the archive SHA-256, and sanitized steps and output.",
   ].join("\n\n") + "\n";
   return { files, contract };

@@ -21,6 +21,7 @@ const require = createRequire(import.meta.url);
 run([require.resolve('typescript/bin/tsc'), '-p', 'integrations/codebuddy-code/tsconfig.json']);
 run(['--test', 'tests/harnesses/codebuddy-code/adapter.test.mjs']);
 run(['--test', 'tests/harnesses/codebuddy-code/candidate-integrity.test.mjs']);
+run(['--test', 'tests/harnesses/codebuddy-code/marketplace.test.mjs']);
 const artifacts = [];
 for (const mode of ['owner', 'direct-preview']) {
   const packed = JSON.parse(run(['scripts/harnesses/codebuddy-code/pack.mjs', '--mode', mode], true));

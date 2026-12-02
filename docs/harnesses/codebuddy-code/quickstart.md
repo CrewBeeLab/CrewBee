@@ -4,7 +4,7 @@ CrewBee exports one Team per CodeBuddy Code plugin. The preview covers local plu
 
 ## Get an archive
 
-Use the Owner archive `crewbee-buddy-review-team-0.1.0-preview.4.tar.gz` from a workspace build or a successful [PR #17 CI run](https://github.com/CrewBeeLab/CrewBee/pull/17/checks). The filename ending in `-direct-preview.tar.gz` is for contributor experiments with native Team messaging.
+Use the Owner archive `crewbee-buddy-review-team-0.1.0-preview.5.tar.gz` from a workspace build or the [adapter CI](https://github.com/CrewBeeLab/CrewBee/actions/workflows/harness-codebuddy-code-ci.yml). The filename ending in `-direct-preview.tar.gz` is for contributor experiments with native Team messaging. See [marketplace readiness](marketplace.md) for distribution preparation.
 
 To build it yourself, use the CrewBee checkout containing this adapter, Node.js 20 or 24, and `tar` on PATH. From the repository root:
 
