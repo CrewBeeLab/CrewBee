@@ -11,7 +11,7 @@ import { buildAgentPromptDocumentWithOverrides } from "../../normalize/build-age
 import { buildTeamPromptDocument } from "../../normalize/build-team-prompt-document";
 import { renderNormalizedPromptDocument } from "../../render/prompt-document-renderer";
 
-export const adapterVersion = "0.1.0-preview.1";
+export const adapterVersion = "0.1.0-preview.2";
 export const documentedHostFloor = "2.1.319";
 export interface ClaudeOptions {
   communication?: "owner" | "native-direct";

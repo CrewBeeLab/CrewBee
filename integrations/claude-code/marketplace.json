@@ -1,0 +1,10 @@
+{
+  "name": "crewbee-lab",
+  "owner": { "name": "CrewBeeLab" },
+  "plugins": [
+    {
+      "name": "crewbee-native-review-team",
+      "source": "./plugins/crewbee-native-review-team"
+    }
+  ]
+}

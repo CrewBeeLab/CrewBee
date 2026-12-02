@@ -15,6 +15,8 @@ node scripts/harnesses/claude-code/pack.mjs integrations/claude-code/example-tea
 
 The command prints the generated directory as `plugin`, the archive path, the SHA-256, and the scoped `leader`. If you downloaded the archive, use `tar -xzf <archive.tgz> -C <new-empty-directory>` and select the extracted `crewbee-native-review-team` directory. Its root contains `.claude-plugin/plugin.json`. Pass that directory to Claude Code.
 
+For a native ZIP or a local marketplace, download the `claude-code-distribution-<os>` artifact or run `node scripts/harnesses/claude-code/distribution.mjs build`. It includes the ZIP, exact checksums, staged marketplace tree and draft Directory materials. [Distribution and preflight guide](../../docs/harnesses/claude-code/distribution.md)
+
 ## Select and start a Team
 
 Set `PLUGIN_DIR` to the absolute generated or extracted plugin directory. The host target is the Claude Code CLI 2.1 series starting at the documented 2.1.319 floor. Native validation and discovery are pending on the pinned Windows x64 2.1.332 client. The Hook requires Node.js 18 or later on the host's PATH.
