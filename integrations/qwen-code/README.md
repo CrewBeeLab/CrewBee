@@ -31,6 +31,8 @@ node scripts/harnesses/qwen-code/package.mjs --team integrations/qwen-code/teams
 
 The output contains the archive, its SHA-256, and an unpacked extension. The archive includes the legacy extension manifest, three member profiles, Leader command, projection record, MIT license, and per-file checksums.
 
+For a versioned archive, direct HTTPS installation plan, and review materials, see [release preparation](../../docs/harnesses/qwen-code/publishing.md).
+
 ## Customize, upgrade, or uninstall
 
 - Copy the sample Team directory and its binding into your own assets directory. Edit the copied manifest, policy, and profiles. Use nonempty `##` sections for Agent Markdown body text. If you change the Team ID, update `readOnlyMembers` to match the generated canonical IDs. Use `crewbee-projection.json` to inspect the Team identity, source digest, and exported member IDs.
