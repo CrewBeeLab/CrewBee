@@ -1,8 +1,10 @@
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { validateManifest, validateLogo } from './manifest.mjs';
 
 async function listFiles(directory, prefix = '') {
   const found = [];
@@ -30,13 +32,14 @@ export async function verifyPackage(directory) {
   }
   const manifest = JSON.parse(await readFile(path.join(directory, 'plugin.json'), 'utf8'));
   const projection = JSON.parse(await readFile(path.join(directory, 'crewbee/projection.json'), 'utf8'));
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(manifest.name)) throw new Error('Invalid plugin name.');
+  validateManifest(manifest);
   if (projection.sourceHash !== hashes['crewbee/team.json']) throw new Error('Source provenance mismatch.');
   const team = JSON.parse(await readFile(path.join(directory, 'crewbee/team.json'), 'utf8'));
   const agentIds = team.agents.map(agent => agent.canonicalAgentId ?? agent.metadata.id);
   if (!agentIds.length || new Set(agentIds).size !== agentIds.length || agentIds.some(id => typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) throw new Error('Invalid source agent inventory.');
-  const allowed = ['plugin.json', 'README.md', 'LICENSE', 'checksums.json', 'crewbee/team.json', 'crewbee/projection.json', ...agentIds.map(id => `agents/${id}.md`)].sort();
+  const allowed = ['plugin.json', 'README.md', 'LICENSE', 'checksums.json', 'crewbee/team.json', 'crewbee/projection.json', ...agentIds.map(id => `agents/${id}.md`), ...(manifest.logo ? [manifest.logo] : [])].sort();
   if (JSON.stringify(actual) !== JSON.stringify(allowed)) throw new Error('Bundle release allowlist mismatch.');
+  if (manifest.logo) validateLogo(await readFile(path.join(directory, manifest.logo)));
   if (manifest.name !== `crewbee-${team.manifest.id}` || manifest.version !== team.manifest.version || projection.leader !== team.manifest.leader.agentRef) throw new Error('Bundle Team identity mismatch.');
   const agents = actual.filter(name => /^agents\/[^/]+\.md$/.test(name));
   for (const name of agents) {
@@ -47,4 +50,34 @@ export async function verifyPackage(directory) {
   if (!agents.includes(`agents/${projection.leader}.md`)) throw new Error('Leader profile missing.');
   return { plugin: manifest.name, version: manifest.version, files: actual.length, agents: agents.length, hostVerified: false };
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(JSON.stringify(await verifyPackage(process.argv[2])));
+// Read the candidate without extracting it into the filesystem.
+export async function verifyArchive(directory, archive, digest) {
+  const actualHash = createHash('sha256').update(await readFile(archive)).digest('hex');
+  if (actualHash !== digest) throw new Error('Archive SHA-256 mismatch.');
+  const prefix = path.basename(path.resolve(directory));
+  const files = await listFiles(directory);
+  const opts = { maxBuffer: 8 * 1024 * 1024, windowsHide: true };
+  const members = execFileSync('tar', ['-tzf', archive], opts).toString('utf8').trimEnd().split(/\r?\n/);
+  if (JSON.stringify(members.sort()) !== JSON.stringify(files.map(file => `${prefix}/${file}`))) {
+    throw new Error('Archive inventory mismatch.');
+  }
+  for (const file of files) {
+    const bytes = execFileSync('tar', ['-xOzf', archive, '--', `${prefix}/${file}`], opts);
+    if (!bytes.equals(await readFile(path.join(directory, file)))) throw new Error(`Archive file mismatch: ${file}`);
+  }
+  return actualHash;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [directory, archive, ...extra] = process.argv.slice(2);
+  if (!directory || extra.length) throw new Error('Usage: node verify-package.mjs <plugin-directory> [archive.tgz]');
+  const result = await verifyPackage(directory);
+  if (archive) {
+    const sidecar = (await readFile(`${archive}.sha256`, 'utf8')).trimEnd();
+    const [digest, filename] = sidecar.split('  ');
+    if (!/^[a-f0-9]{64}$/.test(digest) || filename !== path.basename(archive) ||
+        sidecar !== `${digest}  ${filename}`) throw new Error('Invalid archive digest sidecar.');
+    result.archiveSha256 = await verifyArchive(directory, archive, digest);
+  }
+  console.log(JSON.stringify(result));
+}
