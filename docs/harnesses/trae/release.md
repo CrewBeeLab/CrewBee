@@ -1,21 +1,31 @@
-# Preview delivery policy (2026-12-02)
+# TRAE exporter release preparation
 
-The offline exporter archive can be delivered before full native acceptance. Successful PR CI uploads platform-specific candidates, SHA-256 and verification receipts. The English package README covers installation, source editing, conflict review, removal and issue reporting. Native discovery, GUI and live collaboration remain open follow-ups in [follow-up.md](follow-up.md). Earlier requirements below that defer all archive delivery until native/value acceptance are superseded for this experimental exporter. Full Team runtime support remains deferred.
+The supported carrier is an offline exporter for the documented [TRAE China desktop Subagent file interface](https://docs.trae.cn/ide_subagents). The China desktop AI [plugin marketplace](https://docs.trae.cn/ide_marketplace) documents consumer installation and management. As checked on 2026-12-03 (Asia/Shanghai), a public third-party submission contract for this carrier remains unverified. The official [extensions market guide](https://docs.trae.cn/ide_manage-extensions) covers VSIX installation. A VSIX and an AI marketplace plugin are outside this deliverable.
 
-# 打包与发布边界
+## Build and inspect a candidate
 
-状态：有限验证草稿，0.1.0；未发布、未创建标签。范围修正前已编写脚本保留，停止扩展渠道。
+Build from a clean checkout of the intended commit. Building needs Node.js 20 or later, Git, a tar implementation with ustar support, and the existing repository dependencies. The bundled user CLI needs Node.js 20 or later. The TRAE workflow matrix uses Ubuntu and Windows with Node.js 20 and 22. These are build and offline smoke platforms. Native TRAE acceptance remains tracked in [follow-up.md](follow-up.md).
 
-- build.mjs：esbuild 将公共依赖和适配器打包为 adapter.cjs / cli.cjs，新输出 integrations/trae/.artifacts/build-*；不清共享 dist。
-- pack.mjs：新建 release-*，含 bundle、example-team、文档、许可证和校验清单，生成 tar.gz + SHA-256；解包校验全部文件并以解包 CLI 做无凭据 native 示例导出。
-- 开发依赖复用现有 esbuild / TypeScript / yaml / zod；不修改锁文件，不跑根 prepack。分发包只需 Node >=20，打包机需 tar；本机 Node 24 通过不代表 Node 20/22 实测。
-- 适配版本由 TRAE_ADAPTER_VERSION 定义，Team 版本独立。候选 package 元数据 private，无 npm publish 生命周期。
-- harness-trae-ci.yml：PR 路径过滤或人工触发；Windows/Linux、Node 20/22，类型、测试、打包 smoke。公共依赖变化也触发。
-- harness-trae-release.yml：仅人工触发，检查后上传 Actions 候选 artifact；contents: read，不创建 Release、不推 tag、不上传市场、不操作平台凭据。文件存在不代表已运行；未来触发仍需用户授权。
-- 当前不提供公开发布命令。先通过真实宿主和价值验收，再确认渠道、不可变标签和发布条件；市场格式未验证，不把 tar.gz 宣称为 TRAE 插件包。
-- 安装更新回滚见 design.md 与集成 README。导出要求新目录；宿主安装为授权后的人工操作，核对哈希和同名冲突。保留旧包与源版本，卸载不删除原始 Team、不清理其他宿主资产。
+```powershell
+node scripts/harnesses/trae/pack.mjs
+node scripts/harnesses/trae/verify-archive.mjs --candidate <delivery-directory>
+node scripts/harnesses/trae/release-plan.mjs --candidate <delivery-directory> --commit <reviewed-commit-sha> --out <new-review-directory>
+```
 
+Use the exact `directory` from the pack result. The CI entry point `node scripts/harnesses/trae/ci.mjs` runs the adapter type check, both TRAE test files, the packer and candidate preflight. It writes the review files into the same fresh delivery directory and reports that directory to the workflow. Either workflow uploads only that directory, with a 14-day retention period. The manual workflow prepares artifacts on Ubuntu/Node 22 with read-only repository permissions.
 
-2026-11-29 自审修正：打包输入由 package-files.mjs 逐文件白名单列出（包括两份指定历史证据），不再递归收录整个文档/示例目录；新增文件需明确列入。源链接/目录联接与非普通文件拒绝，复制不覆盖目标。tar 先生成 .tar.gz.pending，归档结构/哈希及解包 CLI smoke 全部通过后才晋升为 .tar.gz；失败候选保留 pending，不匹配上传 glob。CI 的成功步骤依赖仍保留，未设置外部正式发布门禁。
+Each release directory contains a `delivery/` folder with the tar.gz, its SHA-256 sidecar, and `verification.json`. A successful CI delivery also includes `release-plan.json` and `release-notes.md`. The unpacked archive has an internal `RELEASE.json` identifying its channel, version, source commit and build environment, and `checksums.json` for the exact allowlisted payload. The validator checks duplicate and unexpected entries, file types, manifests, and both outer and per-file digests. The packer runs the unpacked exporter against the read-only example and checks the three generated Subagent definitions. The standalone verifier only reads and inspects the archive, so it does not rerun its code. A checksum is an integrity check. Obtain the candidate and its receipt from the trusted CI run or release.
 
-本次仅做白名单复制与失败晋升回归、脚本语法检查，没有重新打完整包；历史包不能当作包含本次修复的候选。未知源字段诊断尚依赖公共层，真实宿主验收仍是未来发布前提。
+## Version, review, and handoff
+
+`integrations/trae/release.json` sets the independent preview version and its matching adapter version. A new distribution revision increments the preview number. The Team asset version and the root OpenCode npm version are separate. The release tag is derived as `trae-v<version>`, for example `trae-v0.1.0-preview.1`. A root `v*` tag matches the OpenCode publishing workflow.
+
+The plan exits 0 for a locally verified candidate ready for review, 2 for a structured blocker list, or 1 for a command or output error. A dirty source candidate can be inspected locally. Review blocks on a dirty source, a mismatched commit or tag, or invalid/missing archive material. Plan generation does not query GitHub for tag availability, approve the release, or contact TRAE. The official market also reports blockers when the carrier, publisher eligibility, or review rules are unverified:
+
+```powershell
+node scripts/harnesses/trae/release-plan.mjs --channel trae-marketplace --candidate <delivery-directory> --commit <reviewed-commit-sha> --out <new-review-directory>
+```
+
+After explicit authorization to create the tag and release, a repository maintainer checks that the target commit is approved and the remote tag and release are unused. Choose one reviewed candidate from one run. Create a [draft GitHub release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) at the planned tag and exact commit, use the generated notes, attach the archive, sidecar and receipt, mark it as a pre-release, and leave Latest disabled. Verify the draft assets against the plan before publishing, then re-download and verify the published digest. Publish corrections under a new preview version. If TRAE offers a documented submission route later, use its carrier requirements and obtain separate authorization for any official submission.
+
+See the archive README or the [source preview guide](../../../integrations/trae/README.md) for staged installation, update, rollback, and removal. Native validation, store submission and third-party approval are separate from offline release review. Full Team runtime support remains deferred.
