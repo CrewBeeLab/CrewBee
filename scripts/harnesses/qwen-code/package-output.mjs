@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 // The generator has a closed filename vocabulary. Never archive arbitrary source directories.
 const allowed = /^(qwen-extension\.json|crewbee-projection\.json|agents\/[a-z][a-z0-9-]{0,79}\.md|commands\/crewbee\/[a-z][a-z0-9-]{0,79}\.md)$/;
-function rejectLinkedAncestors(path) {
+export function rejectLinkedAncestors(path) {
   for (let current = path; ; current = dirname(current)) {
     try {
       if (lstatSync(current).isSymbolicLink()) throw new Error(`Linked output path is not supported: ${current}`);

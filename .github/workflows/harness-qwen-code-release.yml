@@ -15,12 +15,16 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node scripts/harnesses/qwen-code/verify.mjs
       - run: node scripts/harnesses/qwen-code/package.mjs --team integrations/qwen-code/teams/inspection-team --binding integrations/qwen-code/inspection.binding.json --out .artifacts/harnesses/qwen-code/release-candidate
+      - run: node scripts/harnesses/qwen-code/release-preflight.mjs --candidate .artifacts/harnesses/qwen-code/release-candidate --out .artifacts/harnesses/qwen-code/release-materials
       - uses: actions/upload-artifact@v4
         with:
           name: crewbee-qwen-code-candidate-${{ github.sha }}
           path: |
-            .artifacts/harnesses/qwen-code/release-candidate/crewbee-qwen-code.tar.gz
-            .artifacts/harnesses/qwen-code/release-candidate/archive.sha256
+            .artifacts/harnesses/qwen-code/release-materials/crewbee-qwen-code-*.tar.gz
+            .artifacts/harnesses/qwen-code/release-materials/crewbee-qwen-code-*.tar.gz.sha256
+            .artifacts/harnesses/qwen-code/release-materials/release-plan.json
+            .artifacts/harnesses/qwen-code/release-materials/release-notes.md
+            .artifacts/harnesses/qwen-code/release-materials/marketplace.json
           include-hidden-files: true
           if-no-files-found: error
       # Actual release creation/tagging/marketplace upload requires separate user approval.
