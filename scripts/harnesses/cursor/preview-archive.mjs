@@ -16,7 +16,7 @@ const hash = data => createHash("sha256").update(data).digest("hex");
 const lines = output => output.trimEnd().split(/\r?\n/);
 const sha = /^[a-f0-9]{64}$/;
 
-export function verifyPreviewArchive(archive, { version, sourceCommit }) {
+export function verifyPreviewArchive(archive, { version, sourceCommit, sourceState = "clean" }) {
   const readTar = (...args) => execFileSync("tar", [...args, archive], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   const entries = lines(readTar("-tzf"));
   const types = lines(readTar("-tvzf"));
@@ -52,8 +52,8 @@ export function verifyPreviewArchive(archive, { version, sourceCommit }) {
     throw new Error("Archive native plugin manifest does not match the reviewed preview version.");
   }
   const identity = JSON.parse(read("crewbee-build-source.json"));
-  if (identity.version !== version || identity.sourceCommit !== sourceCommit || identity.sourceState !== "clean") {
-    throw new Error("Archive provenance does not match the clean checked-out source commit.");
+  if (identity.version !== version || identity.sourceCommit !== sourceCommit || identity.sourceState !== sourceState) {
+    throw new Error("Archive provenance does not match the expected source commit and working state.");
   }
   return previewArchiveFiles.length;
 }

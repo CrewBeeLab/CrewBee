@@ -10,6 +10,7 @@ const { values } = parseArgs({ options: {
   candidate: { type: "string" },
   tag: { type: "string" },
   "host-evidence": { type: "string" },
+  "expected-sha256": { type: "string" },
   execute: { type: "boolean" },
 } });
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -51,6 +52,9 @@ try {
   const sourceCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   const report = JSON.parse(readFileSync(collected.get("pack-report.json"), "utf8"));
   const hash = createHash("sha256").update(readFileSync(collected.get(name))).digest("hex");
+  if ((values.execute || values["expected-sha256"] !== undefined) && values["expected-sha256"] !== hash) {
+    throw new Error("Archive digest does not match the approved candidate job output.");
+  }
   const checksum = readFileSync(collected.get(name + ".sha256"), "utf8").trim();
   if (report.version !== version || report.published !== false || report.extractedCliSmoke !== "passed" ||
       report.extractedGeneralProjectSmoke !== "passed" || report.archiveSha256 !== hash ||

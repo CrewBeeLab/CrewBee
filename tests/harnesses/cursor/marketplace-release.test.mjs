@@ -131,6 +131,7 @@ test("GitHub prerelease defaults to plan and blocks wrong tag, modified artifact
   assert.equal(run("cursor-v" + version).mode, "plan");
   assert.equal(run("cursor-v" + version).status, "ready-for-human-review");
   assert.deepEqual(codes(run("v" + version)), ["tag"]);
+  assert.match(run("cursor-v" + version, "--expected-sha256", "c".repeat(64)).blocked[0].message, /approved candidate job output/);
   assert.throws(() => run("cursor-v" + version, "--execute"), error => {
     assert.ok(codes(JSON.parse(error.stdout)).includes("authorization_context"));
     return true;
