@@ -1,6 +1,8 @@
 # 本地打包与分发边界
 
-更新（2026-12-02）：项目文件路径已提供 WorkBuddy 项目预览 ZIP。构建命令为 `node scripts/harnesses/workbuddy/pack-project.mjs --team-dir templates/teams/general-team`，安装、选用、定制保护与卸载见 [项目预览指南](../../../integrations/workbuddy/project-preview.md)。PR CI 检查这一归档，桌面发现与运行留作 [后续验证](preview-follow-ups.md)。本文以下是独立的私有 Expert Team ZIP 实验记录，该路径仍暂缓。
+更新（2026-12-03）：现行命令、双平台归档检查、独立标签规则和提审材料见 [WorkBuddy release preparation](publishing.md)。下文记录早期实现和历史验收。
+
+更新（2026-12-03）：项目文件路径已提供 WorkBuddy 项目预览 ZIP。仓库示例通过 `node scripts/harnesses/workbuddy/pack-project.mjs --sample general-team` 构建。自定义 Team 的许可声明和归档校验见 [发布准备指南](publishing.md)，安装、选用、定制保护与卸载见 [项目预览指南](../../../integrations/workbuddy/project-preview.md)。PR CI 检查归档，桌面发现与运行留作 [后续验证](preview-follow-ups.md)。本文以下是独立的私有 Expert Team ZIP 实验记录，该路径仍暂缓。
 
 状态：有限验证，未发布。用户新增优先级要求后，**不新增 CI/CD workflow**，不申请市场账号，不上传。已有脚本用于本地审阅，保留供后续是否投入的判断。
 

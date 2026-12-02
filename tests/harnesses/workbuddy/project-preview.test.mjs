@@ -62,7 +62,7 @@ test("project preview exports a selectable Team, preserves edited sources and re
   const sums = JSON.parse(read(path.join(report.directory, "checksums.json")));
   assert.deepEqual(members, [...Object.keys(sums), "checksums.json"].sort());
   for (const file of Object.keys(sums)) {
-    assert.match(file, /^(?:\.codebuddy\/(?:agents|rules|commands)\/[a-z-]+\.md|crewbee-project\.json|README\.md)$/);
+    assert.match(file, /^(?:\.codebuddy\/(?:agents|rules|commands)\/[a-z-]+\.md|crewbee-project\.json|README\.md|LICENSE)$/);
   }
   assert.notEqual(pack("--team-dir", source, "--out", output).status, 0);
   assert.deepEqual(readFileSync(report.archive), archive);
