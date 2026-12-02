@@ -42,33 +42,17 @@ jobs:
           node-version: '24.22.3'
           cache: npm
       - run: npm ci
-      - name: Typecheck, build and test the adapter
-        run: |
-          node node_modules/typescript/bin/tsc -p scripts/harnesses/deepseek-harness/tsconfig.json
-          node scripts/harnesses/deepseek-harness/build.mjs
-          node --test tests/harnesses/deepseek-harness/contract.test.mjs tests/harnesses/deepseek-harness/self-review.test.mjs
-      - name: Build and verify the npm archive
+      - name: Test, build and verify the npm archive
         id: pack
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          build_dir="$(node -p 'require("./.artifacts/harnesses/deepseek-harness/latest.json").package')"
-          pack_dir="${build_dir%/package}/pack-preview"
-          mkdir -p "$pack_dir/unpacked"
-          (cd "$build_dir" && npm pack --ignore-scripts --offline --json --pack-destination "$pack_dir" > "$pack_dir/pack-result.json")
-          filename="$(node -p 'require(process.argv[1])[0].filename' "$pack_dir/pack-result.json")"
-          tar -xzf "$pack_dir/$filename" -C "$pack_dir/unpacked"
-          node scripts/harnesses/deepseek-harness/verify-pack.mjs "$pack_dir"
-          node scripts/harnesses/deepseek-harness/record-release-provenance.mjs "$pack_dir"
-          echo "directory=$pack_dir" >> "$GITHUB_OUTPUT"
-          echo "archive=$pack_dir/$filename" >> "$GITHUB_OUTPUT"
+        run: node scripts/harnesses/deepseek-harness/package-preview.mjs --test
       - name: Verify native install, presets, and removal with the pinned host
         env:
           PREVIEW_ARCHIVE: ${{ steps.pack.outputs.archive }}
-        run: |
-          host_dir="$RUNNER_TEMP/crewbee-dsh"
-          npm install --prefix "$host_dir" --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.2.3-alpha.3 pnpm@11.25.0
-          export PATH="$host_dir/node_modules/.bin:$PATH"
-          node scripts/harnesses/deepseek-harness/smoke-release.mjs "$host_dir/node_modules/@deepseek-ai/dsh/lib/bin.js" "$PREVIEW_ARCHIVE"
+        run: node scripts/harnesses/deepseek-harness/ci-native.mjs "$PREVIEW_ARCHIVE"
+      - name: Prepare the local release plan and submission materials
+        env:
+          PACK_DIR: ${{ steps.pack.outputs.directory }}
+        run: node scripts/harnesses/deepseek-harness/release-plan.mjs --artifact "$PACK_DIR" --commit "$GITHUB_SHA" --out "$PACK_DIR/release-materials"
       - uses: actions/upload-artifact@v4
         with:
           name: crewbee-deepseek-preview-${{ github.event_name }}-${{ github.sha }}
@@ -77,5 +61,11 @@ jobs:
             ${{ steps.pack.outputs.directory }}/verification.json
             ${{ steps.pack.outputs.directory }}/native-verification.json
             ${{ steps.pack.outputs.directory }}/build-provenance.json
+            ${{ steps.pack.outputs.directory }}/release-materials/release-plan.json
+            ${{ steps.pack.outputs.directory }}/release-materials/SHA256SUMS
+            ${{ steps.pack.outputs.directory }}/release-materials/RELEASE-NOTES.md
+            ${{ steps.pack.outputs.directory }}/release-materials/COMMUNITY.md
+            ${{ steps.pack.outputs.directory }}/release-materials/discover-index.draft.json
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 14
