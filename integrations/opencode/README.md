@@ -2,6 +2,8 @@
 
 保留现有 npm `crewbee` 双版本插件；本目录只存隔离验证与候选产物，不维护第二套插件。
 
+正式包用 `npm run pack:release` 从独占目录生成。运行 `node scripts/harnesses/opencode/release-plan.mjs --check-registry` 生成结构化预检、归档摘要与英文生态索引草稿。正式包、CI 材料白名单与实际发布权限见 [发布准备](../../docs/harnesses/opencode/release.md)。
+
 - [状态和价值判断](../../docs/harnesses/opencode/status.md)
 - [官方能力调研](../../docs/harnesses/opencode/research.md)
 - [用户路径](../../docs/harnesses/opencode/design.md)
