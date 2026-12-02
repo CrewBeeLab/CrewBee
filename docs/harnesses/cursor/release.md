@@ -39,3 +39,7 @@ tgz 包括：原生 `plugin/` 与 `project/` 两种投影、逐文件 receipt、
 ## Preview handoff (2026-12-02)
 
 Download the platform artifact from [PR #22 checks](https://github.com/CrewBeeLab/CrewBee/pull/22/checks), then extract the inner `.tgz` and follow the packaged README. The archive contains the General Team options needed for the documented offline project workflow. Compare any download against its own adjacent SHA-256 file. The current candidate is for review, and host validation remains tracked in [the follow-up issue drafts](follow-up-issues.en.md).
+
+## Desktop marketplace candidate (2026-12-03)
+
+Use the [release runbook](marketplace-release.en.md) for the separate `0.1.0-preview.2` desktop marketplace staging directory, checks and submission materials. The GitHub preview archive now includes `crewbee-build-source.json`, so its file verification count is 43. The source identity and checksums are verified again before the protected release job can publish.

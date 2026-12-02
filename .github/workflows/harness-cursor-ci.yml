@@ -38,3 +38,20 @@ jobs:
             .artifacts/harnesses/cursor/releases/**/pack-report.json
           include-hidden-files: true
           if-no-files-found: error
+      - run: node scripts/harnesses/cursor/build-marketplace.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cursor-desktop-marketplace-${{ matrix.os }}
+          path: |
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/.cursor-plugin/plugin.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/agents/*.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/skills/crewbee-coding-team/SKILL.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/assets/icon.svg
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/LICENSE
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/README.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/candidate.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/SHA256SUMS.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/materials.example.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/submission-draft.md
+          include-hidden-files: true
+          if-no-files-found: error
