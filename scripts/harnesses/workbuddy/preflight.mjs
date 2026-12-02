@@ -4,8 +4,13 @@ import { fileURLToPath } from "node:url";
 import { verifyPackage } from "./artifacts.mjs";
 
 export function releasePreflight(directory, evidence) {
-  const report = verifyPackage(directory);
+  return assessExpertRelease(verifyPackage(directory), evidence);
+}
+
+export function assessExpertRelease(report, evidence) {
   const blockers = [];
+  // Remove this only after the public/official parser contract has been confirmed.
+  blockers.push("expert-team-settings-contract-unconfirmed");
   if (report.projection.mode !== "strict") blockers.push("preview-package");
   if (report.projection.diagnostics.some((d) => d.severity === "error")) blockers.push("unresolved-capabilities");
   if (report.projection.placeholderAvatars) blockers.push("placeholder-artwork");
@@ -14,7 +19,10 @@ export function releasePreflight(directory, evidence) {
   const checks = ["install", "copy-customize-select", "parallel-independent-sessions", "directed-handoff", "independent-review", "human-observation-intervention", "out-of-team-delegation", "readonly-boundary", "failure", "cancel", "resume", "upgrade-rollback"];
   if (evidence) {
     if (![evidence.clientVersion, evidence.platform, evidence.region, evidence.reviewedBy, evidence.recordedAt].every((s) => typeof s === "string" && s.trim())) blockers.push("incomplete-host-identity");
-    for (const check of checks) if (evidence.checks?.[check]?.status !== "pass" || !evidence.checks[check].evidence?.trim()) blockers.push(`host-check:${check}`);
+    for (const check of checks) {
+      const result = evidence.checks?.[check];
+      if (result?.status !== "pass" || typeof result.evidence !== "string" || !result.evidence.trim()) blockers.push(`host-check:${check}`);
+    }
   }
   return { publishable: blockers.length === 0, blockers, fileCount: report.fileCount,
     checksumsSha256: report.checksumsSha256, note: "Offline preflight only. Human evidence is not independently verified. No publication performed." };

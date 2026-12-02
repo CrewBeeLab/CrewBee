@@ -1,6 +1,6 @@
 {
   "name": "crewbee-general",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "description": "Reusable research, analysis and writing team with explicit ownership and review.",
   "author": { "name": "Replace before release", "email": "maintainer@example.com" },
   "displayName": { "en": "CrewBee General Team", "zh": "CrewBee 通用协作团" },

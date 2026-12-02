@@ -5,6 +5,7 @@ on:
     branches: [dev, main]
     paths:
       - '.github/workflows/harness-workbuddy-ci.yml'
+      - 'LICENSE'
       - 'integrations/workbuddy/**'
       - 'scripts/harnesses/workbuddy/**'
       - 'src/adapters/workbuddy/**'
@@ -22,7 +23,15 @@ permissions:
 
 jobs:
   project-preview:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: workbuddy-general-team-preview
+          - os: windows-latest
+            artifact: workbuddy-general-team-preview-windows
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,19 +42,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: npx --no-install tsc -p integrations/workbuddy/tsconfig.json
-      - run: node --test tests/harnesses/workbuddy/project-preview.test.mjs
-      - name: Build General Team preview
-        run: node scripts/harnesses/workbuddy/pack-project.mjs --team-dir templates/teams/general-team --out integrations/workbuddy/.artifacts/ci-project
-      - name: Verify archive checksum
-        working-directory: integrations/workbuddy/.artifacts/ci-project
-        run: sha256sum --check crewbee-general-team-workbuddy-project-preview.zip.sha256
+      - run: node scripts/harnesses/workbuddy/ci.mjs
       - name: Upload General Team preview
         uses: actions/upload-artifact@v4
         with:
-          name: workbuddy-general-team-preview
+          name: ${{ matrix.artifact }}
           path: |
-            integrations/workbuddy/.artifacts/ci-project/crewbee-general-team-workbuddy-project-preview.zip
-            integrations/workbuddy/.artifacts/ci-project/crewbee-general-team-workbuddy-project-preview.zip.sha256
+            integrations/workbuddy/.artifacts/ci-readiness/candidate/project/crewbee-general-team-workbuddy-project-preview.zip
+            integrations/workbuddy/.artifacts/ci-readiness/candidate/project/crewbee-general-team-workbuddy-project-preview.zip.sha256
           include-hidden-files: true
           if-no-files-found: error

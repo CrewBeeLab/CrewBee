@@ -3,6 +3,9 @@ import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync, readFileSync, lstatSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+import { fileURLToPath } from "node:url";
+
+export const license = () => readFileSync(fileURLToPath(new URL("../../../LICENSE", import.meta.url)), "utf8").replaceAll("\r\n", "\n");
 
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const crc32 = (buffer) => {
@@ -47,7 +50,7 @@ function safeName(name) {
 }
 function packageFileNames(manifest) {
   // The checksum file is an integrity record, not authority to include arbitrary files.
-  const names = [".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md"];
+  const names = [".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md", "LICENSE"];
   if (!Array.isArray(manifest.agents) || !Array.isArray(manifest.members)) throw new Error("Invalid native inventory");
   for (const name of manifest.agents) {
     if (typeof name !== "string" || !/^\.\/agents\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(name)) throw new Error("Invalid native agent path");
@@ -75,8 +78,8 @@ export function listFiles(root, prefix = "") {
 }
 export function writePackage(projection, destination, avatarRoot) {
   // Caller supplies a NEW directory. Never overwrite an installed or manually edited package.
-  const manifest = JSON.parse(projection.files[".codebuddy-plugin/plugin.json"]);
-  const contents = { ...projection.files };
+  const manifest = { ...JSON.parse(projection.files[".codebuddy-plugin/plugin.json"]), license: "MIT" };
+  const contents = { ...projection.files, ".codebuddy-plugin/plugin.json": JSON.stringify(manifest, null, 2) + "\n", LICENSE: license() };
   Object.keys(contents).forEach(safeName);
   const expected = packageFileNames(manifest);
   for (const name of [manifest.avatar, ...manifest.members.map((m) => m.avatar)]) {
@@ -102,16 +105,22 @@ export function writePackage(projection, destination, avatarRoot) {
 export function verifyPackage(root) {
   if (!lstatSync(root).isDirectory() || lstatSync(root).isSymbolicLink()) throw new Error("Package root must be a regular directory");
   const names = listFiles(root);
-  const read = (name) => { safeName(name); if (!names.includes(name)) throw new Error(`Missing package file: ${name}`); return readFileSync(path.join(root, name)); };
+  return verifyExpertFiles(Object.fromEntries(names.map((name) => [name, readFileSync(path.join(root, name))])));
+}
+export function verifyExpertFiles(files) {
+  const names = Object.keys(files).sort();
+  const read = (name) => { safeName(name); if (!Object.hasOwn(files, name)) throw new Error(`Missing package file: ${name}`); return files[name]; };
   const sums = JSON.parse(read("checksums.json"));
   if (JSON.stringify(Object.keys(sums).sort()) !== JSON.stringify(names.filter((name) => name !== "checksums.json"))) throw new Error("Package file inventory mismatch");
   for (const [name, expected] of Object.entries(sums)) if (hash(read(name)) !== expected) throw new Error(`Checksum mismatch: ${name}`);
   const manifest = JSON.parse(read(".codebuddy-plugin/plugin.json"));
   if (JSON.stringify(names) !== JSON.stringify([...packageFileNames(manifest), "checksums.json"].sort())) throw new Error("Native package allowlist mismatch");
   const settings = JSON.parse(read("settings.json"));
+  if (manifest.license !== "MIT" || read("LICENSE").toString("utf8") !== license()) throw new Error("Missing or incorrect MIT license");
   if (manifest.expertType !== "team" || manifest.plugin !== manifest.name || settings.agent !== manifest.agentName || manifest.teamInfo.leadAgent !== manifest.agentName) throw new Error("Inconsistent team entry point");
   if (!manifest.agentName.startsWith(`${manifest.name}-`) || !manifest.agentName.endsWith("-team-lead")) throw new Error("Unscoped team lead");
-  if (manifest.members.filter((m) => m.role === "lead").length !== 1) throw new Error("Expected exactly one lead");
+  const owners = manifest.members.filter((m) => m.role === "lead");
+  if (owners.length !== 1 || owners[0].id !== manifest.agentName || manifest.members.some(m => !["lead", "member"].includes(m.role))) throw new Error("Expected exactly one matching lead");
   if (new Set(manifest.members.map((m) => m.id)).size !== manifest.members.length) throw new Error("Duplicate member");
   const members = manifest.members.filter((m) => m.role === "member").map((m) => m.id);
   if (JSON.stringify(members) !== JSON.stringify(manifest.teamInfo.memberAgents)) throw new Error("Member roster mismatch");

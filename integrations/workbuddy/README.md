@@ -10,6 +10,8 @@ The command prints the ZIP path, SHA256 and Team slash command. Choose another s
 
 The WorkBuddy pull request workflow provides the General Team ZIP and its checksum in the `workbuddy-general-team-preview` Actions artifact.
 
+See the [release preparation guide](../../docs/harnesses/workbuddy/publishing.md) for archive verification, independent versions, review packets, and the official Expert Team submission blockers.
+
 The private Expert Team ZIP export below remains an offline experiment.
 
 这里保存原生专家团包的展示元数据和隔离构建配置。**未正式支持 WorkBuddy；没有安装或发布。**
