@@ -64,7 +64,7 @@ export function planRelease(candidate, registry = { state: 'not-checked' }) {
     repository: { url: REPOSITORY, directory: candidate.manifest.repository.directory },
     versions: [{ version, source: { type: 'npm' }, engines: { dsh: candidate.manifest.engines.dsh } }],
   };
-  const indexReady = !source.dirty && registry.state === 'published-match' && registry.previewMatches;
+  const indexReady = !source.dirty && Boolean(candidate.native) && registry.state === 'published-match' && registry.previewMatches;
   if (indexReady) entry.versions[0].publishTimestamp = registry.publishTimestamp;
   return {
     format: 1,

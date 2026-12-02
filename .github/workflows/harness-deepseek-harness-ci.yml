@@ -1,6 +1,7 @@
 name: DeepSeek Harness preview
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - '.github/workflows/harness-deepseek-harness-ci.yml'

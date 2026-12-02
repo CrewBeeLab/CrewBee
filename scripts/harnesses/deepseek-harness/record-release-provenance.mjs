@@ -26,6 +26,8 @@ if (event === 'pull_request') {
   assert.equal(git('HEAD^2'), pr.head.sha, 'Checkout did not use the PR event head');
   provenance.base = { ref: pr.base.ref, commit: pr.base.sha };
   provenance.head = pr.head.sha;
+} else if (event === 'workflow_dispatch') {
+  assert.match(ref, /^refs\/heads\/(main|dev|release-readiness\/deepseek-harness)$/, 'Expected a DeepSeek preview branch');
 } else if (event !== 'local') {
   assert.equal(event, 'push');
   assert.match(ref, /^refs\/heads\/(main|dev)$/, 'Expected a main or dev preview build');

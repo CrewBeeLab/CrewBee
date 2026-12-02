@@ -38,7 +38,9 @@ export function validateManifest(manifest) {
   assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.private, undefined);
   assert.equal(manifest.scripts, undefined, 'The distribution must not run package scripts');
-  assert.equal(manifest.dependencies, undefined, 'Use the pinned DSH peer and bundled dependencies');
+  for (const field of ['dependencies', 'optionalDependencies', 'bundleDependencies', 'bundledDependencies']) {
+    assert.equal(manifest[field], undefined, 'Unexpected runtime dependency field: ' + field);
+  }
   assert.deepEqual(manifest.exports, { '.': './plugin.mjs', './adapter': './adapter.mjs' });
   assert.deepEqual(manifest.bin, { 'crewbee-dsh': './cli.mjs' });
   assert.deepEqual(manifest.repository, { type: 'git', url: REPOSITORY, directory: 'integrations/deepseek-harness' });

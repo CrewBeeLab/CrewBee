@@ -82,6 +82,7 @@ test('release archives bind the verified bytes to the source and reject a forged
 test('unexpected archive files and unsafe publishing metadata are rejected', () => {
   assert.throws(() => inspectArchive(setup('.env').file), /Unexpected tarball inventory/);
   assert.throws(() => validateManifest({ ...manifest, scripts: { postinstall: 'node extra.mjs' } }), /package scripts/);
+  assert.throws(() => validateManifest({ ...manifest, optionalDependencies: { extra: '*' } }), /runtime dependency/);
   assert.throws(() => validateManifest({ ...manifest, publishConfig: { access: 'public', tag: 'latest' } }));
   assert.throws(() => validateManifest({ ...manifest, version: '0.2.0' }), /independent/);
 });
@@ -96,6 +97,7 @@ test('registry discovery requires exact bytes and the preview tag', async () => 
   const registry = await checkRegistry(candidate, async url => url === tarball ? new Response(bytes) : Response.json(packument));
   assert.equal(registry.state, 'published-match');
   assert.equal(planRelease(candidate, registry).discover.ready, true);
+  assert.equal(planRelease({ ...candidate, native: null }, registry).discover.ready, false);
   const dirty = { ...candidate, provenance: { ...candidate.provenance, dirty: true } };
   assert.equal(planRelease(dirty, registry).discover.ready, false);
   assert.equal(planRelease(candidate, { ...registry, previewMatches: false }).discover.ready, false);

@@ -15,6 +15,8 @@ node scripts/harnesses/deepseek-harness/release-plan.mjs --artifact "<pack-previ
 
 输出目录提供 tarball、`SHA256SUMS`、`release-plan.json`、GitHub 预览说明、社区发现材料及 Discover 草稿。既有输出目录会被拒绝。计划以 `blocked` 列出缺少的权限或证据。损坏输入或无法保存材料时退出码为 1；成功完成预检的退出码为 0，发布条件仍以 JSON 为准。
 
+CI 也可由维护者手动触发预览验证。手动运行生成审阅归档，来源仍为 `workflow_dispatch`，正式发布使用对应 `main` push 产物。
+
 ## 合入和候选质量门槛
 
 1. PR #24 依赖的公共 loader 已通过 #12 合入 `main`。检查 PR 只包含本宿主改动、通用 CI 和 **DeepSeek Harness preview** 检查均通过，并由维护者审阅。
