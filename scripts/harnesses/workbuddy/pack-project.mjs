@@ -4,37 +4,40 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildAdapter, outputRoot, repoRoot } from "./build.mjs";
-import { hash, license } from "./artifacts.mjs";
+import { hash } from "./artifacts.mjs";
+import { resolveLicensing, selectSource } from "./licensing.mjs";
 import { defaultPreviewVersion, validVersion } from "./version.mjs";
 
 function readOptions(args) {
   const options = {};
   for (let i = 0; i < args.length; i += 2) {
     const [key, value] = args.slice(i, i + 2);
-    if (!["--team-dir", "--embedded", "--out", "--version"].includes(key) || key in options || !value?.trim() || value.startsWith("--")) {
-      throw new Error("Usage: node pack-project.mjs (--team-dir DIR | --embedded coding-team) [--out NEW_DIR] [--version SEMVER]");
+    if (!["--team-dir", "--embedded", "--sample", "--out", "--version", "--license", "--license-file"].includes(key) || key in options || !value?.trim() || value.startsWith("--")) {
+      throw new Error("Usage: node pack-project.mjs (--team-dir DIR | --sample general-team | --embedded coding-team) [--out NEW_DIR] [--version SEMVER] [--license ID --license-file FILE]");
     }
     options[key] = value;
   }
-  const teamDir = options["--team-dir"];
-  const embedded = options["--embedded"];
-  if (Boolean(teamDir) === Boolean(embedded) || (embedded && embedded !== "coding-team")) {
-    throw new Error("Select exactly one source: --team-dir DIR or --embedded coding-team");
-  }
   const version = options["--version"] ?? defaultPreviewVersion;
-  if (!validVersion(version) || !version.includes("-")) throw new Error("Project archive requires a WorkBuddy preview SemVer");
-  return { source: teamDir ? { teamDir: path.resolve(teamDir) } : { embedded }, out: options["--out"], version };
+  return {
+    source: { teamDir: options["--team-dir"], embedded: options["--embedded"], sample: options["--sample"] },
+    out: options["--out"], version, license: options["--license"], licenseFile: options["--license-file"],
+  };
 }
 
-export async function packProject({ source, out, version }) {
+export async function packProject({ source, out, version, license, licenseFile }) {
   if (!validVersion(version) || !version.includes("-")) throw new Error("Project archive requires a WorkBuddy preview SemVer");
+  const selected = selectSource(source);
+  const licensing = resolveLicensing({ ...selected, license, licenseFile });
   const require = createRequire(import.meta.url);
   const { projectWorkBuddyWorkspace, loadWorkBuddyTeam } = require(await buildAdapter());
-  const project = projectWorkBuddyWorkspace(loadWorkBuddyTeam(source));
+  const project = projectWorkBuddyWorkspace(loadWorkBuddyTeam(selected.input));
   const files = {
     ...project.files,
-    "crewbee-project.json": JSON.stringify({ ...JSON.parse(project.files["crewbee-project.json"]), releaseVersion: version, license: "MIT" }, null, 2) + "\n",
-    "LICENSE": license(),
+    "crewbee-project.json": JSON.stringify({
+      ...JSON.parse(project.files["crewbee-project.json"]), releaseVersion: version,
+      license: licensing.id, licenseSource: licensing.source,
+    }, null, 2) + "\n",
+    ...(licensing.notice === undefined ? {} : { LICENSE: licensing.notice }),
     "README.md": readFileSync(path.join(repoRoot, "integrations/workbuddy/project-preview.md"), "utf8")
       .replaceAll("\r\n", "\n").replaceAll("{{command}}", project.command),
   };

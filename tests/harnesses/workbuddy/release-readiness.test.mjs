@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
@@ -15,10 +15,10 @@ const parent = path.join(outputRoot, "release-tests");
 mkdirSync(parent, { recursive: true });
 const temp = mkdtempSync(path.join(parent, "case-"));
 const source = path.join(repoRoot, "templates/teams/general-team");
-const project = await packProject({ source: { teamDir: source }, out: path.join(temp, "project"), version: defaultPreviewVersion });
+const metadata = path.join(repoRoot, "integrations/workbuddy/metadata.example.json");
+const project = await packProject({ source: { sample: "general-team" }, out: path.join(temp, "project"), version: defaultPreviewVersion });
 const expert = await pack({
-  "team-dir": source, metadata: path.join(repoRoot, "integrations/workbuddy/metadata.example.json"),
-  out: path.join(temp, "expert"), mode: "preview",
+  sample: "general-team", metadata, out: path.join(temp, "expert"), mode: "preview",
 });
 const codes = (plan) => plan.blockers.map(({ code }) => code);
 
@@ -26,17 +26,75 @@ test("project archive and plan are versioned, licensed and reviewable offline", 
   const checked = verifyArchive(project.archive, "project");
   assert.equal(checked.sha256, project.sha256);
   assert.equal(checked.manifest.license, "MIT");
+  assert.equal(checked.manifest.licenseSource, "repository-sample");
+  const notice = readFileSync(path.join(repoRoot, "LICENSE"), "utf8").replaceAll("\r\n", "\n");
+  assert.equal(readFileSync(path.join(project.directory, "LICENSE"), "utf8"), notice);
   assert.equal(checked.version, defaultPreviewVersion);
   const plan = createReleasePlan({ archive: project.archive });
   assert.equal(plan.status, "reviewable");
   assert.equal(plan.expectedTag, `workbuddy-v${defaultPreviewVersion}`);
   assert.equal(plan.remoteWrites, false);
   assert.equal(plan.artifact.hostVerified, false);
+  assert.equal(plan.artifact.licenseSource, "repository-sample");
   const out = path.join(temp, "review");
   writeReviewMaterials(plan, out);
   assert.equal(JSON.parse(readFileSync(path.join(out, "release-plan.json"))).artifact.sha256, project.sha256);
   assert.match(readFileSync(path.join(out, "submission-materials.md"), "utf8"), /Publisher review template/);
+  assert.match(readFileSync(path.join(out, "submission-materials.md"), "utf8"), /Archive license: MIT \(repository-sample\)/);
   assert.throws(() => writeReviewMaterials(plan, out), /EEXIST/);
+});
+
+test("custom Team exports retain explicitly declared license bytes or block release as unknown", async () => {
+  const custom = path.join(temp, "custom-source");
+  cpSync(source, custom, { recursive: true });
+  const notice = Buffer.from("Owner-supplied test license notice.\r\n");
+  const noticePath = path.join(custom, "LICENSE");
+  writeFileSync(noticePath, notice);
+
+  for (const declared of [false, true]) {
+    const label = declared ? "declared" : "unknown";
+    const projectCandidate = await packProject({
+      source: { teamDir: custom }, out: path.join(temp, `custom-project-${label}`), version: defaultPreviewVersion,
+      ...(declared ? { license: "Apache-2.0", licenseFile: noticePath } : {}),
+    });
+    const expertCandidate = await pack({
+      "team-dir": custom, metadata, out: path.join(temp, `custom-expert-${label}`), mode: "preview",
+      ...(declared ? { license: "Apache-2.0", "license-file": noticePath } : {}),
+    });
+    const projectPlan = createReleasePlan({ archive: projectCandidate.archive });
+    const expertPlan = createReleasePlan({ archive: expertCandidate.archive, channel: "expert-team" });
+    for (const [candidate, plan] of [[projectCandidate, projectPlan], [expertCandidate, expertPlan]]) {
+      assert.equal(plan.artifact?.license, declared ? "Apache-2.0" : null);
+      assert.equal(plan.artifact?.licenseSource, label);
+      assert.equal(codes(plan).includes("license-unconfirmed"), !declared);
+      const packagedNotice = path.join(candidate.directory, "LICENSE");
+      if (declared) assert.deepEqual(readFileSync(packagedNotice), notice);
+      else assert.equal(existsSync(packagedNotice), false);
+    }
+    assert.equal(projectPlan.status, declared ? "reviewable" : "blocked");
+    assert.equal(expertPlan.status, "blocked");
+  }
+});
+
+test("user-supplied Expert Team avatars do not inherit the repository sample license", async () => {
+  const candidate = await pack({
+    sample: "general-team", metadata, mode: "preview", out: path.join(temp, "sample-custom-avatars"),
+    avatars: path.join(expert.directory, "avatars"),
+  });
+  const verified = verifyArchive(candidate.archive, "expert");
+  assert.equal(verified.manifest.license, undefined);
+  assert.equal(verified.projection.licenseSource, "unknown");
+  assert.equal(verified.projection.placeholderAvatars, false);
+  assert.equal(existsSync(path.join(candidate.directory, "LICENSE")), false);
+  assert.ok(codes(createReleasePlan({ archive: candidate.archive, channel: "expert-team" })).includes("license-unconfirmed"));
+});
+
+test("an incomplete license declaration fails before creating output", async () => {
+  const out = path.join(temp, "incomplete-license");
+  const options = { out, version: defaultPreviewVersion, license: "Apache-2.0" };
+  await assert.rejects(packProject({ ...options, source: { teamDir: source } }), /Supply both --license ID and --license-file FILE/);
+  await assert.rejects(packProject({ ...options, source: { sample: "general-team" } }), /built-in sample uses the repository MIT notice/);
+  assert.equal(existsSync(out), false);
 });
 
 test("plan rejects OpenCode tags, mismatched archive versions and invalid SemVer", () => {
@@ -82,6 +140,8 @@ test("a rechecksummed project cannot bypass the Agent manifest contract", () => 
 
 test("official Expert Team plan blocks placeholders and the unresolved settings contract", () => {
   const verified = verifyArchive(expert.archive, "expert");
+  assert.equal(verified.manifest.license, "MIT");
+  assert.equal(verified.projection.licenseSource, "repository-sample");
   const plan = createReleasePlan({ archive: expert.archive, channel: "expert-team" });
   assert.equal(plan.artifact.sha256, expert.sha256);
   assert.equal(plan.status, "blocked");

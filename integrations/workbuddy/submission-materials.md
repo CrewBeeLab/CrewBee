@@ -10,7 +10,7 @@ Fill the applicable items with approved public information. Keep credentials, pr
 | Original 512×512 team and member artwork, with rights confirmed | Supply cleared artwork and its source |
 | Scope, Agent roles, supported inputs and outputs, unsupported runtime constraints | Describe the actual candidate and link the user guide |
 | Optional dependencies, consent, data handling and anticipated costs | List each dependency and authorization, or record none |
-| Public source, copyright and license notices | Link the pinned source and check the bundled LICENSE |
+| Public source, copyright and license notices | Link the pinned source and confirm the declared license and notice cover the Team, profiles and every supplied asset |
 | Test instructions and reproducible desktop evidence | Use synthetic data and record version, region, OS and results for this exact archive |
 | Update, withdrawal, feedback and rollback instructions | Confirm with the destination platform and provide a public feedback link |
 

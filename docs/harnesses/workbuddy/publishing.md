@@ -19,7 +19,9 @@ This checks TypeScript and the WorkBuddy suite, produces the project preview and
 | `review-project/` | Local project-preview plan and editable submission materials |
 | `review-expert/` | Local Expert Team plan, structured blockers and editable submission materials |
 
-For a different Team, build with `pack-project.mjs --team-dir DIR --version 0.1.0-preview.2` or use `--embedded coding-team`. Verify a downloaded archive with `node scripts/harnesses/workbuddy/verify-archive.mjs project ZIP` or use `expert ZIP` for an Expert Team candidate. Keep the SHA256 sidecar beside the ZIP. The verifier checks the container without extracting it. Its file inventory is exact and includes the bundled MIT notice. The archive hash may differ across toolchains, so always use the sidecar shipped with that archive.
+Use `pack-project.mjs --sample general-team` or `--embedded coding-team` for a repository sample. These copies use CrewBee’s MIT notice. For your own Team, use `pack-project.mjs --team-dir DIR`. The export records an unknown license until you provide both `--license ID` and `--license-file FILE`. Unknown licensing blocks the release plan. The Expert Team packer follows the same rule, including when you provide `--avatars` with a repository sample. Supply the approved identifier and a notice covering all exported profiles and artwork. Include any required upstream notices for content you reuse. The packer preserves the supplied notice bytes, and the publisher confirms the rights.
+
+Verify a downloaded archive with `node scripts/harnesses/workbuddy/verify-archive.mjs project ZIP` or use `expert ZIP` for an Expert Team candidate. The verifier checks the exact file inventory and any declared license notice without extracting the archive. The archive hash may differ across toolchains, so keep and use the SHA256 sidecar shipped with that archive.
 
 ```sh
 node scripts/harnesses/workbuddy/release-plan.mjs --archive PROJECT_ZIP --channel github-preview --version 0.1.0-preview.2 --tag workbuddy-v0.1.0-preview.2 --out NEW_REVIEW_DIR

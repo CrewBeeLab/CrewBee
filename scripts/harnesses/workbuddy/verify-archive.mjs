@@ -3,7 +3,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { license, verifyExpertFiles } from "./artifacts.mjs";
+import { verifyExpertFiles } from "./artifacts.mjs";
+import { validateLicensing } from "./licensing.mjs";
 import { validVersion } from "./version.mjs";
 
 const id = /^[a-z]+(?:-[a-z]+)*$/;
@@ -24,7 +25,7 @@ function projectDetails(root, files) {
   const manifest = JSON.parse(files["crewbee-project.json"]);
   const { source, command, rule, leader, agentIds, releaseVersion } = manifest;
   if (manifest.schemaVersion !== 1 || manifest.hostVerified !== false ||
-      manifest.license !== "MIT" || !validVersion(releaseVersion) || !releaseVersion.includes("-") ||
+      !validVersion(releaseVersion) || !releaseVersion.includes("-") ||
       typeof source?.teamId !== "string" || !id.test(source.teamId) ||
       typeof source.teamVersion !== "string" || !source.teamVersion.trim() ||
       !sha256.test(source.normalizedSha256) || command !== `crewbee-${source.teamId}` ||
@@ -34,6 +35,7 @@ function projectDetails(root, files) {
       manifest.omitted.some((item) => typeof item !== "string" || !item.trim())) {
     throw new Error("Invalid WorkBuddy project manifest");
   }
+  validateLicensing({ id: manifest.license, source: manifest.licenseSource }, files.LICENSE);
   const roles = Object.values(agentIds);
   if (!roles.length || new Set(roles).size !== roles.length || !roles.includes(leader) ||
       Object.keys(agentIds).some((key) => !id.test(key) || agentIds[key] !== `${command}-${key}`)) {
@@ -62,7 +64,6 @@ export function verifyArchive(archive, kind) {
   if (inspected.error || inspected.status !== 0) throw new Error(inspected.error?.message ?? inspected.stderr.trim() ?? "Archive inspection failed");
   const parsed = JSON.parse(inspected.stdout);
   const files = Object.fromEntries(Object.entries(parsed.files).map(([name, content]) => [name, Buffer.from(content, "base64")]));
-  if (files.LICENSE?.toString("utf8") !== license()) throw new Error("Missing or incorrect MIT license");
   if (!files["README.md"]?.toString("utf8").trim()) throw new Error("Missing package README");
   const sidecar = `${file}.sha256`;
   if (!lstatSync(sidecar).isFile() || lstatSync(sidecar).isSymbolicLink() ||

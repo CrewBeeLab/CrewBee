@@ -11,6 +11,7 @@ export function assessExpertRelease(report, evidence) {
   const blockers = [];
   // Remove this only after the public/official parser contract has been confirmed.
   blockers.push("expert-team-settings-contract-unconfirmed");
+  if (report.projection.licenseSource === "unknown") blockers.push("license-unconfirmed");
   if (report.projection.mode !== "strict") blockers.push("preview-package");
   if (report.projection.diagnostics.some((d) => d.severity === "error")) blockers.push("unresolved-capabilities");
   if (report.projection.placeholderAvatars) blockers.push("placeholder-artwork");

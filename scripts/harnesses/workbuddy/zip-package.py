@@ -38,16 +38,20 @@ def allowlist(read, kind):
         if manifest["kind"] != "workbuddy-project-preview" or not re.fullmatch(ID, command):
             raise ValueError("Invalid project preview manifest")
         expected = {
-            "crewbee-project.json", "README.md", "LICENSE",
+            "crewbee-project.json", "README.md",
             f".codebuddy/commands/{command}.md", f".codebuddy/rules/{command}.md",
         }
+        if manifest.get("license") is not None:
+            expected.add("LICENSE")
         for agent_id in manifest["agentIds"].values():
             if not re.fullmatch(ID, agent_id) or not agent_id.startswith(command + "-"):
                 raise ValueError("Invalid project Agent id")
             expected.add(f".codebuddy/agents/{agent_id}.md")
         return expected
     manifest = json_object(read(".codebuddy-plugin/plugin.json"))
-    expected = {".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md", "LICENSE"}
+    expected = {".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md"}
+    if manifest.get("license") is not None:
+        expected.add("LICENSE")
     for name in manifest["agents"]:
         if not re.fullmatch(r"\./agents/[a-z0-9]+(?:-[a-z0-9]+)*\.md", name):
             raise ValueError("Invalid native agent path")

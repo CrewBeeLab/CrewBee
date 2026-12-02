@@ -10,7 +10,6 @@ import { createReleasePlan, writeReviewMaterials } from "./release-plan.mjs";
 import { defaultPreviewVersion } from "./version.mjs";
 
 const require = createRequire(import.meta.url);
-const source = path.join(repoRoot, "templates", "teams", "general-team");
 const metadata = path.join(repoRoot, "integrations", "workbuddy", "metadata.example.json");
 const tests = ["adapter.test.mjs", "project-preview.test.mjs", "self-review.test.mjs", "release-readiness.test.mjs"];
 
@@ -32,8 +31,8 @@ async function main() {
   const capture = { stdio: ["ignore", "pipe", "inherit"] };
   const dirty = checked("git", ["status", "--porcelain"], capture);
   const sourceCommit = dirty ? undefined : checked("git", ["rev-parse", "HEAD"], capture);
-  const project = await packProject({ source: { teamDir: source }, out: path.join(out, "project"), version: defaultPreviewVersion });
-  const expert = await pack({ "team-dir": source, metadata, out: path.join(out, "expert"), mode: "preview" });
+  const project = await packProject({ source: { sample: "general-team" }, out: path.join(out, "project"), version: defaultPreviewVersion });
+  const expert = await pack({ sample: "general-team", metadata, out: path.join(out, "expert"), mode: "preview" });
   const previewPlan = createReleasePlan({ archive: project.archive, sourceCommit });
   const expertPlan = createReleasePlan({ archive: expert.archive, channel: "expert-team", sourceCommit });
   assert.equal(previewPlan.status, "reviewable");

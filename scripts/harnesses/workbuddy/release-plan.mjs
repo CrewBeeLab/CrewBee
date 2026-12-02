@@ -16,6 +16,7 @@ const blockerDetails = {
   "missing-matching-host-evidence": "Supply a desktop acceptance report bound to this candidate's checksums.json SHA256.",
   "expert-team-settings-contract-unconfirmed": "Confirm with WorkBuddy which filename the parser accepts. The official schema says settings.json and the sample ships setting.json.",
   "incomplete-host-identity": "Record WorkBuddy client version, OS, region, reviewer and verification date.",
+  "license-unconfirmed": "Rebuild with the approved license identifier and notice covering the Team, profiles and any supplied assets.",
 };
 
 export function createReleasePlan({ channel = "github-preview", archive, version, tag, sourceCommit, evidence }) {
@@ -34,6 +35,7 @@ export function createReleasePlan({ channel = "github-preview", archive, version
   if (!expectedTag) block("version-invalid", "Use an independent WorkBuddy SemVer.");
   if (verified && chosenVersion !== verified.version) block("artifact-version-mismatch", "Build the artifact with the requested version.");
   if (tag != null && tag !== expectedTag) block("invalid-release-tag", `Use ${expectedTag ?? "workbuddy-v<SemVer>"} because root v* tags belong to OpenCode.`);
+  if (verified?.kind === "project" && verified.manifest.licenseSource === "unknown") block("license-unconfirmed", blockerDetails["license-unconfirmed"]);
   if (verified && channel === "expert-team") {
     for (const code of assessExpertRelease(verified, evidence).blockers) {
       block(code, blockerDetails[code] ?? `Record desktop evidence for ${code.replace("host-check:", "")}.`);
@@ -56,6 +58,8 @@ export function createReleasePlan({ channel = "github-preview", archive, version
     artifact: verified ? {
       name: path.basename(verified.archive), sha256: verified.sha256, fileCount: verified.fileCount,
       source: verified.kind === "project" ? verified.manifest.source : verified.projection.source,
+      license: verified.manifest.license ?? null,
+      licenseSource: verified.kind === "project" ? verified.manifest.licenseSource : verified.projection.licenseSource,
       hostVerified: false,
     } : null,
     automation: "local-plan-only",
@@ -80,6 +84,7 @@ export function writeReviewMaterials(plan, destination) {
     `- Decision: ${plan.status}`,
     `- Artifact: ${plan.artifact?.name ?? "unverified"}`,
     `- ZIP SHA256: ${plan.artifact?.sha256 ?? "unverified"}`,
+    `- Archive license: ${plan.artifact?.license ?? "unconfirmed"} (${plan.artifact?.licenseSource ?? "unverified"})`,
     `- Source commit: ${plan.sourceCommit ?? "to be recorded"}`,
     ...plan.blockers.map(({ code, action }) => `- Blocker \`${code}\`: ${action}`),
   ];
