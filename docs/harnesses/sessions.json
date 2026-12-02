@@ -1,7 +1,7 @@
 {
   "createdAt": "2026-11-28",
   "projectId": "23437c43-4947-4d40-8702-cd2b043cd827",
-  "stage": "dispatched-not-validated",
+  "stage": "preview-adapters-and-release-preparation-integrated-main",
   "threads": [
     {
       "slug": "codex",
@@ -1232,7 +1232,7 @@
         "ci": {
           "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924891568",
           "head": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
-          "status": "four-passed-macos-pending"
+          "status": "passed"
         },
         "scriptDirectory": "scripts/harnesses/opencode",
         "releaseGuide": "docs/harnesses/opencode/release.md",
@@ -1440,46 +1440,100 @@
     "documentationOnlyFollowUp": "Reuses CI for the exact merge commit above; no duplicate code validation."
   },
   "mainPromotion": {
-    "date": "2026-12-02",
-    "pullRequest": 43,
+    "date": "2026-12-03",
+    "pullRequest": 56,
+    "url": "https://github.com/CrewBeeLab/CrewBee/pull/56",
     "status": "MERGED",
-    "priorMain": "6b748d7056d6609e6cfe1c23e0c1990a671a93fa",
-    "mergeCommit": "1cefefff30300c768f9d69474bd58129a6a1e546",
+    "priorMain": "4a0423ac3be8ae8baf81de591332759f6479b46d",
+    "sourceCommit": "f83019ae49eebc9ccc8c5b270de16c199237d3e2",
+    "mergeCommit": "3f2d85809d33473351d9444d07080cd137f30c6f",
     "method": "merge",
-    "successfulPullRequestJobs": 35,
-    "skippedReleaseJobs": 2,
-    "postMergeCi": {
+    "integratedCi": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46927022293",
       "successfulJobs": 9,
-      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400808"
+      "tests": 462,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "postMergeCi": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928591586",
+      "status": "passed",
+      "successfulJobs": 9,
+      "tests": 462,
+      "failedTests": 0,
+      "skippedTests": 0
     },
     "deepseekPreviewCi": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928590813",
+      "status": "passed",
       "successfulJobs": 1,
-      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400765"
+      "artifactUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928590813/artifacts/15632851550",
+      "archiveSha256": "beeded937cfbf59b9efbc7456b126949815f8685228beabef35d17a4dfbf5a4d",
+      "source": "push / refs/heads/main / 3f2d85809d33473351d9444d07080cd137f30c6f",
+      "downloadVerified": true,
+      "modelCallsDuringDownloadReview": 0
     },
     "releaseTagCheck": {
-      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400686",
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928591027",
+      "status": "passed",
       "result": "version-unchanged-0.2.0-no-tag-created"
     },
-    "runtimeReview": {
-      "opencodeSourceInputsUnchanged": 92,
-      "cliSourceInputsUnchanged": 74,
-      "otherAdaptersImported": false,
-      "extraCompiledPackageFiles": 104,
-      "extraCompiledPackageBytes": 389905
-    },
-    "publicationResearch": "PUBLISHING.md",
     "publication": "not-published",
-    "codexLocalAcceptance": "paused"
+    "codexLocalAcceptance": "paused",
+    "runtimeReview": {
+      "reviewedCandidate": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
+      "integratedOpenCodePackageAndSharedPathsUnchanged": true,
+      "productionArchiveFiles": 503,
+      "otherAdapterArchiveFiles": 0,
+      "declaredDependencyClosureMissingFiles": 0
+    }
   },
   "releaseReadiness": {
     "updatedAt": "2026-12-03",
     "baseline": "4a0423ac3be8ae8baf81de591332759f6479b46d",
-    "stage": "dev-integrated-main-validation-pending",
+    "stage": "main-integrated-ci-passed-publication-pending",
     "codeIntegrationCommit": "e7b8f63cd97cede8081afa9a1dd024e5973483db",
     "scriptIndex": "scripts/harnesses/README.md",
     "publishingGuide": "docs/harnesses/PUBLISHING.md",
     "publicationPerformed": false,
     "codexLocalPause": true,
-    "validationNote": "Exact-head harness CI and static review are recorded separately from native acceptance. OpenCode macOS packaging remains queued; final integrated CI is pending. Superseded intermediate runs were cancelled, not marked passed."
-  }
+    "validationNote": "All twelve exact-head harness candidate pipelines passed. Integrated and post-merge CI each passed 9 jobs and 462/462 tests with no skips. Main merge tree matches the tested source tree. Candidate integrity, native execution and marketplace acceptance remain separate; superseded runs were cancelled rather than marked passed.",
+    "integrationCommit": "f83019ae49eebc9ccc8c5b270de16c199237d3e2",
+    "promotionPr": "https://github.com/CrewBeeLab/CrewBee/pull/56",
+    "mainCommit": "3f2d85809d33473351d9444d07080cd137f30c6f"
+  },
+  "mainPromotionHistory": [
+    {
+      "date": "2026-12-02",
+      "pullRequest": 43,
+      "status": "MERGED",
+      "priorMain": "6b748d7056d6609e6cfe1c23e0c1990a671a93fa",
+      "mergeCommit": "1cefefff30300c768f9d69474bd58129a6a1e546",
+      "method": "merge",
+      "successfulPullRequestJobs": 35,
+      "skippedReleaseJobs": 2,
+      "postMergeCi": {
+        "successfulJobs": 9,
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400808"
+      },
+      "deepseekPreviewCi": {
+        "successfulJobs": 1,
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400765"
+      },
+      "releaseTagCheck": {
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400686",
+        "result": "version-unchanged-0.2.0-no-tag-created"
+      },
+      "runtimeReview": {
+        "opencodeSourceInputsUnchanged": 92,
+        "cliSourceInputsUnchanged": 74,
+        "otherAdaptersImported": false,
+        "extraCompiledPackageFiles": 104,
+        "extraCompiledPackageBytes": 389905
+      },
+      "publicationResearch": "PUBLISHING.md",
+      "publication": "not-published",
+      "codexLocalAcceptance": "paused"
+    }
+  ]
 }
