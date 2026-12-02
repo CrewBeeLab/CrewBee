@@ -1,13 +1,13 @@
 # Try the harness previews
 
-The `dev` branch contains eleven additional harness previews. They are source deliveries, not published stable releases. The `main` branch remains the stable OpenCode line. Installing the current npm release does not install these previews.
+The `main` and `dev` branches include eleven additional harness previews. They are source deliveries, not published stable releases. The existing OpenCode runtime is unchanged by the integration. Installing the current npm release does not install these previews. See the [distribution and official-directory research](PUBLISHING.md) for future release routes and remaining requirements.
 
 ## Start from a separate checkout
 
-Clone the development branch into a new directory so an existing checkout and its custom Team assets stay untouched:
+Clone the integrated source into a new directory so an existing checkout and its custom Team assets stay untouched:
 
 ```sh
-git clone --branch dev https://github.com/CrewBeeLab/CrewBee.git crewbee-preview
+git clone --branch main https://github.com/CrewBeeLab/CrewBee.git crewbee-preview
 cd crewbee-preview
 git rev-parse HEAD
 ```

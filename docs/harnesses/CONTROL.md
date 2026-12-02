@@ -9,11 +9,13 @@
 
 ### main 晋级复核与发布渠道调研（2026-12-02）
 
-按用户最新条件授权创建 [晋级 PR #43](https://github.com/CrewBeeLab/CrewBee/pull/43)，将 dev 的 11 个预览适配及后续修复合入 main，待组合 CI 通过。只读独立审查确认：OpenCode 生产及共享源码、模板、根 CLI、依赖 lockfile 与构建配置无差异；package.json 仅测试入口变化。真实依赖图中插件 92 个、根 CLI 74 个源码输入在 main/dev 间全部一致，两图均不加载其他 harness。
+按用户最新条件授权，[晋级 PR #43](https://github.com/CrewBeeLab/CrewBee/pull/43) 已以 merge commit `1cefeff` 将 dev 的 11 个预览适配及后续修复合入 main。原 main 基线为 `6b748d7`。13 个 PR 测试工作流共 35 项检查通过，2 项发布条件检查跳过；另一个相同提交的 dev push 通用运行主动取消了尚未完成的重复检查，未替代或跳过 PR 检查。只读独立审查确认：OpenCode 生产及共享源码、模板、根 CLI、依赖 lockfile 与构建配置无差异；package.json 仅测试入口变化。真实依赖图中插件 92 个、根 CLI 74 个源码输入在两分支间全部一致，两图均不加载其他 harness。[PR 通用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46906025865) · [OpenCode 1.18.29/2.2.0/2.4.2 矩阵](https://github.com/CrewBeeLab/CrewBee/actions/runs/46906025499)
 
-根 TypeScript 构建仍生成其他适配器文件，未来根 npm 包将增加体积（本地既有输出为 104 文件、389,905 字节）；这是发布前打包隔离跟进项，不是已发现的 OpenCode 加载回归。包版本仍为 0.2.0，main 的 release-tag 按现有逻辑跳过未变版本；本轮不发布。Codex #14 不在晋级范围，本机接入与验收继续暂停。
+实际 npm dry-run 确认根包收录其他适配器的 104 个编译文件、389,905 字节；这是发布前打包隔离跟进项，不是已发现的 OpenCode 加载回归。包版本仍为 0.2.0，main 的 [release-tag 日志](https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400686) 确认版本未变、跳过创建标签；本轮不发布。Codex #14 不在晋级范围，本机接入与验收继续暂停。合并提交 `1cefeff` 的 [通用 CI 9/9](https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400808) 与 [DeepSeek 预览 CI 1/1](https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400765) 全部通过。后续文档提交复用该精确代码提交的结果，不重复验证。
 
-已向 13 个负责 session 分派官方构建、安装/更新/卸载、插件中心接入与审核要求调研。只读调研，不登录、不操作桌面、不调用模型、不代替用户提交商店。完成后汇总各平台推荐路线与待补材料。
+13 个负责 session 已完成官方构建、安装/更新/卸载、插件中心接入与审核要求调研，完整汇总见 [发布与官方目录方案](PUBLISHING.md)。文档区分官方托管上架、审核索引、社区 topic、自建 marketplace 与 npm/GitHub 归档，逐项列出材料和账号缺口。只读调研，没有登录、桌面操作、模型调用或商店提交。OpenCode 可走 npm 与官方生态索引；Gemini 可申请自动 Gallery 收录；Claude/Cursor/Copilot/CodeBuddy/Antigravity 有相应公开提交路径；其余平台按载体范围或入口未公开的限制处理，不等于平台绝对不支持。
+
+从本节起，main 已包含源码预览，稳定 npm 版本仍不包含本轮新增交付。下方“main 保持 6b748d7”“只合入 dev”等均是历史快照。
 
 ### Kimi 双平台预览 ZIP（2026-12-02 06:30 轮次）
 

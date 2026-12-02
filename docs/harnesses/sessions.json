@@ -1086,7 +1086,7 @@
       }
     }
   ],
-  "controlBranch": "dev",
+  "controlBranch": "main",
   "sharedBranch": "harness/shared",
   "gitDelivery": {
     "date": "2026-11-29",
@@ -1193,5 +1193,37 @@
     "publication": "not-published",
     "codexLocalAcceptance": "paused",
     "documentationOnlyFollowUp": "Reuses CI for the exact merge commit above; no duplicate code validation."
+  },
+  "mainPromotion": {
+    "date": "2026-12-02",
+    "pullRequest": 43,
+    "status": "MERGED",
+    "priorMain": "6b748d7056d6609e6cfe1c23e0c1990a671a93fa",
+    "mergeCommit": "1cefefff30300c768f9d69474bd58129a6a1e546",
+    "method": "merge",
+    "successfulPullRequestJobs": 35,
+    "skippedReleaseJobs": 2,
+    "postMergeCi": {
+      "successfulJobs": 9,
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400808"
+    },
+    "deepseekPreviewCi": {
+      "successfulJobs": 1,
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400765"
+    },
+    "releaseTagCheck": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400686",
+      "result": "version-unchanged-0.2.0-no-tag-created"
+    },
+    "runtimeReview": {
+      "opencodeSourceInputsUnchanged": 92,
+      "cliSourceInputsUnchanged": 74,
+      "otherAdaptersImported": false,
+      "extraCompiledPackageFiles": 104,
+      "extraCompiledPackageBytes": 389905
+    },
+    "publicationResearch": "PUBLISHING.md",
+    "publication": "not-published",
+    "codexLocalAcceptance": "paused"
   }
 }

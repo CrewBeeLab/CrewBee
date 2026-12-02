@@ -24,7 +24,7 @@ Supported hosts: **OpenCode 1.18.29+ (1.x) and 2.2.0+ (2.x)**. See the [V2 adapt
 
 **Available for OpenCode today.** OpenCode is CrewBee’s first officially supported host.
 
-**Multi-harness previews on `dev`:** Eleven additional adapters now have source deliveries and host-specific guides. Start with the [preview installation index](docs/harnesses/PREVIEW.md) to choose a host and check its limits. These previews are not included in the stable npm release; native, GUI, and model validation varies by adapter. Contributor PRs target `dev`, while `main` stays stable.
+**Multi-harness source previews:** Eleven additional adapters are integrated into `main`, with host-specific guides. Start with the [preview installation index](docs/harnesses/PREVIEW.md) to choose a host and check its limits. These previews are not included in the stable npm release; native, GUI, and model validation varies by adapter. Contributor PRs target `dev`; promotion to `main` requires OpenCode compatibility checks.
 
 ---
 
