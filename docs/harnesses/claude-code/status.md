@@ -165,3 +165,9 @@ node scripts/harnesses/claude-code/pack.mjs integrations/claude-code/example-tea
 组合验证执行 `node scripts/harnesses/claude-code/verify.mjs`。限定类型检查通过，18 项本宿主测试中 17 通过，1 项因本机 Windows 文件 symlink 权限跳过。示例归档生成成功，4 个 Agent、11 个内容文件摘要、归档往返和离线 Hook 检查通过。合成树本地候选为 `package-YWxfJd/crewbee-native-review-team-0.1.0-preview.1.tgz`，SHA-256 `80caa8dfbcce7abda43758356cecffbf7df6c53199952812fdc6253620dcac66`。GitHub runner 重新打包的摘要以其 sidecar 为准。
 
 当前可交付的是可构建、有使用说明的 CLI 预览。原生 CLI 加载和发现仍有客户端阻塞，运行时 Hook、并行协作、重载及 GUI 能力保持原有验证状态。后续接受条件和重现步骤见 [英文 issue 草稿](follow-up-issues.md)。
+
+### 2026-12-03 分发候选与提审准备
+
+基于 `origin/main` 的 `4a0423a`，沿用已合入的共享 #12 loader。候选版本升为独立的 `0.1.0-preview.2`。生成受校验的 Claude 原生 ZIP、相对路径 marketplace、送审资料与带来源记录的摘要清单。发布默认给出按渠道列出的 blocked 原因。显式 GitHub 发布门禁验证固定标签、CI 来源、候选 ZIP 摘要与已提交真机证据。发布阶段下载同次运行的已暂存候选，再复算归档摘要。[命令与官方流程](distribution.md)
+
+Windows 本地发布准备运行执行既有宿主测试与新增分发回归，共 22 通过、1 因 Windows symlink 权限跳过、0 失败。原生安装和角色、Hook、并行协作及升级未运行。实际发布与门户操作仍待用户授权和 #30 验收。

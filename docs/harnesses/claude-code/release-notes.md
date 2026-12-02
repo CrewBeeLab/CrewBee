@@ -1,5 +1,5 @@
-# Claude Code 0.1.0-preview.1
+# Claude Code 0.1.0-preview.2
 
-实验性 Team 资产投影：复用 CrewBee loader 与 renderer，生成 Claude Code 原生 Agent 插件、作用域委派 Hook、权限诊断与可核验打包清单。提供四角色只读示例和离线契约验证。
+This CLI preview turns reusable CrewBee Team assets into a Claude Code plugin. The release candidate includes a native ZIP, a SHA-256 sidecar, and a four-role read-only Native Review Team with a scoped delegation Hook.
 
-当前优先级为有限验证；尚无真实宿主并行、通信和用户介入验收。内置 Coding Team 的抽象运行资产未完整映射，不支持 Agent teams 或 Mods UI。不作为全面 Claude Code 支持声明。
+Verify the ZIP against its sidecar before opening a new session with `claude --plugin-dir <zip> --agent crewbee-native-review-team:native-review-leader`. The Hook requires Node.js 18 or later. See the [setup guide](https://github.com/CrewBeeLab/CrewBee/tree/main/integrations/claude-code) for selecting, customizing, and removing a Team. The preview scope is the Claude Code CLI and ordinary subagents. Remaining native and cross-surface validation is tracked in [#30](https://github.com/CrewBeeLab/CrewBee/issues/30).

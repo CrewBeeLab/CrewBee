@@ -5,20 +5,29 @@ on:
       publish:
         type: boolean
         default: false
-        description: Publish a reviewed preview GitHub Release (explicit approval required)
+        description: Publish the approved CI candidate to GitHub Releases
       tag:
         type: string
-        description: Existing harness-claude-code-vVERSION tag
+        description: Existing harness-claude-code-vX.Y.Z-preview.N tag at the selected revision
+      candidate_run:
+        type: string
+        description: Successful manual CI run at a tested revision with the same build inputs as the tag
+      candidate_sha256:
+        type: string
+        description: Reviewed SHA-256 of the ZIP from that run
       evidence:
         type: string
-        description: Committed real-host evidence JSON path (required to publish)
+        description: Committed Claude Code native evidence JSON path
 permissions:
   contents: read
 jobs:
   prepare:
+    if: ${{ !inputs.publish }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -28,20 +37,18 @@ jobs:
         run: node scripts/harnesses/claude-code/release.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: claude-code-release-candidate
+          name: claude-code-distribution-plan
           include-hidden-files: true
           if-no-files-found: error
           path: |
-            ${{ steps.candidate.outputs.archive }}
-            ${{ steps.candidate.outputs.checksum }}
-            ${{ steps.candidate.outputs.verification }}
-  publish:
-    if: inputs.publish
-    needs: prepare
+            ${{ steps.candidate.outputs.distribution }}
+            ${{ steps.candidate.outputs.release_plan }}
+  stage-reviewed:
+    if: ${{ inputs.publish && github.repository == 'CrewBeeLab/CrewBee' }}
     runs-on: ubuntu-latest
-    environment: harness-claude-code-release
     permissions:
-      contents: write
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,9 +59,46 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Publish only with real-host evidence and existing tag
+      - id: reviewed
+        run: node scripts/harnesses/claude-code/publish-preview.mjs --stage-candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-          HOST_EVIDENCE: ${{ inputs.evidence }}
-        run: node scripts/harnesses/claude-code/release.mjs --publish "$RELEASE_TAG" "$HOST_EVIDENCE"
+          CLAUDE_RELEASE_TAG: ${{ inputs.tag }}
+          CLAUDE_CANDIDATE_RUN: ${{ inputs.candidate_run }}
+          CLAUDE_CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
+          CLAUDE_RELEASE_EVIDENCE: ${{ inputs.evidence }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-code-reviewed-distribution
+          include-hidden-files: true
+          if-no-files-found: error
+          path: ${{ steps.reviewed.outputs.distribution }}
+  publish:
+    if: ${{ inputs.publish && github.repository == 'CrewBeeLab/CrewBee' }}
+    needs: stage-reviewed
+    runs-on: ubuntu-latest
+    environment: harness-claude-code-release
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: claude-code-reviewed-distribution
+          path: .artifacts/harnesses/claude-code/staged-for-release
+      - run: node scripts/harnesses/claude-code/publish-preview.mjs --publish .artifacts/harnesses/claude-code/staged-for-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAUDE_RELEASE_TAG: ${{ inputs.tag }}
+          CLAUDE_CANDIDATE_RUN: ${{ inputs.candidate_run }}
+          CLAUDE_CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
+          CLAUDE_RELEASE_EVIDENCE: ${{ inputs.evidence }}
