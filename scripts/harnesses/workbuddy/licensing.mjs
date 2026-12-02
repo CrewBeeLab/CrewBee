@@ -19,8 +19,8 @@ export function selectSource({ teamDir, embedded, sample }) {
   return { input: { teamDir: path.resolve(teamDir) }, repositorySample: false };
 }
 
-export function resolveLicensing({ repositorySample, customAvatars, license, licenseFile }) {
-  if (repositorySample && !customAvatars) {
+export function resolveLicensing({ repositorySample, customAssets, license, licenseFile }) {
+  if (repositorySample && !customAssets) {
     if (license !== undefined || licenseFile !== undefined) throw new Error("The built-in sample uses the repository MIT notice");
     return { id: "MIT", source: "repository-sample", notice: repositoryNotice() };
   }

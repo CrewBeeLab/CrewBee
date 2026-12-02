@@ -89,6 +89,21 @@ test("user-supplied Expert Team avatars do not inherit the repository sample lic
   assert.ok(codes(createReleasePlan({ archive: candidate.archive, channel: "expert-team" })).includes("license-unconfirmed"));
 });
 
+test("external Expert Team listing content does not inherit the repository sample license", async () => {
+  const externalMetadata = path.join(temp, "custom-metadata.json");
+  const listing = JSON.parse(readFileSync(metadata, "utf8"));
+  listing.displayName.en = "User-supplied listing copy";
+  writeFileSync(externalMetadata, JSON.stringify(listing));
+  const candidate = await pack({
+    sample: "general-team", metadata: externalMetadata, mode: "preview", out: path.join(temp, "sample-custom-listing"),
+  });
+  const verified = verifyArchive(candidate.archive, "expert");
+  assert.equal(verified.manifest.displayName.en, listing.displayName.en);
+  assert.equal(verified.manifest.license, undefined);
+  assert.equal(verified.projection.licenseSource, "unknown");
+  assert.ok(codes(createReleasePlan({ archive: candidate.archive, channel: "expert-team" })).includes("license-unconfirmed"));
+});
+
 test("an incomplete license declaration fails before creating output", async () => {
   const out = path.join(temp, "incomplete-license");
   const options = { out, version: defaultPreviewVersion, license: "Apache-2.0" };

@@ -3,10 +3,12 @@ import { readFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildAdapter, outputRoot } from "./build.mjs";
+import { buildAdapter, outputRoot, repoRoot } from "./build.mjs";
 import { writePackage, hash } from "./artifacts.mjs";
 import { validVersion } from "./version.mjs";
 import { resolveLicensing, selectSource } from "./licensing.mjs";
+
+const sampleMetadata = path.join(repoRoot, "integrations", "workbuddy", "metadata.example.json");
 
 export function parseArgs(argv) {
   const result = {};
@@ -23,13 +25,15 @@ export function parseArgs(argv) {
 }
 export async function pack(options) {
   const selected = selectSource({ teamDir: options["team-dir"], embedded: options.embedded, sample: options.sample });
+  const metadataPath = path.resolve(options.metadata);
   const licensing = resolveLicensing({
-    ...selected, customAvatars: !!options.avatars, license: options.license, licenseFile: options["license-file"],
+    ...selected, customAssets: !!options.avatars || metadataPath !== sampleMetadata,
+    license: options.license, licenseFile: options["license-file"],
   });
   const require = createRequire(import.meta.url);
   const { projectWorkBuddyTeam, loadWorkBuddyTeam } = require(await buildAdapter());
   const team = loadWorkBuddyTeam(selected.input);
-  const metadata = JSON.parse(readFileSync(options.metadata, "utf8"));
+  const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
   if (!validVersion(metadata.version)) throw new Error("Expert Team metadata requires a WorkBuddy SemVer");
   const projection = projectWorkBuddyTeam({ team, metadata, mode: options.mode ?? "strict" });
   mkdirSync(path.join(outputRoot, "packages"), { recursive: true });
