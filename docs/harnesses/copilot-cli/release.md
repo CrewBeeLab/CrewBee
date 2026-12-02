@@ -1,5 +1,7 @@
 # 预览打包与后续发布门槛
 
+2026-12-03 增加 [独立发布准备](release-readiness.md)。Copilot Windows / Ubuntu CI 使用同一脚本生成并校验原生插件和自建目录，并保留 Awesome Copilot 草稿及结构化阻塞项。此前 `package.mjs` 仍可直接构建 preview.2。新的准备命令默认 preview.3，使用独立的 `copilot-cli-v…` 标签前缀。
+
 2026-12-02 已准备 CLI `0.1.0-preview.2` 本地预览交付。默认打包包含 [英文操作指南](../../../integrations/copilot-cli/preview-guide.md)，覆盖安装、选 Team、定制保留、卸载和反馈。原生行为缺口已整理为 [待登记事项](preview-follow-ups.md)。这是待评审归档，发布仍单独处理。
 
 当前交付为可构建预览。Copilot CLI 的 PR 检查只验证打包与启动预检，并把 `.tgz`、校验和与文件清单上传为 Actions 审阅产物。发布与原生运行验收另行处理。

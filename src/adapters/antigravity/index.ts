@@ -12,7 +12,9 @@ import { renderNormalizedPromptDocument } from "../../render/prompt-document-ren
 export const adapterVersion = "0.1.0";
 export const documentationBaseline = { date: "2026-11-28", app: "2.36.0", cli: "1.5.16", hostVerified: false };
 
-// Only names verified in the official hooks/tool catalog. Never pass OpenCode names through.
+// Preserve the historical CLI 1.5.20 preview mapping. Discovery and strict
+// validation were verified on that build; execution and current tool aliases
+// remain open. The release preflight keeps Marketplace submission blocked.
 const toolMap: Record<string, readonly string[]> = {
   read: ["view_file"], glob: ["find_by_name"], grep: ["grep_search"],
   edit: ["replace_file_content", "multi_replace_file_content"], write: ["write_to_file"],

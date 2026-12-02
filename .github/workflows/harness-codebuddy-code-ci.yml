@@ -33,6 +33,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: node scripts/harnesses/codebuddy-code/preflight.mjs
+      - run: node scripts/harnesses/codebuddy-code/prepare-marketplace.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: codebuddy-code-${{ matrix.os }}-node${{ matrix.node }}
@@ -40,5 +41,16 @@ jobs:
             integrations/codebuddy-code/.artifacts/build-*/*.tar.gz
             integrations/codebuddy-code/.artifacts/build-*/pack-report.json
             integrations/codebuddy-code/.artifacts/preflight-*/results.json
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codebuddy-code-marketplace-${{ matrix.os }}-node${{ matrix.node }}
+          path: |
+            integrations/codebuddy-code/.artifacts/marketplace-*/release-plan.json
+            integrations/codebuddy-code/.artifacts/marketplace-*/candidate/marketplace/.codebuddy-plugin/marketplace.json
+            integrations/codebuddy-code/.artifacts/marketplace-*/candidate/marketplace/plugins/crewbee-buddy-review-team/**
+            integrations/codebuddy-code/.artifacts/marketplace-*/candidate/cnb/marketplace-entry.json
+            integrations/codebuddy-code/.artifacts/marketplace-*/candidate/cnb/REVIEW.md
           include-hidden-files: true
           if-no-files-found: error

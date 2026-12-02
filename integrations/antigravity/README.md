@@ -42,3 +42,5 @@ CrewBee exports to a new directory and leaves the source files intact. The norma
 Team role descriptions, review steps and message routing are instructions. Runtime tool enforcement, true parallel execution, scoped message delivery and independent review still need acceptance testing. The exporter rejects unsupported requested tools and several unsupported permissions and runtime settings rather than guessing, but the shared loader can discard unknown nested fields before the exporter sees them. Arbitrary CrewBee Teams may require source changes to export.
 
 For feedback use [the preview tracker](https://github.com/CrewBeeLab/CrewBee/issues/26) or [CrewBee Issues](https://github.com/CrewBeeLab/CrewBee/issues). Include the host and OS versions, plugin version, whether you used project or personal scope, exact steps and a sanitized error excerpt. See the [open validation cases](../../docs/harnesses/antigravity/follow-up-issues.md) and [validation history](../../docs/harnesses/antigravity/status.md).
+
+For a separately versioned GitHub preview or a Marketplace dossier, see the [maintainer publication guide](../../docs/harnesses/antigravity/publishing.md).

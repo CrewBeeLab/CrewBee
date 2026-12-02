@@ -1,5 +1,25 @@
 # 打包、验证与发布边界
 
+## 2026-12-03 正式 npm 包与投稿准备
+
+`crewbee` 继续使用根 npm 版本与普通 `v<version>` 发布标签。其他宿主使用各自包和标签。根包当前仍是 `0.2.0`，npm 已有同版本，所以下列构建是可审阅候选。
+
+```text
+npm ci --ignore-scripts
+npm run pack:release
+node scripts/harnesses/opencode/release-plan.mjs --check-registry
+```
+
+- `pack:release` 在独占目录编译 OpenCode、CLI 及其依赖，构建 Server bundle，复制 Git 跟踪的 bin、模板、README 和 MIT LICENSE。npm 从 staging 生成 tarball，审计路径、清单、归档类型、逐项文件字节和 npm 完整性，再从解包目录运行 CLI 并导入两套插件入口。正式输出为 `.artifacts/release/crewbee-<version>.tgz`。根 `build` / `test` 仍覆盖开发工作树，直接运行根 `npm pack` 也受显式清单保护。
+- `release-plan.mjs` 默认只读离线，`--check-registry` 增加公开 npm 查询，`--version 0.2.1-next.1` 可预审拟议版本。计划会记录已占用版本、候选无效、版本或来源不匹配、缺少同 SHA-256 的宿主回执和发布授权。输出到 `integrations/opencode/.artifacts/release-materials-*`，包含 JSON、文件清单、SHA256SUMS、英文预审说明和生态索引投稿草稿。公开材料只使用固定链接、文件相对名、提交和哈希。含内部路径的原始 summary、配置和日志仅供本地诊断。
+- 验证正式包的原生加载时运行 `node scripts/harnesses/opencode/release-hosts.mjs`。这会下载三款固定宿主版本 1.18.29、2.2.0、2.4.2，校验二进制完整性，再使用同一正式 tarball 运行隔离检查。随后加 `--require-hosts` 生成严格回执。Windows/macOS CI 验证出包及解包入口，固定宿主矩阵在 Ubuntu 上运行。试验覆盖 CLI 加载，GUI 和模型协作另验。
+
+实际发布沿用经批准的 `release-ci → release-tag → publish`。维护者确定未使用的版本，确认 `package.json` / lockfile 一致，并授权正式 tag 和 npm 操作。发布 workflow 校验 tag 指向 `main` 历史中的准确提交，并检查同一个 tarball 的 SHA-256 和三份真实宿主回执。npm 读回必须与候选字节相同，之后才可将稳定版本升到 `latest`。工作流保留现有 npm 权限配置。创建 GitHub Release、提交上游文档 PR 均需相应授权。
+
+截至 2026-12-03，官方文档继续指向 [npm 发布](https://opencode.ai/docs/build/plugins/#publish) 和 [V1 Ecosystem](https://opencode.ai/v1/docs/ecosystem/) 文档索引。该索引接受 [文档 PR](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/v1/content/ecosystem.mdx)。未核验到插件商城的公开投稿机制。生成的生态条目供维护者审阅，尚未向上游提交。
+
+以下为历史验证记录。
+
 2026-11-29 自审修正：候选构建只复制 Git 已跟踪的 bin/templates/根 shim/README/LICENSE 文件（采用当前文件内容；新增发布输入须先纳入 Git），拒绝链接及目标覆盖，避免临时资料随递归目录进入包。生成 dist 仍来自独占输出目录。release-candidate 的 tgz 上传须所有步骤成功；always 上传的 release-evidence 仅含诊断日志/摘要。失败输出可保留在本地独占运行目录用于诊断，不是通过预检的包；latest.json 仍只表示上一次完整 verify 成功，使用前核对 runRoot/hash 和另存的宿主 gate 结果。
 
 此版本将已启用 Team 的读取/严格正文错误改为初始化失败；修复配置或显式禁用损坏来源后重启，不自动替换成默认 Team。旧“跳过损坏角色继续启动”的行为有意收紧，正常局部覆盖和默认配置创建保留。尚未发布，不提升包版本；公共 strictBody 冲突诊断依赖 PR #12 的合成树。

@@ -10,12 +10,15 @@ import { createHostSmokeConfig } from "./host-config.mjs";
 import { prepareV1Dependencies } from "../../prepare-opencode-v1-smoke.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const version = process.argv[2];
-assert.match(version ?? "", /^(1|2)\.\d+\.\d+$/, "Usage: host-smoke.mjs <exact 1.x/2.x host version>");
+const [, , version, ...argsFromCli] = process.argv;
+assert.match(version ?? "", /^(1|2)\.\d+\.\d+$/, "Usage: host-smoke.mjs <host version> [host.tgz] [--summary file]");
+const summaryIndex = argsFromCli.indexOf("--summary");
+const summaryFile = summaryIndex === -1 ? path.join(root, "integrations/opencode/.artifacts/latest.json") : argsFromCli.splice(summaryIndex, 2)[1];
+assert.ok(summaryFile && argsFromCli.length <= 1, "Expected one optional host archive and --summary file");
 const major = Number(version.split(".")[0]);
 const platform = { win32: "windows", linux: "linux", darwin: "darwin" }[process.platform];
 assert.ok(platform && ["x64", "arm64"].includes(process.arch), "Unsupported platform");
-const summary = JSON.parse(readFileSync(path.join(root, "integrations/opencode/.artifacts/latest.json"), "utf8"));
+const summary = JSON.parse(readFileSync(summaryFile, "utf8"));
 assert.equal(createHash("sha256").update(readFileSync(summary.tarball)).digest("hex"), summary.sha256, "Candidate tarball changed since verification");
 const work = mkdtempSync(path.join(path.dirname(summary.packageRoot), `host-${version}-`));
 const hostPackage = `${major === 2 ? "@opencode/cli" : "opencode"}-${platform}-${process.arch}`;
@@ -33,8 +36,8 @@ console.log(`Fetching ${hostPackage}@${version}; evidence directory ${work}`);
 const metadata = await (await fetchChecked(registryUrl)).json();
 assert.equal(metadata.version, version);
 assert.equal(new URL(metadata.dist.tarball).origin, "https://registry.npmjs.org");
-const archive = process.argv[3]
-  ? readFileSync(path.resolve(process.argv[3]))
+const archive = argsFromCli[0]
+  ? readFileSync(path.resolve(argsFromCli[0]))
   : Buffer.from(await (await fetchChecked(metadata.dist.tarball)).arrayBuffer());
 assert.equal(`sha512-${createHash("sha512").update(archive).digest("base64")}`, metadata.dist.integrity, "Host tarball integrity mismatch");
 const archivePath = path.join(work, "host.tgz");

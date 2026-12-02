@@ -1,6 +1,6 @@
 # CrewBee Team exporter for TRAE China
 
-Version 0.1.0 is an experimental offline exporter for the TRAE China desktop Subagent file interface. The archive is ready for early adopters. Native discovery, GUI editing, and live collaboration await user feedback. International TRAE supports preview export only.
+This experimental offline exporter targets the TRAE China desktop Subagent file interface. The archive is ready for early adopters. Native discovery, GUI editing, and live collaboration await user feedback. International TRAE supports preview export only.
 
 ## Get the candidate
 
@@ -40,6 +40,7 @@ Owner routing and review rules are prompt instructions. The exporter does not en
 npm ci --ignore-scripts
 node node_modules/typescript/bin/tsc -p integrations/trae/tsconfig.json
 node scripts/harnesses/trae/pack.mjs
+node scripts/harnesses/trae/verify-archive.mjs --candidate <delivery-directory>
 ```
 
-The packer builds into an exclusive directory, creates the archive, verifies all extracted files, and runs the extracted CLI against the example. Outputs are under `integrations/trae/.artifacts/release-*`.
+The packer builds into an exclusive directory, creates the archive, verifies all extracted files, and runs the extracted CLI against the example. Use the path returned by the packer, under `integrations/trae/.artifacts/release-*/delivery`. See the packaged `docs/release.md` for the GitHub prerelease plan, independent version, and review steps.

@@ -3,6 +3,7 @@ import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync, readFileSync, lstatSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+import { validateLicensing } from "./licensing.mjs";
 
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const crc32 = (buffer) => {
@@ -48,6 +49,7 @@ function safeName(name) {
 function packageFileNames(manifest) {
   // The checksum file is an integrity record, not authority to include arbitrary files.
   const names = [".codebuddy-plugin/plugin.json", "settings.json", "crewbee-projection.json", "README.md"];
+  if (manifest.license != null) names.push("LICENSE");
   if (!Array.isArray(manifest.agents) || !Array.isArray(manifest.members)) throw new Error("Invalid native inventory");
   for (const name of manifest.agents) {
     if (typeof name !== "string" || !/^\.\/agents\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(name)) throw new Error("Invalid native agent path");
@@ -73,10 +75,14 @@ export function listFiles(root, prefix = "") {
   }
   return paths.sort();
 }
-export function writePackage(projection, destination, avatarRoot) {
+export function writePackage(projection, destination, avatarRoot, licensing = { id: null, source: "unknown" }) {
   // Caller supplies a NEW directory. Never overwrite an installed or manually edited package.
+  validateLicensing(licensing, licensing.notice);
   const manifest = JSON.parse(projection.files[".codebuddy-plugin/plugin.json"]);
-  const contents = { ...projection.files };
+  if (licensing.id) manifest.license = licensing.id;
+  else delete manifest.license;
+  const contents = { ...projection.files, ".codebuddy-plugin/plugin.json": JSON.stringify(manifest, null, 2) + "\n" };
+  if (licensing.notice !== undefined) contents.LICENSE = licensing.notice;
   Object.keys(contents).forEach(safeName);
   const expected = packageFileNames(manifest);
   for (const name of [manifest.avatar, ...manifest.members.map((m) => m.avatar)]) {
@@ -87,6 +93,7 @@ export function writePackage(projection, destination, avatarRoot) {
   }
   const projectionInfo = JSON.parse(contents["crewbee-projection.json"]);
   projectionInfo.placeholderAvatars = !avatarRoot;
+  projectionInfo.licenseSource = licensing.source;
   contents["crewbee-projection.json"] = JSON.stringify(projectionInfo, null, 2) + "\n";
   Object.keys(contents).forEach(safeName);
   if (JSON.stringify(Object.keys(contents).sort()) !== JSON.stringify(expected)) throw new Error("Native package allowlist mismatch");
@@ -102,16 +109,23 @@ export function writePackage(projection, destination, avatarRoot) {
 export function verifyPackage(root) {
   if (!lstatSync(root).isDirectory() || lstatSync(root).isSymbolicLink()) throw new Error("Package root must be a regular directory");
   const names = listFiles(root);
-  const read = (name) => { safeName(name); if (!names.includes(name)) throw new Error(`Missing package file: ${name}`); return readFileSync(path.join(root, name)); };
+  return verifyExpertFiles(Object.fromEntries(names.map((name) => [name, readFileSync(path.join(root, name))])));
+}
+export function verifyExpertFiles(files) {
+  const names = Object.keys(files).sort();
+  const read = (name) => { safeName(name); if (!Object.hasOwn(files, name)) throw new Error(`Missing package file: ${name}`); return files[name]; };
   const sums = JSON.parse(read("checksums.json"));
   if (JSON.stringify(Object.keys(sums).sort()) !== JSON.stringify(names.filter((name) => name !== "checksums.json"))) throw new Error("Package file inventory mismatch");
   for (const [name, expected] of Object.entries(sums)) if (hash(read(name)) !== expected) throw new Error(`Checksum mismatch: ${name}`);
   const manifest = JSON.parse(read(".codebuddy-plugin/plugin.json"));
+  const projection = JSON.parse(read("crewbee-projection.json"));
   if (JSON.stringify(names) !== JSON.stringify([...packageFileNames(manifest), "checksums.json"].sort())) throw new Error("Native package allowlist mismatch");
   const settings = JSON.parse(read("settings.json"));
+  validateLicensing({ id: manifest.license, source: projection.licenseSource }, files.LICENSE);
   if (manifest.expertType !== "team" || manifest.plugin !== manifest.name || settings.agent !== manifest.agentName || manifest.teamInfo.leadAgent !== manifest.agentName) throw new Error("Inconsistent team entry point");
   if (!manifest.agentName.startsWith(`${manifest.name}-`) || !manifest.agentName.endsWith("-team-lead")) throw new Error("Unscoped team lead");
-  if (manifest.members.filter((m) => m.role === "lead").length !== 1) throw new Error("Expected exactly one lead");
+  const owners = manifest.members.filter((m) => m.role === "lead");
+  if (owners.length !== 1 || owners[0].id !== manifest.agentName || manifest.members.some(m => !["lead", "member"].includes(m.role))) throw new Error("Expected exactly one matching lead");
   if (new Set(manifest.members.map((m) => m.id)).size !== manifest.members.length) throw new Error("Duplicate member");
   const members = manifest.members.filter((m) => m.role === "member").map((m) => m.id);
   if (JSON.stringify(members) !== JSON.stringify(manifest.teamInfo.memberAgents)) throw new Error("Member roster mismatch");
@@ -129,5 +143,5 @@ export function verifyPackage(root) {
     validateAvatar(read(member.avatar));
   }
   validateAvatar(read(manifest.avatar));
-  return { fileCount: names.length, manifest, projection: JSON.parse(read("crewbee-projection.json")), checksumsSha256: hash(read("checksums.json")) };
+  return { fileCount: names.length, manifest, projection, checksumsSha256: hash(read("checksums.json")) };
 }

@@ -15,6 +15,8 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-latest
+    outputs:
+      archive_sha256: ${{ steps.pack.outputs.archive_sha256 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +25,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: node scripts/harnesses/cursor/verify.mjs
-      - run: node scripts/harnesses/cursor/pack.mjs
+      - id: pack
+        run: node scripts/harnesses/cursor/pack.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: cursor-release-candidate
@@ -31,6 +34,23 @@ jobs:
             .artifacts/harnesses/cursor/releases/**/*.tgz
             .artifacts/harnesses/cursor/releases/**/*.sha256
             .artifacts/harnesses/cursor/releases/**/pack-report.json
+          include-hidden-files: true
+          if-no-files-found: error
+      - run: node scripts/harnesses/cursor/build-marketplace.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cursor-desktop-marketplace-candidate
+          path: |
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/.cursor-plugin/plugin.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/agents/*.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/skills/crewbee-coding-team/SKILL.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/assets/icon.svg
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/LICENSE
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/README.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/candidate.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/SHA256SUMS.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/materials.example.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/submission-draft.md
           include-hidden-files: true
           if-no-files-found: error
   publish:
@@ -46,24 +66,12 @@ jobs:
         with:
           name: cursor-release-candidate
           path: candidate
-      - name: Validate immutable tag and human evidence reference
-        shell: bash
-        env:
-          HOST_EVIDENCE: ${{ inputs.host_evidence }}
-        run: |
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          const source = fs.readFileSync('src/adapters/cursor/index.ts', 'utf8');
-          const version = source.match(/CURSOR_ADAPTER_VERSION = "([^"]+)"/)[1];
-          if (process.env.GITHUB_REF !== `refs/tags/cursor-v${version}`) throw new Error('Dispatch from the reviewed cursor-vVERSION tag. This workflow never creates tags.');
-          if (!/^https:\/\//.test(process.env.HOST_EVIDENCE ?? '')) throw new Error('A reviewed host acceptance record URL is required.');
-          fs.writeFileSync('cursor-release-notes.md', `Experimental Cursor adapter ${version}\n\nHost acceptance record: ${process.env.HOST_EVIDENCE}\n\nMarketplace submission is a separate manual step.\n`);
-          JS
-      - name: Create prerelease (explicit publication only)
-        shell: bash
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish the reviewed GitHub prerelease
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mapfile -t assets < <(find candidate -type f \( -name '*.tgz' -o -name '*.sha256' -o -name 'pack-report.json' \))
-          test "${#assets[@]}" -ge 3
-          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --prerelease --title "$GITHUB_REF_NAME" --notes-file cursor-release-notes.md
+          HOST_EVIDENCE: ${{ inputs.host_evidence }}
+          EXPECTED_SHA256: ${{ needs.candidate.outputs.archive_sha256 }}
+        run: node scripts/harnesses/cursor/github-preview-release.mjs --candidate candidate --tag "$GITHUB_REF_NAME" --host-evidence "$HOST_EVIDENCE" --expected-sha256 "$EXPECTED_SHA256" --execute

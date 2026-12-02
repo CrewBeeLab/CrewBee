@@ -33,16 +33,12 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: node node_modules/typescript/bin/tsc -p integrations/trae/tsconfig.json
-      - run: node --test tests/harnesses/trae/adapter.test.mjs
-      - run: node scripts/harnesses/trae/pack.mjs
+      - id: candidate
+        run: node scripts/harnesses/trae/ci.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: crewbee-trae-${{ matrix.os }}-node${{ matrix.node }}-${{ github.sha }}
-          path: |
-            integrations/trae/.artifacts/release-*/*.tar.gz
-            integrations/trae/.artifacts/release-*/*.sha256
-            integrations/trae/.artifacts/release-*/verification.json
+          path: ${{ steps.candidate.outputs.directory }}
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

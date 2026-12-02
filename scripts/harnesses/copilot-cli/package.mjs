@@ -64,7 +64,7 @@ export function archiveProjection(root, archive) {
   unlinkSync(partial); // Only the scratch file exclusively created above.
   return sha256;
 }
-export async function packageTeam({ teamDir, binding, version }) {
+export async function packageTeam({ teamDir, binding, version, listing }) {
   const buildDir = await buildAdapter();
   const { loadCopilotTeam, projectCopilotTeam } = await import(pathToFileURL(resolve(buildDir, 'adapter.mjs')).href);
   const team = loadCopilotTeam(resolve(teamDir));
@@ -73,6 +73,12 @@ export async function packageTeam({ teamDir, binding, version }) {
   const root = resolve(releaseDir, binding.target);
   const files = { ...projection.files, 'LICENSE': readFileSync('LICENSE', 'utf8') };
   if (binding.target === 'cli') {
+    if (listing) {
+      const manifest = JSON.parse(files['plugin.json']);
+      manifest.author = listing.author;
+      manifest.keywords = listing.keywords;
+      files['plugin.json'] = JSON.stringify(manifest, null, 2) + '\n';
+    }
     files['runtime/guard.mjs'] = readFileSync(resolve(buildDir, 'guard.mjs'), 'utf8');
     files['runtime/hook.mjs'] = readFileSync(new URL('./hook-entry.mjs', import.meta.url), 'utf8');
     files['launch.mjs'] = readFileSync(new URL('./launch.mjs', import.meta.url), 'utf8');

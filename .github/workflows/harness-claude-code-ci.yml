@@ -44,3 +44,9 @@ jobs:
             ${{ steps.candidate.outputs.archive }}
             ${{ steps.candidate.outputs.checksum }}
             ${{ steps.candidate.outputs.verification }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-code-distribution-${{ matrix.os }}
+          include-hidden-files: true
+          if-no-files-found: error
+          path: ${{ steps.candidate.outputs.distribution }}

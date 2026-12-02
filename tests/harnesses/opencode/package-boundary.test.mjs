@@ -51,8 +51,13 @@ test("release archive requires all checks to succeed; failure evidence contains 
   const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@"));
   const candidate = uploads.find((step) => step.with.name === "opencode-release-candidate");
   assert.equal(candidate.if, "success()");
-  assert.ok(steps.indexOf(candidate) > steps.findIndex((step) => step.run?.endsWith("host-smoke.mjs 2.4.2")));
+  const host = steps.find((step) => step.run?.endsWith("release-hosts.mjs"));
+  const plan = steps.find((step) => step.run?.endsWith("--check-registry --require-hosts"));
+  assert.ok(host && plan && steps.indexOf(host) < steps.indexOf(plan) && steps.indexOf(plan) < steps.indexOf(candidate));
+  assert.deepEqual(candidate.with.path.trim().split("\n").map((p) => p.split("/").at(-1)).sort(), [
+    "SHA256SUMS", "crewbee-*.tgz", "ecosystem-entry.md", "package-files.json", "release-notes.md", "release-plan.json",
+  ]);
   const evidence = uploads.find((step) => step.with.name === "opencode-release-evidence");
   assert.equal(evidence.if, "always()");
-  assert.ok(evidence.with.path.trim().split("\n").every((p) => /\/(?:summary\.json|failure\.json|stdout\.log|stderr\.log|tests\.log)$/.test(p)));
+  assert.equal(evidence.with.path, "integrations/opencode/.artifacts/release-materials-*/release-plan.json");
 });

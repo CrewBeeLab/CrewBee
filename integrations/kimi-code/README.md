@@ -9,7 +9,7 @@ Local installation and exact role binding were verified on **Kimi Code CLI
 
 Get the ZIP and its SHA-256 file from a successful [Kimi Code preview workflow](https://github.com/CrewBeeLab/CrewBee/actions/workflows/harness-kimi-code-ci.yml), using the `kimi-code-preview-ubuntu-latest` or `kimi-code-preview-windows-latest` artifact. Check the run's source commit and verify the ZIP checksum before extracting. These jobs check contracts and packaging; they do not authenticate to Kimi or run model tasks. You can also build from source below.
 
-1. Extract `crewbee-audit-team-0.1.0-preview.1.zip` into a new directory. If you
+1. Extract the `crewbee-audit-team-*.zip` from the selected run into a new directory. If you
    built the preview from source, you can use the generated `plugin` directory
    directly. The install directory must contain `kimi.plugin.json`.
 2. In Kimi Code run `/plugins install <absolute-directory>`. Use `/plugins info
@@ -30,17 +30,19 @@ workspace as a clean Team install.
 
 ## Build and customize
 
-With repository dependencies installed, Node.js 22.19 or later, and Python
+With Git, repository dependencies, Node.js 22.19 or later, and Python
 3.10 or later, run this from the repository root:
 
 ```sh
 node scripts/harnesses/kimi-code/verify.mjs
 ```
 
-The command prints a fresh `.artifacts/harnesses/kimi-code/build-*` directory
-containing the ZIP, its `.sha256` receipt, the `plugin` directory, and `cli.mjs`.
+The command prints a fresh `.artifacts/harnesses/kimi-code/build-*/release-candidate/`
+directory containing the ZIP, its `.sha256` checksum, and release review
+materials. The `plugin` directory and `cli.mjs` are one level up.
 The installable plugin has no CrewBee runtime dependency. If Python has a
 different executable name on your system, set `PYTHON` to that executable.
+[Maintainer release and preflight guide](../../docs/harnesses/kimi-code/release.md)
 
 Keep an independent copy of the exact export that was installed. Copy the
 [example Team](example-team) and [bindings](bindings.json) into your own source
