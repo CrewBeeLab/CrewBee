@@ -48,7 +48,7 @@ export function materialize(projection, destination) {
 }
 
 // Reject existing links/junctions, including dangling links, before writing through them.
-function assertNoLinkedPath(target) {
+export function assertNoLinkedPath(target) {
   for (let current = path.resolve(target); ; current = path.dirname(current)) {
     try { if (lstatSync(current).isSymbolicLink()) throw new Error('Linked output path: ' + current); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -60,7 +60,7 @@ function assertPackagePath(name) {
     throw new Error('Unexpected package path: ' + name);
   }
 }
-export function packExtension(output, archive, tarRunner = run) {
+export function packExtension(output, archive, tarRunner = run, stagingParent = path.dirname(archive)) {
   assertNoLinkedPath(output);
   assertNoLinkedPath(archive);
   assertNoLinkedPath(archive + '.sha256');
@@ -89,7 +89,8 @@ export function packExtension(output, archive, tarRunner = run) {
     if (createHash('sha256').update(readFileSync(path.join(output, name))).digest('hex') !== expected) throw new Error('Package content changed: ' + name);
   }
   // Tar never receives the final name. Failed staging stays diagnostic-only.
-  const staging = mkdtempSync(path.join(path.dirname(archive), '.crewbee-pack-incomplete-'));
+  assertNoLinkedPath(stagingParent);
+  const staging = mkdtempSync(path.join(stagingParent, '.crewbee-pack-incomplete-'));
   const stagedArchive = path.join(staging, 'payload.partial');
   tarRunner('tar', ['-czf', stagedArchive, '-C', output, '--', ...names]);
   const hash = createHash('sha256').update(readFileSync(stagedArchive)).digest('hex');
