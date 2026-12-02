@@ -1,5 +1,7 @@
 # 分发边界与已保留脚本
 
+2026-12-03 发布准备见 [Gallery 与 GitHub Release 预检](publish-readiness.md)。三平台 CI 生成独立仓库根、归档和可审阅材料。公开仓库、topic、标签可用性和发布授权仍需维护者确认。
+
 2026-12-02 06:00 轮次：按预览交付优先的现行授权，新增 `harness-gemini-cli-ci.yml`，在 Linux、Windows、macOS 执行既有隔离类型编译、契约/打包边界测试、实际预览打包，并独立核验最终归档 SHA-256、完整文件集合及逐文件哈希。仅上传归档与校验和，不上传 profile、源目录或依赖缓存。没有 CD、发布、登录、宿主启动或模型调用。三平台打包成功不代表 #33 中的三平台原生安装/卸载已完成。以下“不新增 CI”保留为先前阶段的历史决定，以本段为准。
 
 2026-12-02 更新：可交付本地预览候选 `0.1.0-preview.1`。使用 [English quick start](../../../integrations/gemini-cli/PREVIEW.md) 的 `pack` 命令构建，将归档与 SHA-256 配对交付。最终归档包含同一英文说明，解包到新目录后按 Gemini CLI 的目录安装入口操作。隔离 Windows 已验证安装、发现和卸载。后续验证见 [英文 issue 草案](preview-issues.md)。下文保留先前实验和打包边界。

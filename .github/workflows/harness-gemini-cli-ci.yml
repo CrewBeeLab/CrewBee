@@ -11,6 +11,7 @@ on:
       - 'src/render/**'
       - 'src/runtime/**'
       - 'integrations/gemini-cli/**'
+      - 'docs/harnesses/gemini-cli/**'
       - 'scripts/harnesses/gemini-cli/**'
       - 'tests/harnesses/gemini-cli/**'
       - '.github/workflows/harness-gemini-cli-ci.yml'
@@ -42,32 +43,20 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Verify isolated adapter contracts and package boundaries
         run: node scripts/harnesses/gemini-cli/verify.mjs
-      - name: Build source preview
-        run: node scripts/harnesses/gemini-cli/cli.mjs pack --team-dir integrations/gemini-cli/teams/research-team --communication owner-relay --out integrations/gemini-cli/.artifacts/ci-preview
-      - name: Verify the final archive and every packaged file
-        shell: bash
-        run: |
-          python - <<'PY'
-          import hashlib, json, pathlib, tarfile
-          archive = pathlib.Path('integrations/gemini-cli/.artifacts/ci-preview.tar.gz')
-          checksum = pathlib.Path(str(archive) + '.sha256').read_text().split()
-          assert checksum == [hashlib.sha256(archive.read_bytes()).hexdigest(), archive.name]
-          with tarfile.open(archive, 'r:gz') as package:
-              entries = package.getmembers()
-              names = [entry.name for entry in entries]
-              assert all(entry.isfile() for entry in entries), 'Non-regular archive entry'
-              assert len(names) == len(set(names)), 'Duplicate archive entry'
-              hashes = json.load(package.extractfile('crewbee-files.json'))
-              assert set(names) == set(hashes) | {'crewbee-files.json'}, 'Unexpected archive inventory'
-              for name, expected in hashes.items():
-                  assert not name.startswith('/') and all(p not in ('', '.', '..') for p in name.split('/'))
-                  assert hashlib.sha256(package.extractfile(name).read()).hexdigest() == expected, name
-          print(f'Archive checksum and {len(hashes)} file hashes verified; no native host or model invoked.')
-          PY
+      - name: Test archive verification and release blockers
+        run: python -B -m unittest discover -s tests/harnesses/gemini-cli -p test_release_preflight.py
+      - name: Build and verify the preview and release materials
+        run: node scripts/harnesses/gemini-cli/prepare-release.mjs --out integrations/gemini-cli/.artifacts/ci-release
       - uses: actions/upload-artifact@v4
         with:
           name: gemini-cli-preview-${{ matrix.os }}
+          include-hidden-files: true
           path: |
-            integrations/gemini-cli/.artifacts/ci-preview.tar.gz
-            integrations/gemini-cli/.artifacts/ci-preview.tar.gz.sha256
+            integrations/gemini-cli/.artifacts/ci-release/assets/crewbee-research-team.tar.gz
+            integrations/gemini-cli/.artifacts/ci-release/assets/crewbee-research-team.tar.gz.sha256
+            integrations/gemini-cli/.artifacts/ci-release/repository/
+            integrations/gemini-cli/.artifacts/ci-release/source.json
+            integrations/gemini-cli/.artifacts/ci-release/gallery.json
+            integrations/gemini-cli/.artifacts/ci-release/release-plan.json
+            integrations/gemini-cli/.artifacts/ci-release/RELEASE-NOTES.md
           if-no-files-found: error
