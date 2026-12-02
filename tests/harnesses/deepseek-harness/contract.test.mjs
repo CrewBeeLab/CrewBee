@@ -77,6 +77,9 @@ test('editable source init/project refuses existing destinations and source edit
   writeFileSync(file, readFileSync(file, 'utf8').replace('Primary user-facing generalist', 'Customized evidence specialist'));
   const next = projectBundle(source, path.join(root, 'bundle'), 'owner', latest.package);
   assert.notEqual(next.digest, plan.digest);
+  const custom = JSON.parse(readFileSync(path.join(root, 'bundle/package.json'), 'utf8'));
+  assert.equal(custom.name, 'crewbee-dsh-research-preview-team');
+  for (const field of ['repository', 'homepage', 'bugs']) assert.equal(custom[field], undefined, field);
   assert.throws(() => projectBundle(source, path.join(root, 'bundle'), 'owner', latest.package), /Refusing existing/);
 });
 
