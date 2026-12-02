@@ -1,0 +1,13 @@
+{
+  "data": {
+    "plugins": 1,
+    "disabledPlugins": 0,
+    "commands": 0,
+    "agents": 4,
+    "skills": 1,
+    "hooks": 4,
+    "mcpServers": 0,
+    "lspServers": 0,
+    "errors": 0
+  }
+}

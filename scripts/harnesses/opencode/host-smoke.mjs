@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHostSmokeConfig } from "./host-config.mjs";
+import { prepareV1Dependencies } from "../../prepare-opencode-v1-smoke.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const version = process.argv[2];
@@ -68,9 +69,16 @@ Object.assign(env, {
   OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_DISABLE_MODELS_FETCH: "true", OPENCODE_PRINT_LOGS: "1", CREWBEE_AUTO_UPDATE: "0",
 });
 const args = major === 1 ? ["debug", "agent", "coding-leader"] : ["debug", "agents", "--standalone"];
+if (major === 1) {
+  phase = "sdk-preparation";
+  prepareV1Dependencies({ version, configRoot: config, env, evidenceRoot: work });
+}
+phase = "host-agent-loading";
+const started = Date.now();
 const result = spawnSync(executable, args, { cwd: project, env, windowsHide: true, encoding: "utf8", timeout: 120_000, maxBuffer: 8 * 1024 * 1024 });
 writeFileSync(path.join(work, "stdout.log"), result.stdout ?? "");
 writeFileSync(path.join(work, "stderr.log"), result.stderr ?? "");
+writeFileSync(path.join(work, "host-result.json"), JSON.stringify({ phase, durationMs: Date.now() - started, status: result.status, signal: result.signal, error: result.error?.message }, null, 2));
 assert.equal(result.status, 0, `Host loading failed: ${result.error ?? (result.stderr ?? "").slice(-2000)}. Evidence: ${work}`);
 const agents = JSON.parse(result.stdout);
 if (major === 1) {

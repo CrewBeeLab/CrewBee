@@ -1,0 +1,81 @@
+name: DeepSeek Harness preview
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/harness-deepseek-harness-ci.yml'
+      - 'integrations/deepseek-harness/**'
+      - 'scripts/harnesses/deepseek-harness/**'
+      - 'tests/harnesses/deepseek-harness/**'
+      - 'src/**'
+      - 'templates/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE'
+  push:
+    branches: [main, dev]
+    paths:
+      - '.github/workflows/harness-deepseek-harness-ci.yml'
+      - 'integrations/deepseek-harness/**'
+      - 'scripts/harnesses/deepseek-harness/**'
+      - 'tests/harnesses/deepseek-harness/**'
+      - 'src/**'
+      - 'templates/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci
+      - name: Typecheck, build and test the adapter
+        run: |
+          node node_modules/typescript/bin/tsc -p scripts/harnesses/deepseek-harness/tsconfig.json
+          node scripts/harnesses/deepseek-harness/build.mjs
+          node --test tests/harnesses/deepseek-harness/contract.test.mjs tests/harnesses/deepseek-harness/self-review.test.mjs
+      - name: Build and verify the npm archive
+        id: pack
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          build_dir="$(node -p 'require("./.artifacts/harnesses/deepseek-harness/latest.json").package')"
+          pack_dir="${build_dir%/package}/pack-preview"
+          mkdir -p "$pack_dir/unpacked"
+          (cd "$build_dir" && npm pack --ignore-scripts --offline --json --pack-destination "$pack_dir" > "$pack_dir/pack-result.json")
+          filename="$(node -p 'require(process.argv[1])[0].filename' "$pack_dir/pack-result.json")"
+          tar -xzf "$pack_dir/$filename" -C "$pack_dir/unpacked"
+          node scripts/harnesses/deepseek-harness/verify-pack.mjs "$pack_dir"
+          node scripts/harnesses/deepseek-harness/record-release-provenance.mjs "$pack_dir"
+          echo "directory=$pack_dir" >> "$GITHUB_OUTPUT"
+          echo "archive=$pack_dir/$filename" >> "$GITHUB_OUTPUT"
+      - name: Verify native install, presets, and removal with the pinned host
+        env:
+          PREVIEW_ARCHIVE: ${{ steps.pack.outputs.archive }}
+        run: |
+          host_dir="$RUNNER_TEMP/crewbee-dsh"
+          npm install --prefix "$host_dir" --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.2.3-alpha.3 pnpm@11.25.0
+          export PATH="$host_dir/node_modules/.bin:$PATH"
+          node scripts/harnesses/deepseek-harness/smoke-release.mjs "$host_dir/node_modules/@deepseek-ai/dsh/lib/bin.js" "$PREVIEW_ARCHIVE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewbee-deepseek-preview-${{ github.event_name }}-${{ github.sha }}
+          path: |
+            ${{ steps.pack.outputs.archive }}
+            ${{ steps.pack.outputs.directory }}/verification.json
+            ${{ steps.pack.outputs.directory }}/native-verification.json
+            ${{ steps.pack.outputs.directory }}/build-provenance.json
+          if-no-files-found: error
+          retention-days: 14

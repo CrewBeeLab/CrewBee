@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-29",
+  "output": "integrations/codebuddy-code/.artifacts/host-api-IuAD1r",
+  "modelCallsRequested": 0,
+  "guiOpened": false,
+  "loopbackOnly": true,
+  "scopeProbe": true,
+  "requests": [
+    {
+      "endpoint": "/api/v1/health",
+      "status": 200,
+      "evidence": "health.json"
+    },
+    {
+      "endpoint": "/api/openapi.json",
+      "status": 200,
+      "evidence": "openapi.json"
+    },
+    {
+      "endpoint": "/api/v1/jobs/dispatch-context",
+      "status": 200,
+      "evidence": "dispatch-context.json"
+    },
+    {
+      "endpoint": "/api/v1/plugins?includeBuiltin=false",
+      "status": 200,
+      "evidence": "plugins.json"
+    },
+    {
+      "endpoint": "/api/v1/plugins/reload",
+      "method": "POST",
+      "status": 200,
+      "evidence": "reload.json"
+    },
+    {
+      "endpoint": "/api/v1/jobs/dispatch-context",
+      "method": "GET",
+      "status": 200,
+      "evidence": "dispatch-reloaded.json"
+    },
+    {
+      "endpoint": "/api/v1/settings/codebuddy.mainAgent.default?scope=user",
+      "method": "PUT",
+      "status": 404,
+      "evidence": "save-user-default.json"
+    }
+  ],
+  "savedUserSettingsError": "ENOENT",
+  "exitCode": null,
+  "signal": "SIGTERM",
+  "processClosed": true
+}

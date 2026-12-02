@@ -47,7 +47,7 @@
     "uninstall:user": "node ./bin/crewbee.js uninstall:user",
     "doctor": "node ./bin/crewbee.js doctor",
     "version": "node ./bin/crewbee.js version",
-    "test": "npm run build && node --test tests/**/*.test.mjs"
+    "test": "npm run build && node scripts/test.mjs"
   },
   "devDependencies": {
     "@opencode-ai/plugin": "1.15.10",

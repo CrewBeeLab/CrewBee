@@ -7,6 +7,78 @@
 
 ## 0. 最新验证结果与执行收敛（2026-12-02）
 
+### main 晋级复核与发布渠道调研（2026-12-02）
+
+按用户最新条件授权创建 [晋级 PR #43](https://github.com/CrewBeeLab/CrewBee/pull/43)，将 dev 的 11 个预览适配及后续修复合入 main，待组合 CI 通过。只读独立审查确认：OpenCode 生产及共享源码、模板、根 CLI、依赖 lockfile 与构建配置无差异；package.json 仅测试入口变化。真实依赖图中插件 92 个、根 CLI 74 个源码输入在 main/dev 间全部一致，两图均不加载其他 harness。
+
+根 TypeScript 构建仍生成其他适配器文件，未来根 npm 包将增加体积（本地既有输出为 104 文件、389,905 字节）；这是发布前打包隔离跟进项，不是已发现的 OpenCode 加载回归。包版本仍为 0.2.0，main 的 release-tag 按现有逻辑跳过未变版本；本轮不发布。Codex #14 不在晋级范围，本机接入与验收继续暂停。
+
+已向 13 个负责 session 分派官方构建、安装/更新/卸载、插件中心接入与审核要求调研。只读调研，不登录、不操作桌面、不调用模型、不代替用户提交商店。完成后汇总各平台推荐路线与待补材料。
+
+### Kimi 双平台预览 ZIP（2026-12-02 06:30 轮次）
+
+[PR #42](https://github.com/CrewBeeLab/CrewBee/pull/42) 为已有本地交付补充 Linux、Windows 专项 CI，复用隔离编译、32 项契约/打包测试、CLI 导出及 ZIP 回读，并独立复核最终归档与逐文件哈希。英文指南已增加下载入口；仅上传 ZIP 和 SHA-256，不分发 CLI、profile 或测试缓存。
+
+[专项 CI 与下载产物](https://github.com/CrewBeeLab/CrewBee/actions/runs/46760616361)：两个平台各 32/32 通过，无跳过；下载后核对归档摘要、完整清单及 8 个文件内容哈希，两平台一致。PR 全部 11 项检查通过，已以 `34f2eff` 合入 dev；[合并后 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46761325094) 9/9 通过。#34 的模型权限及真实成员协作等事项仍开放，未进行宿主登录、模型或 GUI 操作。main 未变、未发布，Codex 暂停保持。
+
+### Gemini 跨平台预览归档（2026-12-02 06:00 轮次）
+
+针对已有源码预览缺少专用 Actions 下载产物的问题，[PR #41](https://github.com/CrewBeeLab/CrewBee/pull/41) 新增 Linux、Windows、macOS 的隔离契约/打包边界检查、实际归档构建和逐文件完整性复核，仅上传 `.tar.gz` 与 SHA-256。英文试用指南已增加下载入口；没有发布工作流或原生模型步骤。
+
+[专项 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46755178845) 的 Linux 与 Windows 已通过，下载后独立核验两个归档的 SHA-256、完整文件集合和逐文件摘要，两平台 13 个内容文件的摘要完全一致。macOS 随后通过相同检查；三个平台各 12/12 测试通过，无跳过，最终三份下载归档的 13 个内容摘要一致。PR 共 12 项检查通过，已以 `4805f1b` 合入 dev，[合并后 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46757642079) 9/9 通过。原生安装/卸载、模型协作、GUI 及更新覆盖仍按 #33 跟进，打包检查不替代这些验收。main 未变、未发布，Codex 暂停保持。
+
+### WorkBuddy 源资产复制保护（2026-12-02 05:30 轮次）
+
+实践测试发现 `copy-team.mjs` 只比较路径文本，Windows junction 或目录 symlink 可使看似外部的目标实际位于源目录内。旧命令失败前已在合成源目录新增 `nested`，构成可复现的源资产污染。修复在任何写入前解析源目录和目标现有父目录的真实路径，再检查包含关系；保留正常同级复制及已有目标拒绝覆盖。
+
+[PR #40](https://github.com/CrewBeeLab/CrewBee/pull/40) 已以 `af55d0b` 合入 dev。Windows 两项定向复制测试通过（新回归修复前失败、修复后通过，未跳过）；[PR 通用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46749912320) 全部通过，其中 Linux 完整测试 400/400，包含目录 symlink 回归；[WorkBuddy 项目归档检查](https://github.com/CrewBeeLab/CrewBee/actions/runs/46749912311) 通过。PR 共 10 项检查成功。合并提交 `af55d0b` 的 [dev CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46750490792) 9/9 通过。
+
+本次不承诺抵御检查后文件系统被其他进程并发替换；不涉及宿主 UI、模型执行或升级器。#28 的原生验证事项仍开放。main 未改、未发布，Codex 本机接入与验收继续暂停。
+
+### 预览入口可发现性修复（2026-12-02 05:00 轮次）
+
+实时核对 dev CI 仍为通过，#38 已关闭，没有新增失败。本轮从首次贡献者路径检查发现：中英文 README 仍将其他 harness 全部写为“下一阶段”，未提供已合入的 11 个预览入口；WorkBuddy 控制表直链的是带占位符的生成模板，不能作为直接安装入口。
+
+已在中英文 README 增加 dev 预览入口，并新增英文 [预览安装索引](PREVIEW.md)，集中提供独立 checkout、11 个宿主指南、实际验证边界和反馈要求。WorkBuddy 应先使用[构建指南](../../integrations/workbuddy/README.md)，再使用生成 README 的准确命令。逐一核验索引的本地文档链接及目标文件；仅文档变化，不重复模型或代码验证。main、发布和 Codex 暂停边界不变。后续优先推进 #27–#37 中无需账号或桌面的原生/配置验证；本轮没有提升宿主验收评级。
+
+### dev 集成交付（2026-12-02）
+
+用户决定由 dev 集成适配，main 保持线上稳定基线。既有 dev 原为 main 的祖先，已快进后通过各自 PR 合入 11 个适配，全部采用 merge commit。main 固定在 6b748d7。后续功能和本控制文档在 dev 推进，稳定发布另行安排。
+
+本轮按预览标准接收已有本地构建、归档和专项检查的交付。集成后的 CI 问题已通过 [PR #39](https://github.com/CrewBeeLab/CrewBee/pull/39) 修复并合入 dev；合并提交 `4710462` 的通用 CI 9/9 与 DeepSeek 预览检查均通过。共享 OpenCode 1.18.29 启动超时 [#38](https://github.com/CrewBeeLab/CrewBee/issues/38) 的两条真实宿主加载路径已通过，具体证据见下节。预览可从固定分支源码构建，Actions 产物需确认对应 job 已成功后下载。
+
+| 使用指南 | PR / dev 合并提交 | 当前可交付范围与限制 | 后续质量 |
+| --- | --- | --- | --- |
+| [TRAE](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/trae/README.md) | [#25](https://github.com/CrewBeeLab/CrewBee/pull/25) / 23a5510 | 25 文件归档与四平台专项 CI 通过；原生 Team 执行后续 | [#27](https://github.com/CrewBeeLab/CrewBee/issues/27) |
+| [WorkBuddy](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/workbuddy/README.md) | [#13](https://github.com/CrewBeeLab/CrewBee/pull/13) / df26826 | 通用与 Coding 项目 ZIP 通过；完整专家团导入暂缓 | [#28](https://github.com/CrewBeeLab/CrewBee/issues/28) |
+| [Antigravity](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/antigravity/README.md) | [#20](https://github.com/CrewBeeLab/CrewBee/pull/20) / 91d5d59 | 官方 CLI 严格校验、四角色发现通过；项目作用域与协作后续 | [#29](https://github.com/CrewBeeLab/CrewBee/issues/29) |
+| [Claude Code](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/claude-code/README.md) | [#16](https://github.com/CrewBeeLab/CrewBee/pull/16) / d2662df | 17 项通过、1 权限跳过，归档解包通过；原生发现后续 | [#30](https://github.com/CrewBeeLab/CrewBee/issues/30) |
+| [GitHub Copilot](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/copilot-cli/preview-guide.md) | [#18](https://github.com/CrewBeeLab/CrewBee/pull/18) / 780742f | 12 文件归档与四角色预检通过；原生 CLI/GUI 后续 | [#31](https://github.com/CrewBeeLab/CrewBee/issues/31) |
+| [Cursor](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/cursor/README.md) | [#22](https://github.com/CrewBeeLab/CrewBee/pull/22) / 76f27a8 | 自定义 Team 的复制、验证、安装通过；真实宿主执行后续 | [#32](https://github.com/CrewBeeLab/CrewBee/issues/32) |
+| [Gemini CLI](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/gemini-cli/PREVIEW.md) | [#19](https://github.com/CrewBeeLab/CrewBee/pull/19) / e8caff1 | 隔离安装、三角色发现与卸载通过；模型协作待试用 | [#33](https://github.com/CrewBeeLab/CrewBee/issues/33) |
+| [Kimi Code](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/kimi-code/README.md) | [#15](https://github.com/CrewBeeLab/CrewBee/pull/15) / 8d75d33 | 32 项通过，原生安装与卸载通过；模型账号权限后续处理 | [#34](https://github.com/CrewBeeLab/CrewBee/issues/34) |
+| [DeepSeek Harness](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/deepseek-harness/README.md) | [#24](https://github.com/CrewBeeLab/CrewBee/pull/24) / 7a1019c | 原生安装、四 preset、卸载通过；固定旧归档模型协作已有证据 | [#35](https://github.com/CrewBeeLab/CrewBee/issues/35) |
+| [CodeBuddy Code](https://github.com/CrewBeeLab/CrewBee/blob/dev/docs/harnesses/codebuddy-code/quickstart.md) | [#17](https://github.com/CrewBeeLab/CrewBee/pull/17) / 413eba0 | 15 项测试及双模式归档通过；原生 manifest 通过，Leader 绑定后续 | [#36](https://github.com/CrewBeeLab/CrewBee/issues/36) |
+| [Qwen Code](https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/qwen-code/README.md) | [#21](https://github.com/CrewBeeLab/CrewBee/pull/21) / acf1c08 | 8 文件候选及两项回归通过；原生安装和 GUI 副本后续 | [#37](https://github.com/CrewBeeLab/CrewBee/issues/37) |
+
+OpenCode #23 已在 main，dev 继承其加固。npm 0.2.0 早于该加固，试用本轮修复需按仓库指引从固定源码构建。Codex #14 保持草稿，本机接入、构建和验收继续暂停。
+
+合并组合首次 npm test 暴露 7 个测试入口缺少宿主 bundle 的问题，已新增统一测试准备脚本复用各宿主构建器。修复后完整测试 399 项，397 通过、2 跳过、0 失败。类型编译及插件 bundle 同时通过。通用 CI 的 push 目标增加 dev，DeepSeek 预览 CI 同步增加 dev。原生模型和 GUI 实验没有在本轮集成中重跑。
+
+[统一交付与反馈 #26](https://github.com/CrewBeeLab/CrewBee/issues/26) 汇集所有入口。各宿主 issue 已包含验证步骤和完成条件，可由贡献者认领。以下旧日期记录保留各轮证据与当时边界。
+
+### dev CI 修复与 OpenCode 1.x 超时收敛（2026-12-02）
+
+[PR #39](https://github.com/CrewBeeLab/CrewBee/pull/39) 已以 merge commit [`4710462`](https://github.com/CrewBeeLab/CrewBee/commit/4710462b883fb9ff064058ee1c5c5a04d3cbbdf0) 合入 dev。原生模型与 GUI 用例没有重跑，main 仍为 `6b748d7`，未发布；Codex 本机接入、构建和验收继续暂停。
+
+- **OpenCode 1.x**：在两个隔离配置目录显式安装与宿主相同版本的真实 `@opencode-ai/plugin`，将 SDK 准备与宿主发现分开计时。保留真实 `coding-leader` 加载断言及原有 120 秒加载超时；新增版本、依赖准备、加载的退出状态、信号与脱敏日志归档。官方 1.18.29 源码确认启动会检查两处 SDK 依赖，但旧失败日志不足以确定具体卡住的网络请求，因此不把 SDK 自动安装停滞写成已证实根因。
+- **实际加载证据**：PR 专项 1.18.29 检查先通过 114 项测试，SDK 准备分别耗时 4,611 / 2,351 ms，随后真实加载成功；通用检查中对应耗时为 4,516 / 2,366 ms，真实加载同样成功，均未调用模型。[专项日志](https://github.com/CrewBeeLab/CrewBee/actions/runs/46740628876/job/142976477465) · [通用日志](https://github.com/CrewBeeLab/CrewBee/actions/runs/46740629138/job/142976479950)
+- **Linux 复制兼容**：修复 Qwen 测试夹具及 WorkBuddy 复制入口向已存在目录执行排他复制导致的 `EEXIST`，继续拒绝覆盖用户已有输出。
+- **DeepSeek 来源校验**：允许来自 `main` 或 `dev` 的 push 产物，继续核对精确提交 SHA，拒绝其他 ref。4 项定向校验通过；没有开放发布权限或触发发布。
+- **验证**：本地完整测试 399 项，397 通过、2 跳过、0 失败。PR 最终提交 `787e0be` 的 16 项托管检查全部通过，覆盖 OpenCode 1.18.29 / 2.2.0 / 2.4.2、Qwen Windows/Linux、WorkBuddy、DeepSeek 与公共检查。合并提交 `4710462` 的 [通用 CI 9/9](https://github.com/CrewBeeLab/CrewBee/actions/runs/46741569798) 和 [DeepSeek 预览 CI 1/1](https://github.com/CrewBeeLab/CrewBee/actions/runs/46741570004) 全部通过。
+
+旧 `a0307f7` 的 Linux 测试和 dev 来源校验失败由上述结果替代。#38 的诊断与真实加载完成条件已满足；其余宿主的原生、模型与 GUI 边界仍按 #27–#37 跟进，不因 CI 通过而升级为完整验收。后续仅更新控制文档的提交复用上述精确代码提交的结果，不重复运行相同验证。
+
 ### 预览交付优先（2026-12-02）
 
 按用户最新要求，先将可复用的适配交付为预览，再通过 issue 改进质量。完整模型协作、GUI 往返和维护收益对照转为可独立跟进的后续任务。候选仍需明确安装、加载、选择 Team、定制保留及卸载路径，标注已验证与待验证范围。[交付与质量跟踪 #26](https://github.com/CrewBeeLab/CrewBee/issues/26)

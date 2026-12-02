@@ -1,0 +1,73 @@
+name: Gemini CLI preview
+
+on:
+  pull_request:
+    paths:
+      - 'src/adapters/gemini-cli/**'
+      - 'src/core/**'
+      - 'src/agent-teams/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'integrations/gemini-cli/**'
+      - 'scripts/harnesses/gemini-cli/**'
+      - 'tests/harnesses/gemini-cli/**'
+      - '.github/workflows/harness-gemini-cli-ci.yml'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - name: Verify isolated adapter contracts and package boundaries
+        run: node scripts/harnesses/gemini-cli/verify.mjs
+      - name: Build source preview
+        run: node scripts/harnesses/gemini-cli/cli.mjs pack --team-dir integrations/gemini-cli/teams/research-team --communication owner-relay --out integrations/gemini-cli/.artifacts/ci-preview
+      - name: Verify the final archive and every packaged file
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, tarfile
+          archive = pathlib.Path('integrations/gemini-cli/.artifacts/ci-preview.tar.gz')
+          checksum = pathlib.Path(str(archive) + '.sha256').read_text().split()
+          assert checksum == [hashlib.sha256(archive.read_bytes()).hexdigest(), archive.name]
+          with tarfile.open(archive, 'r:gz') as package:
+              entries = package.getmembers()
+              names = [entry.name for entry in entries]
+              assert all(entry.isfile() for entry in entries), 'Non-regular archive entry'
+              assert len(names) == len(set(names)), 'Duplicate archive entry'
+              hashes = json.load(package.extractfile('crewbee-files.json'))
+              assert set(names) == set(hashes) | {'crewbee-files.json'}, 'Unexpected archive inventory'
+              for name, expected in hashes.items():
+                  assert not name.startswith('/') and all(p not in ('', '.', '..') for p in name.split('/'))
+                  assert hashlib.sha256(package.extractfile(name).read()).hexdigest() == expected, name
+          print(f'Archive checksum and {len(hashes)} file hashes verified; no native host or model invoked.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gemini-cli-preview-${{ matrix.os }}
+          path: |
+            integrations/gemini-cli/.artifacts/ci-preview.tar.gz
+            integrations/gemini-cli/.artifacts/ci-preview.tar.gz.sha256
+          if-no-files-found: error

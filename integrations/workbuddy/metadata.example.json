@@ -1,0 +1,25 @@
+{
+  "name": "crewbee-general",
+  "version": "0.1.0-preview.1",
+  "description": "Reusable research, analysis and writing team with explicit ownership and review.",
+  "author": { "name": "Replace before release", "email": "maintainer@example.com" },
+  "displayName": { "en": "CrewBee General Team", "zh": "CrewBee 通用协作团" },
+  "displayDescription": {
+    "en": "A reusable team for research, analysis and writing, with clear responsibilities, evidence and independent review.",
+    "zh": "围绕调研分析与写作组织专业分工，由主理人协调成员并汇总证据，结合独立检查形成清晰可验证的交付成果。"
+  },
+  "categoryId": "00-ExpertTeam",
+  "tags": [
+    { "en": "Research", "zh": "调研" },
+    { "en": "Analysis", "zh": "分析" },
+    { "en": "Writing", "zh": "写作" }
+  ],
+  "quickPrompts": [
+    { "en": "Analyze these materials with evidence and review.", "zh": "分析这些资料，附上依据和检查结果。" },
+    { "en": "Compare two options and explain uncertainty.", "zh": "比较两个方案并说明不确定性。" },
+    { "en": "Draft and independently review a concise report.", "zh": "起草简明报告并安排独立检查。" }
+  ],
+  "connectors": [],
+  "routing": "owner-relay",
+  "maxTurns": { "lead": 200, "member": 50 }
+}

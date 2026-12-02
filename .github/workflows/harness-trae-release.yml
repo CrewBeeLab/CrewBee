@@ -1,0 +1,28 @@
+name: harness-trae-release-candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node node_modules/typescript/bin/tsc -p integrations/trae/tsconfig.json
+      - run: node --test tests/harnesses/trae/adapter.test.mjs
+      - run: node scripts/harnesses/trae/pack.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewbee-trae-candidate-${{ github.sha }}
+          path: |
+            integrations/trae/.artifacts/release-*/*.tar.gz
+            integrations/trae/.artifacts/release-*/*.sha256
+            integrations/trae/.artifacts/release-*/verification.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
