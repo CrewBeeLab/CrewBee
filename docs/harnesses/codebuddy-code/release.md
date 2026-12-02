@@ -1,6 +1,6 @@
 # 已有打包与发布候选设计
 
-当前交付为 `0.1.0-preview.4` CLI 插件预览，使用路径见 [Quickstart](quickstart.md)。参考宿主为 Windows `2.187.0`，已有原生加载证据对应 `.1` 和指定 `.3` Owner 示例包。Web UI 集成与市场分发暂缓。
+当前分发准备候选为 `0.1.0-preview.5` Owner CLI 插件预览，见 [Quickstart](quickstart.md) 与 [marketplace readiness](marketplace.md)。Windows `2.187.0` 的历史原生加载证据对应 `.1` 和指定 `.3` Owner 示例包，`.4` 有清单校验证据。市场候选可生成，实际部署、收录和 Web 集成仍未执行。
 
 ## 本地预检
 
@@ -18,7 +18,7 @@ pack 默认 owner；direct-preview 只作验证候选，文件名以 `-direct-pr
 
 本轮仅本地 `--plugin-dir <path>` 加载，见 design.md。更新生成新的目录，新会话切换路径；回滚指回旧目录；卸载为不再加载该参数。不会覆盖已有产物或用户 settings。
 
-未来市场渠道需独立维护 marketplace 清单与版本源码，用户通过 `/plugin` 或 `codebuddy plugin install <name>@<marketplace> --scope project` 选择作用域。更新/禁用/卸载由宿主管理；缓存不是定制源文件。尚未创建市场条目，也没有验证市场安装、缓存升级和回滚；不建议现在推广此渠道。
+本地准备脚本生成独立 marketplace 清单和插件目录，用户可通过 `/plugin` 或 `codebuddy plugin install <name>@<marketplace> --scope local` 选择作用域。更新、禁用与卸载由宿主管理，继续在独立源目录定制 Team。没有上线市场条目，市场安装、缓存升级和回滚仍待实测。
 
 ## CI/CD 文件现状
 
