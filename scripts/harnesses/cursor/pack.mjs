@@ -13,6 +13,9 @@ mkdirSync(releases, { recursive: true });
 const run = mkdtempSync(path.join(releases, "candidate-"));
 const stage = path.join(run, "crewbee-cursor");
 mkdirSync(stage);
+const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+const source = { version: CURSOR_ADAPTER_VERSION, sourceCommit: git("rev-parse", "HEAD"), sourceState: git("status", "--porcelain=v1") ? "dirty" : "clean" };
+writeFileSync(path.join(stage, "crewbee-build-source.json"), JSON.stringify(source, null, 2) + "\n", { flag: "wx" });
 const options = JSON.parse(readFileSync(path.join(root, "integrations/cursor/coding-preview.json"), "utf8"));
 for (const layout of ["plugin", "project"]) {
   const preview = path.join(stage, layout);
@@ -64,7 +67,7 @@ const report = createCheckedArchive(run, `crewbee-cursor-${CURSOR_ADAPTER_VERSIO
   if (!plan().every(({ state }) => state === "unchanged")) throw new Error("Extracted CLI did not install the planned project files.");
   const archiveSha256 = createHash("sha256").update(readFileSync(pending)).digest("hex");
   writeFileSync(`${archive}.sha256`, `${archiveSha256}  ${path.basename(archive)}\n`, { flag: "wx" });
-  const report = { version: CURSOR_ADAPTER_VERSION, archive: path.relative(root, archive).replaceAll("\\", "/"), archiveSha256, filesVerified: Object.keys(shipped).length, extractedCliSmoke: "passed", extractedGeneralProjectSmoke: "passed", hostExecution: "not-tested", published: false };
+  const report = { ...source, archive: path.relative(root, archive).replaceAll("\\", "/"), archiveSha256, filesVerified: Object.keys(shipped).length, extractedCliSmoke: "passed", extractedGeneralProjectSmoke: "passed", hostExecution: "not-tested", published: false };
   writeFileSync(path.join(run, "pack-report.json"), `${JSON.stringify(report, null, 2)}\n`, { flag: "wx" });
   return report;
 });

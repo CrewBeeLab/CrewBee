@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 for (const args of [
   ["node_modules/typescript/bin/tsc", "-p", "integrations/cursor/tsconfig.json"],
   ["scripts/harnesses/cursor/build.mjs"],
-  ["--test", "tests/harnesses/cursor/adapter.test.mjs"],
+  ["--test", "tests/harnesses/cursor/adapter.test.mjs", "tests/harnesses/cursor/marketplace-release.test.mjs"],
 ]) {
   const result = spawnSync(process.execPath, args, { cwd: root, stdio: "inherit" });
   if (result.error) throw result.error;

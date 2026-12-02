@@ -2,6 +2,11 @@ import { constants, copyFileSync, lstatSync, mkdirSync, renameSync } from "node:
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
+export const codingNativeFiles = [
+  "codebase-explorer", "coordination-leader", "executor", "leader",
+  "multimodal-looker", "principal-advisor", "reviewer", "web-researcher",
+].map(role => "agents/coding-" + role + ".md").concat("skills/crewbee-coding-team/SKILL.md");
+
 // Deliberate package allowlist: unrelated local notes, caches and credentials stay out.
 export const TEMPLATE_FILES = [
   "team.manifest.yaml", "team.policy.yaml", "TEAM.md", "README.md",

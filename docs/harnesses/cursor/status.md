@@ -149,3 +149,7 @@ The Cursor branch uses the shared strict-body loader from main after #12. An arc
 The Windows build with Node v24.13.1 verified 42 archived files and ran the extracted CLI through General Team copy, preview, verify, plan and install in disposable directories. Eight targeted tests and the Cursor type check passed. There is no native host execution in this round. Use the [English quickstart](../../../integrations/cursor/README.md) and the [issue drafts](follow-up-issues.en.md) for handoff.
 
 The vendor renamed Cursor desktop to Grok Build. The documented Desktop and legacy CLI routes still use Cursor paths. The new `grok` terminal product uses separate paths and remains deferred. [Vendor announcement](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) · [Plugin discovery](https://docs.grok.com/build/agents-window/plugins)
+
+## Desktop marketplace release readiness (2026-12-03)
+
+The release-preparation branch builds a separate `0.1.0-preview.2` desktop plugin directory and local submission plan. The 13-file candidate includes the native manifest, Skill, eight subagents, README, MIT license and SVG icon. Distribution repository, publisher confirmation and app verification remain blocking. The GitHub preview retains its own version and tag. Its publish job now independently validates the downloaded archive against checksums, an allowlist and its clean source commit. [English release runbook](marketplace-release.en.md) · [Native validation issue](https://github.com/CrewBeeLab/CrewBee/issues/32)
