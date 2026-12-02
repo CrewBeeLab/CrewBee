@@ -11,6 +11,8 @@ on:
       - 'package*.json'
       - 'tsconfig*.json'
       - '.github/workflows/harness-opencode-ci.yml'
+      - '.github/workflows/harness-opencode-release.yml'
+      - '.github/workflows/publish.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,17 +34,28 @@ jobs:
       - run: node scripts/harnesses/opencode/verify.mjs
       - name: Load packed plugin in isolated official host without credentials
         run: node scripts/harnesses/opencode/host-smoke.mjs '${{ matrix.host }}'
+      - name: Prepare public verification record
+        if: always()
+        run: node scripts/harnesses/opencode/release-plan.mjs --summary integrations/opencode/.artifacts/latest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: opencode-${{ matrix.host }}-evidence
           include-hidden-files: true
-          path: |
-            integrations/opencode/.artifacts/**/summary.json
-            integrations/opencode/.artifacts/**/failure.json
-            integrations/opencode/.artifacts/**/tests.log
-            integrations/opencode/.artifacts/**/typecheck-build.log
-            integrations/opencode/.artifacts/**/stdout.log
-            integrations/opencode/.artifacts/**/stderr.log
-            integrations/opencode/.artifacts/**/sdk-*.log
-            integrations/opencode/.artifacts/**/*-result.json
+          path: integrations/opencode/.artifacts/release-materials-*/release-plan.json
+  package-portability:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run pack:release
+      - run: node scripts/harnesses/opencode/release-plan.mjs

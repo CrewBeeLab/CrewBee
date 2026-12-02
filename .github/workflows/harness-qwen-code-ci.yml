@@ -35,11 +35,23 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node scripts/harnesses/qwen-code/verify.mjs
       - run: node scripts/harnesses/qwen-code/package.mjs --team integrations/qwen-code/teams/inspection-team --binding integrations/qwen-code/inspection.binding.json --out .artifacts/harnesses/qwen-code/ci-package
+      - run: node scripts/harnesses/qwen-code/release-preflight.mjs --candidate .artifacts/harnesses/qwen-code/ci-package --out .artifacts/harnesses/qwen-code/ci-release
       - uses: actions/upload-artifact@v4
         with:
           name: qwen-code-preview-${{ matrix.os }}
           path: |
             .artifacts/harnesses/qwen-code/ci-package/crewbee-qwen-code.tar.gz
             .artifacts/harnesses/qwen-code/ci-package/archive.sha256
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qwen-code-release-plan-${{ matrix.os }}
+          path: |
+            .artifacts/harnesses/qwen-code/ci-release/crewbee-qwen-code-*.tar.gz
+            .artifacts/harnesses/qwen-code/ci-release/crewbee-qwen-code-*.tar.gz.sha256
+            .artifacts/harnesses/qwen-code/ci-release/release-plan.json
+            .artifacts/harnesses/qwen-code/ci-release/release-notes.md
+            .artifacts/harnesses/qwen-code/ci-release/marketplace.json
           include-hidden-files: true
           if-no-files-found: error

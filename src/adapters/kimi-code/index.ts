@@ -13,7 +13,19 @@ import { buildTeamPromptDocument } from "../../normalize/build-team-prompt-docum
 import { renderNormalizedPromptDocument } from "../../render/prompt-document-renderer";
 
 export const KIMI_BASELINE = "2.8.1";
-export const ADAPTER_VERSION = "0.1.0-preview.1";
+export const ADAPTER_VERSION = "0.1.0-preview.2";
+const sampleMetadata = {
+  license: "MIT",
+  author: { name: "CrewBee" },
+  homepage: "https://github.com/CrewBeeLab/CrewBee",
+  interface: {
+    displayName: "CrewBee Audit Team",
+    shortDescription: "A four-role audit Team for Kimi Code CLI.",
+    longDescription: "A CrewBee Team preview with a Leader, Explorer, Executor, and independent Reviewer.",
+    developerName: "CrewBee",
+    websiteURL: "https://www.crewbee.art",
+  },
+} as const;
 const id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const bindingSchema = z.object({
   schema_version: z.literal(1),
@@ -59,6 +71,18 @@ export function loadKimiTeam(teamDir: string): AgentTeamDefinition {
 }
 
 export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding): KimiBundle {
+  return projectTeam(source, input);
+}
+
+/** Package the repository-owned example. Custom Team exports make no license declaration. */
+export function projectKimiReleaseSample(source: AgentTeamDefinition, input: KimiBinding, license: string): KimiBundle {
+  if (source.manifest.id !== "audit-team" || !license.startsWith("MIT License\n")) {
+    fail("invalid_sample_license", "The release sample requires the repository MIT license.");
+  }
+  return projectTeam(source, input, license);
+}
+
+function projectTeam(source: AgentTeamDefinition, input: KimiBinding, license?: string): KimiBundle {
   const binding = bindingSchema.parse(input);
   id.parse(source.manifest.id);
   if (binding.require_enforced_team_boundary) {
@@ -145,12 +169,16 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
     return { id: name, sourceId: profile.metadata.sourceId, role: agent.roleKind, tools: header.tools, subagents: header.subagents };
   });
   const pluginId = `crewbee-${team.manifest.id}`;
-  files["kimi.plugin.json"] = json({ name: pluginId, version: ADAPTER_VERSION, description: `CrewBee ${team.manifest.name}; native Agent preview`, agents: "./agents/", commands: "./commands/" });
+  files["kimi.plugin.json"] = json({
+    name: pluginId, version: ADAPTER_VERSION, description: `CrewBee ${team.manifest.name}; native Agent preview`,
+    agents: "./agents/", commands: "./commands/", ...(license === undefined ? {} : sampleMetadata),
+  });
+  if (license !== undefined) files.LICENSE = license;
   files["commands/start.md"] = `---\ndescription: Explain how to start this CrewBee Team\n---\nThis command does not change the current session's bound agent. Tell the user to start a NEW terminal session with kimi --agent ${leader}. Once selected, the task is: $ARGUMENTS\n`;
   files["README.md"] = [
     `# ${team.manifest.name} — Kimi Code preview`,
     "",
-    `This plugin targets Kimi Code CLI ${KIMI_BASELINE}. Native installation and role binding have been verified. Model-driven collaboration is pending.`,
+    `This plugin targets Kimi Code CLI ${KIMI_BASELINE}. Native installation and role binding were verified with the CrewBee example on Windows. Model-driven collaboration is pending.`,
     "",
     "1. If you received a ZIP, extract it into a new directory. Use the directory containing `kimi.plugin.json`.",
     "2. In Kimi Code, run `/plugins install <absolute-extracted-directory>`.",
@@ -163,7 +191,7 @@ export function projectKimiTeam(source: AgentTeamDefinition, input: KimiBinding)
     "",
     "The projection records canonical role IDs and capability diagnostics in `crewbee.projection.json`. The Leader coordinates and relays handoffs. Kimi settings govern approvals. Read-only profiles constrain tools and can still read files outside the workspace.",
     "",
-    "See the [user guide](https://github.com/CrewBeeLab/CrewBee/blob/harness/kimi-code/integrations/kimi-code/README.md) and [report an issue](https://github.com/CrewBeeLab/CrewBee/issues/new). Include the host version, role IDs and a redacted error or description.",
+    "See the [user guide](https://github.com/CrewBeeLab/CrewBee/blob/main/integrations/kimi-code/README.md) and [report an issue](https://github.com/CrewBeeLab/CrewBee/issues/new). Include the host version, role IDs and a redacted error or description.",
     "",
   ].join("\n");
   // Sanitized semantic provenance: no private/local paths and no copied source documents.
@@ -217,6 +245,8 @@ function inspectKimiBundle(directory: string): { teamId: string; fileSha256: Rec
   const agentIds = manifest.agents.map((agent) => agent.id);
   if (new Set(agentIds).size !== agentIds.length || !agentIds.includes(manifest.leader)) fail("invalid_bundle_identity", "Agent ids must be unique and include the Leader.");
   const allowed = new Set(["kimi.plugin.json", "README.md", "commands/start.md", ...agentIds.map((name) => `agents/${name}.md`)]);
+  const licensed = Object.hasOwn(manifest.fileSha256, "LICENSE");
+  if (licensed) allowed.add("LICENSE");
   if (Object.keys(manifest.fileSha256).length !== allowed.size || Object.keys(manifest.fileSha256).some((name) => !allowed.has(name))) fail("invalid_bundle_inventory", "Only declared Agent profiles and adapter-owned entry files may be packaged.");
   const expected = new Set([provenance, ...Object.keys(manifest.fileSha256)]);
   function walk(root: string, prefix = ""): void {
@@ -235,8 +265,20 @@ function inspectKimiBundle(directory: string): { teamId: string; fileSha256: Rec
   }
   walk(directory);
   if (expected.size) fail("missing_bundle_file", [...expected].join(", "));
-  z.object({ name: z.literal(`crewbee-${manifest.teamId}`), version: z.literal(manifest.adapterVersion), description: z.string(), agents: z.literal("./agents/"), commands: z.literal("./commands/") }).strict()
-    .parse(JSON.parse(readFileSync(path.join(directory, "kimi.plugin.json"), "utf8")));
+  const native = z.object({
+    name: z.literal(`crewbee-${manifest.teamId}`), version: z.literal(manifest.adapterVersion),
+    description: z.string().min(1), agents: z.literal("./agents/"), commands: z.literal("./commands/"),
+  });
+  const schema = licensed ? native.extend({
+    license: z.literal("MIT"),
+    author: z.object({ name: z.string().min(1) }).strict(),
+    homepage: z.url(),
+    interface: z.object({
+      displayName: z.string().min(1), shortDescription: z.string().min(1), longDescription: z.string().min(1),
+      developerName: z.string().min(1), websiteURL: z.url(),
+    }).strict(),
+  }) : native;
+  schema.strict().parse(JSON.parse(readFileSync(path.join(directory, "kimi.plugin.json"), "utf8")));
   return { teamId: manifest.teamId, fileSha256: { ...manifest.fileSha256, [provenance]: hash(provenanceBytes) } };
 }
 

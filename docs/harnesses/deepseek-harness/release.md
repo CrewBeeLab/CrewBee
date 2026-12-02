@@ -2,6 +2,21 @@
 
 候选为 `crewbee-deepseek-harness@0.1.0-preview.1`，npm channel 固定 `preview`。包中包含原生 DSH Cordis bridge、只读 Team 投影、四个 preset、可复制的公开样例、CLI 与许可证。发布单元独立于根 `crewbee`。适用范围为 DSH Web `0.2.3-alpha.3`。Node `24.22.3` 是固定验证版本，其他引擎范围沿用宿主要求。
 
+## 构建和只读发布预检
+
+依赖安装完成后，从仓库根运行：
+
+```sh
+node scripts/harnesses/deepseek-harness/package-preview.mjs --test
+node scripts/harnesses/deepseek-harness/release-plan.mjs --artifact "<pack-preview directory>" --commit "<full trusted build commit>" --out "<new output directory>"
+```
+
+构建在 `.artifacts/harnesses/deepseek-harness/` 下输出精确归档、校验与 Git 来源。预检复核包名、预览版本、npm 发布元数据、Cordis 补丁、23 文件白名单、归档 SHA256、SHA512 SRI、preset 与原生验证回执。构建提交取自 CI 任务或所审阅的可信提交记录。PR 任务用实际 merge checkout 的提交。回执与摘要用于核对同一候选，发布时还应从可信 CI run 取原始产物。预检可离线运行。加 `--check-registry` 仅对公开 npm registry 发起读取请求。404 表示未查到公开包，仍需核验发布权限。
+
+输出目录提供 tarball、`SHA256SUMS`、`release-plan.json`、GitHub 预览说明、社区发现材料及 Discover 草稿。既有输出目录会被拒绝。计划以 `blocked` 列出缺少的权限或证据。损坏输入或无法保存材料时退出码为 1；成功完成预检的退出码为 0，发布条件仍以 JSON 为准。
+
+CI 也可由维护者手动触发预览验证。手动运行生成审阅归档，来源仍为 `workflow_dispatch`，正式发布使用对应 `main` push 产物。
+
 ## 合入和候选质量门槛
 
 1. PR #24 依赖的公共 loader 已通过 #12 合入 `main`。检查 PR 只包含本宿主改动、通用 CI 和 **DeepSeek Harness preview** 检查均通过，并由维护者审阅。
@@ -11,7 +26,7 @@
 
 ## 授权发布后的维护者操作
 
-在独立的授权发布环境下载上一步的候选。核对 npm registry、包名所有权及版本状态。公开查询无记录仅代表该查询未看到包。确认只发布自带公开模板的归档，使用明确的 preview tag：
+在独立的授权发布环境下载上一步的候选。核对计划中的来源、摘要、npm registry、包名所有权及版本状态。GitHub 可使用独立 tag `deepseek-harness-v0.1.0-preview.1` 创建 prerelease、保持仓库 Latest 指向稳定版本，并附上已验证的 tarball 与 SHA256。根 `v*` tag 由 OpenCode 使用。后续若采用 npm OIDC，维护者在 npm 侧为独立包配置匹配仓库、工作流及审核权限。npm 首发命令仅供已获授权的维护者手工执行：
 
 ```sh
 npm publish ./crewbee-deepseek-harness-0.1.0-preview.1.tgz --access public --tag preview
@@ -20,6 +35,8 @@ npm view crewbee-deepseek-harness dist-tags --json
 ```
 
 将 registry SRI 与已验证产物对比。随后用新隔离 Web profile 验证官方按名称和固定版本的安装，记录解析来源和四个 preset。已有会话继续绑定匹配的 Team revision。若预览存在问题，维护者先停止推荐该版本，待授权后处理 dist-tag 或记录修复版本。当前工作流只生成候选，发布由维护者在独立授权环境执行。
+
+若需要 Discover 收录，从相同归档重跑预检并增加 `--check-registry`。公开 npm 的精确版本、摘要、tarball 字节和 `preview` 标签一致后，脚本使用注册表时间生成 `discover-index.json`。维护者可获准后将其部署到 HTTPS 静态地址，由用户在 Discover 自行添加。还可另行授权给公开仓库加 `dsh-plugin` topic。未查到 DeepSeek 官方内置目录的公开投稿机制。 [官方 Discover 规范](https://deepseek-harness.github.io/deepseek-harness/guide/plugin-market) · [官方目录实现](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/official-bundles/README.md)
 
 ## 实证和预览范围
 

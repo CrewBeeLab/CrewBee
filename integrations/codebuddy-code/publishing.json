@@ -1,0 +1,16 @@
+{
+  "publisher": {
+    "name": "CrewBeeLab",
+    "repository": "https://github.com/CrewBeeLab/CrewBee",
+    "homepage": "https://www.crewbee.art",
+    "issues": "https://github.com/CrewBeeLab/CrewBee/issues/36"
+  },
+  "teamId": "buddy-review-team",
+  "marketplaceName": "crewbee-codebuddy-preview",
+  "cnb": {
+    "repository": "https://cnb.cool/codebuddy/marketplace",
+    "name": "codebuddy-plugins-official",
+    "manifest": ".codebuddy-plugin/marketplace.json",
+    "pluginDirectory": "external_plugins"
+  }
+}

@@ -80,6 +80,10 @@ export function projectBundle(teamDir, destination, communication = 'owner', run
   const manifest = JSON.parse(regularFile(path.join(runtimeDirectory, 'package.json')).toString('utf8'));
   if (!/^[a-z][a-z0-9-]*$/.test(plan.teamId)) throw new Error('Unsupported Team id for package naming');
   manifest.name = `crewbee-dsh-${plan.teamId}`;
+  // A custom bundle's source and support links belong to its owner.
+  delete manifest.repository;
+  delete manifest.homepage;
+  delete manifest.bugs;
   const runtimeFiles = new Map(['adapter.mjs', 'plugin.mjs', 'mount.mjs', 'cli.mjs', 'LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.md']
     .map(name => [name, regularFile(path.join(runtimeDirectory, name))]));
   const templateFiles = teamFiles(path.join(runtimeDirectory, 'template-team'));

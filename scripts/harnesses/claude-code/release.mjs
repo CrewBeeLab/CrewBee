@@ -1,28 +1,67 @@
-import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { root } from "./build.mjs";
-const args = process.argv.slice(2);
-const publish = args[0] === "--publish";
-if (args.length && !(publish && args.length === 3)) throw new Error("Usage: node release.mjs [--publish <existing-tag> <host-evidence.json>]");
-function run(command, argv, capture = false) {
-  const r = spawnSync(command, argv, { windowsHide: true, cwd: root, encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
-  if (r.status !== 0) throw new Error(`${command} failed (${r.status})`);
-  return r.stdout?.trim();
+import { checkDistribution } from "./distribution.mjs";
+
+const instructions = "Usage: node release.mjs [--candidate <directory>] [--tag <host-tag>] [--require-ready]";
+
+export function releasePlan(candidate, tag = candidate.tag) {
+  if (tag !== candidate.tag) throw new Error("Expected independent Claude Code tag " + candidate.tag);
+  return {
+    schemaVersion: 1,
+    status: "blocked",
+    localChecks: "passed",
+    remoteWrites: false,
+    nativeVerified: false,
+    version: candidate.version,
+    tag,
+    sourceRevision: candidate.revision,
+    pluginPath: "marketplace/plugins/crewbee-native-review-team",
+    submission: "submission.json",
+    zip: candidate.zip,
+    sha256: candidate.sha256,
+    channels: {
+      githubPreview: ["native-validation", "release-authorization"],
+      selfHostedMarketplace: ["native-validation", "marketplace-lifecycle", "distribution-destination", "release-authorization"],
+      anthropicDirectory: ["native-validation", "distribution-destination", "publisher-and-account", "data-and-compliance-review", "portal-review", "release-authorization"],
+    },
+    blocked: [
+      { code: "native-validation", action: "Record strict native validation, session discovery, scoped selection and Hook evidence for the exact candidate." },
+      { code: "marketplace-lifecycle", action: "Verify add, install, update and uninstall with a temporary configuration and the assembled local marketplace." },
+      { code: "distribution-destination", action: "Approve the GitHub repository or branch, committed plugin path and tracked ref. Directory source must be public before going live." },
+      { code: "publisher-and-account", action: "Supply an approved publisher name and contact email. Authorize a qualifying Claude.ai account and connect a GitHub account with source write access." },
+      { code: "data-and-compliance-review", action: "Confirm the submission data-handling answers and policy acknowledgements as the publishing owner." },
+      { code: "portal-review", action: "An authorized publisher must run portal Validate and obtain Anthropic review of the candidate and its Node Hook." },
+      { code: "release-authorization", action: "Get explicit permission for each external action, including tag creation or push, Release, marketplace indexing and portal submission." },
+    ],
+  };
 }
-const { result: receipt } = await import("./verify.mjs");
-if (publish) {
-  const [, tag, evidencePath] = args;
-  const evidence = JSON.parse(readFileSync(evidencePath, "utf8"));
-  const revision = run("git", ["rev-parse", "HEAD"], true);
-  if (run("git", ["status", "--porcelain", "--untracked-files=normal"], true)) throw new Error("Release requires a clean reviewed checkout");
-  const projection = JSON.parse(readFileSync(path.join(receipt.plugin, "crewbee-projection.json"), "utf8"));
-  if (tag !== `harness-claude-code-v${projection.adapterVersion}`) throw new Error("Tag/version mismatch");
-  if (run("git", ["rev-list", "-n", "1", tag], true) !== revision) throw new Error("Pre-existing immutable tag must point to HEAD");
-  const required = ["nativePluginValidation", "parallelWorkers", "messageHandoff", "independentReview", "userIntervention", "readonlyDenied", "outOfTeamDenied", "failureCancelResume"];
-  if (!/^[a-f0-9]{40}$/.test(evidence.revision) || evidence.client !== "cli" || !/^2\.1\.\d+$/.test(evidence.version) || Number(evidence.version.split(".")[2]) < 319 || required.some(key => evidence[key] !== true) || !Array.isArray(evidence.references) || !evidence.references.length) throw new Error("Release needs reviewed real-host evidence; offline smoke is insufficient");
-  // Evidence may be committed after the tested revision; executable inputs must be identical.
-  run("git", ["merge-base", "--is-ancestor", evidence.revision, revision]);
-  run("git", ["diff", "--exit-code", evidence.revision, revision, "--", "src", "integrations/claude-code", "scripts/harnesses/claude-code", "tests/harnesses/claude-code", ".github/workflows/harness-claude-code-ci.yml", ".github/workflows/harness-claude-code-release.yml", "package.json", "package-lock.json", "tsconfig.json", "tsconfig.base.json"]);
-  run("gh", ["release", "create", tag, receipt.archive, `${receipt.archive}.sha256`, "--verify-tag", "--prerelease", "--title", `Claude Code ${projection.adapterVersion}`, "--notes-file", "docs/harnesses/claude-code/release-notes.md"]);
-} else console.log("Prepared only. No tag, push, registry or marketplace write performed.");
+
+function options(args) {
+  const result = {};
+  for (let i = 0; i < args.length; i++) {
+    const flag = args[i];
+    if (flag === "--require-ready" && !result.requireReady) result.requireReady = true;
+    else if ((flag === "--candidate" || flag === "--tag") && !result[flag] && args[i + 1] && !args[i + 1].startsWith("--")) {
+      result[flag] = args[++i];
+    } else throw new Error(instructions);
+  }
+  return result;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const flags = options(process.argv.slice(2));
+  // Use the normal verified build by default. Rechecking an existing candidate runs no model or guard.
+  const candidate = flags["--candidate"]
+    ? checkDistribution(path.resolve(flags["--candidate"]))
+    : (await import("./verify.mjs")).result.distribution;
+  const plan = releasePlan(candidate, flags["--tag"]);
+  if (process.env.GITHUB_OUTPUT && !flags["--candidate"]) {
+    const planFile = candidate.directory + ".plan.json";
+    writeFileSync(planFile, JSON.stringify(plan, null, 2) + "\n", { flag: "wx" });
+    appendFileSync(process.env.GITHUB_OUTPUT, "release_plan=" + path.relative(root, planFile).split(path.sep).join("/") + "\n");
+  }
+  console.log(JSON.stringify(plan, null, 2));
+  if (flags.requireReady && plan.status === "blocked") process.exitCode = 2;
+}

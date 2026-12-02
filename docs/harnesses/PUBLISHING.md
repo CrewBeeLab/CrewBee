@@ -1,5 +1,37 @@
 # Harness 插件构建、分发与官方目录调研
 
+## 工程实施与发布入口（2026-12-03）
+
+本轮将调研落到独立构建、归档校验、发布计划及候选 CI。脚本统一位于 [scripts/harnesses](../../scripts/harnesses/README.md)，工作流负责环境与薄调用。下表链接各自英文 PR 和维护者操作指南；精确提交、CI、合入与剩余阻塞以 [控制文档](CONTROL.md) 为准。下方 12 月 2 日的完整调研保留为历史依据。
+
+| Harness / 实施 PR | 本轮交付 | 发布路径与仍需处理的条件 |
+| --- | --- | --- |
+| OpenCode [#55](https://github.com/CrewBeeLab/CrewBee/pull/55) | 独立 staging、根包白名单、同归档宿主与 registry 摘要校验、生态投稿草稿 | [指南](opencode/release.md)：npm `crewbee`；当前 0.2.0 已占用，维护者确定新版本和 npm 权限后才发布；官方生态索引另交文档 PR |
+| DeepSeek Harness [#49](https://github.com/CrewBeeLab/CrewBee/pull/49) | repository 元数据、归档与源提交绑定、预览计划、Discover 草稿 | [指南](deepseek-harness/release.md)：独立 npm `preview`，首发权限和 registry 按名安装后续；未查明官方目录投稿 API |
+| Gemini CLI [#46](https://github.com/CrewBeeLab/CrewBee/pull/46) | 工作流内归档校验迁入脚本、成品仓库布局、Gallery 资料 | [指南](gemini-cli/release.md)：确定独立公开仓库，添加 topic，固定 Release 后验远程安装；Gallery 自动抓取仍需观察 |
+| Kimi Code [#51](https://github.com/CrewBeeLab/CrewBee/pull/51) | 示例 ZIP 补 MIT 与展示元数据，许可与通用自定义导出分离，Python 发布预检 | [指南](kimi-code/release.md)：先独立预览 ZIP；模型权限、真实安装和 Work 送审能否进入 Code 目录仍待确认 |
+| Claude Code [#52](https://github.com/CrewBeeLab/CrewBee/pull/52) | 原生插件目录、自建 marketplace、送审资料；发布沿用已审候选 ZIP | [指南](claude-code/release.md)：公开成品来源、原生安装/Hook、发布者与数据说明、门户账户及审核 |
+| Cursor [#53](https://github.com/CrewBeeLab/CrewBee/pull/53) | 桌面插件成品与表单资料分开，归档/源码摘要校验，独立预览发布门禁 | [指南](cursor/release.md)：公开目录、Logo、发布者资料和应用内验证；新版 Grok TUI 另验 |
+| GitHub Copilot [#47](https://github.com/CrewBeeLab/CrewBee/pull/47) | 固定源码插件与 marketplace 归档、Awesome Copilot 送审草稿 | [指南](copilot-cli/release.md)：公开成品目录及不可变 SHA、Vally 与原生安装/卸载，再提交官方社区目录 |
+| CodeBuddy Code [#54](https://github.com/CrewBeeLab/CrewBee/pull/54) | Owner 成品、自建市场、可审阅 CNB 条目/补丁、发布前同归档复验 | [指南](codebuddy-code/release.md)：确定公开分发目录、原生 Leader/Hook 闭环、发布身份和 CNB 投稿权限 |
+| WorkBuddy [#50](https://github.com/CrewBeeLab/CrewBee/pull/50) | 项目/专家团归档、版本与许可检查、结构化发布计划 | [指南](workbuddy/release.md)：项目 ZIP 可先预览；专家团仍受 `setting.json` / `settings.json` 官方契约冲突、作者/头像和桌面验收限制；不替自定义资产声明许可 |
+| Antigravity [#48](https://github.com/CrewBeeLab/CrewBee/pull/48) | author/图标候选、归档复验、合作伙伴材料；私密联系人不进入 CI artifact | [指南](antigravity/release.md)：真实主体/联系人、公开来源、固定宿主工具调用与合作伙伴审核 |
+| Qwen Code [#45](https://github.com/CrewBeeLab/CrewBee/pull/45) | 版本化原生扩展归档、固定 HTTPS 地址计划、Discover 草稿 | [指南](qwen-code/release.md)：授权 Release 后检验直接 URL 安装；不依赖多附件自动选择，不假设有公开商店投稿 |
+| TRAE [#44](https://github.com/CrewBeeLab/CrewBee/pull/44) | 版本化 Subagent 导出包、归档边界检查、GitHub 预览计划 | [指南](trae/release.md)：先发布离线导出预览；原生执行与当前载体的公开投稿契约未确认 |
+| Codex [#14](https://github.com/CrewBeeLab/CrewBee/pull/14) | 仅静态发布方案：项目角色与独立可用 Skill ZIP 分开 | 本机构建、打包、接入与验收继续暂停；没有启用新的 CI 或商城提交 |
+
+统一发布顺序：从精确提交生成候选并通过 CI → 审阅归档摘要、许可和来源 → 补齐该渠道的原生证据、发布身份与权限 → 维护者批准外部动作 → 发布已审阅的相同字节 → 回读 registry/Release 并验证安装 → 再观察目录收录。平台目录审核和账号授权不能由本地计划中的布尔值代替。
+
+本轮未执行 npm publish、推发布标签、创建 Release、设置远端仓库/topic 或提交商城表单/上游 PR。普通 `v*` 仍只供 OpenCode 根发布链使用；Gemini 的 `v*` 计划仅允许独立分发仓库。候选 Actions artifact 有保留期限，不能冒充永久下载入口。
+
+### 维护者最小操作
+
+1. 选择第一批对外预览渠道及版本。OpenCode 需新的未占用版本；其他宿主使用自己的预览版本。构建、摘要和资料准备不需要先登录商城。
+2. 确定 Git 成品的公开存放位置。Gemini 需要独立扩展仓库；Claude、Cursor、Copilot、CodeBuddy 的成品目录必须在平台实际可读取的位置，并给出固定提交。不能把只有 TypeScript 源码的适配器目录当成可安装插件。
+3. 对 npm 渠道确认 `crewbee` 和 `crewbee-deepseek-harness` 的发布权限；如使用 Trusted Publishing，在 npm 配置准确的仓库、workflow、环境与允许动作，使用满足官方要求的 Node/npm 版本。不要把 token 写进仓库或送审材料。[npm 官方说明](https://docs.npmjs.com/trusted-publishers/)
+4. 对人工送审渠道补真实主体、联系人、图标/支持入口和条款确认。Claude/Antigravity 等私密资料留在本地或官方门户，不进入公共 CI artifact。Cursor 应用内测试、Kimi 模型权限、WorkBuddy 官方契约等缺口按分项指南处理；没有这些证据时不得勾选已验证。
+5. 审阅候选提交与摘要后，再批准对应发布/送审动作。发布后核对远端字节和原生安装，再记录官方目录的实际收录结果。GitHub 预览分发和商城审核可以分阶段推进。
+
 核查日期：2026-12-02（Asia/Shanghai）。13 个负责 session 分别核对官方文档、源码和现有产物；主线程复核分发类型、OpenCode 依赖图与根 npm 包清单。这里的“有提交渠道”不等于 CrewBee 已获审核或完成原生验收。本轮不登录、不操作桌面、不调用模型、不实际发布。分支与合并最新状态见 [控制文档](CONTROL.md)。
 
 ## 建议与渠道总览

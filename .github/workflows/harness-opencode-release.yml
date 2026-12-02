@@ -14,27 +14,29 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node scripts/harnesses/opencode/verify.mjs
-      - run: node scripts/harnesses/opencode/host-smoke.mjs 1.18.29
-      - run: node scripts/harnesses/opencode/host-smoke.mjs 2.2.0
-      - run: node scripts/harnesses/opencode/host-smoke.mjs 2.4.2
+      - run: npm run pack:release
+      - run: node scripts/harnesses/opencode/release-hosts.mjs
+      - name: Prepare release review
+        if: always()
+        run: node scripts/harnesses/opencode/release-plan.mjs --check-registry --require-hosts
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: opencode-release-candidate
           include-hidden-files: true
           if-no-files-found: error
-          path: integrations/opencode/.artifacts/verify-*/*.tgz
+          path: |
+            .artifacts/release/crewbee-*.tgz
+            integrations/opencode/.artifacts/release-materials-*/SHA256SUMS
+            integrations/opencode/.artifacts/release-materials-*/package-files.json
+            integrations/opencode/.artifacts/release-materials-*/release-plan.json
+            integrations/opencode/.artifacts/release-materials-*/release-notes.md
+            integrations/opencode/.artifacts/release-materials-*/ecosystem-entry.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: opencode-release-evidence
           include-hidden-files: true
-          path: |
-            integrations/opencode/.artifacts/**/summary.json
-            integrations/opencode/.artifacts/**/failure.json
-            integrations/opencode/.artifacts/**/stdout.log
-            integrations/opencode/.artifacts/**/stderr.log
-            integrations/opencode/.artifacts/**/tests.log
+          path: integrations/opencode/.artifacts/release-materials-*/release-plan.json
       # Publishing remains in CrewBee's existing reviewed release-ci/tag/publish
       # chain. This workflow never bumps a version, tags, commits or publishes.

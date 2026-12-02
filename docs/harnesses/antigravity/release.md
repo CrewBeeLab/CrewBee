@@ -34,3 +34,7 @@ node scripts/harnesses/antigravity/host-check.mjs <插件目录> --required
 本轮包按当前 `main` 组合树重新生成，继续使用单独的 `.tgz` 和相邻 SHA-256。专属 `harness-antigravity-ci` 在目标为 `dev` 或 `main` 的相关 PR 上运行类型检查、投影和归档回归。通过后生成样例归档，在 Actions 运行页提供 `antigravity-cli-preview`，内含归档和已核对的 SHA-256 文件。CI 不下载宿主或调用模型；CLI 1.5.20 的严格校验与隔离发现有独立的本轮原生证据。
 
 [用户交付指南](../../../integrations/antigravity/README.md) 提供可执行安装与卸载命令、定制保护和反馈路径。本轮使用隔离文件放置验证原生发现。安装、卸载和同名替换是官方路径及待验证项，实际 App 或 Team 会话也留待后续。候选仍通过草稿 PR 审阅，正式发布留待后续授权。 [原生证据](evidence/native-preview-2026-12-02.json)
+
+## 2026-12-03 独立发布准备
+
+构建归档、固定标签约束、元数据阻塞清单和人工提审材料已独立实现。详见 [发布准备手册](publishing.md)。历史 CI 与原生证据仅适用于所记录的构建及宿主版本。

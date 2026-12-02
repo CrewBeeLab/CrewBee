@@ -1,11 +1,40 @@
 # CrewBee 多 Harness 适配控制与跟进
 
-> 更新日期：2026-12-02（Asia/Shanghai）。本页记录适配进度、证据和下一步。
+> 更新日期：2026-12-03（Asia/Shanghai）。本页记录适配进度、证据和下一步。
 > 汇总依据：13 个负责 session 的分项文档、线程进展快照及当前文件清单。宿主测试结果为负责人记录；主 session 本轮亲自执行的公共测试在第 0 节单列。
 > 原生能力的依据是分项调研中的官方文档/固定源码；实现、GUI、真实运行与发布证据分别记录。本次已纳入最新 UI 补充，变化与剩余验证项见第 7 节。
 > 任务原则见 [协作约定](README.md)；负责人 session ID 与项目归属见 [sessions.json](sessions.json)。本文为手工维护快照，不是自动监控页面。
 
-## 0. 最新验证结果与执行收敛（2026-12-02）
+## 0. 最新验证结果与执行收敛（2026-12-03）
+
+### 官方渠道发布准备实施（2026-12-03）
+
+以 `main/dev@4a0423a` 为基线，13 个负责 session 已完成分项实施或暂停范围内的静态方案。12 个未暂停宿主通过独立 `release-readiness/<slug>` 分支提交英文 PR；Codex 仅静态方案审阅，既有本机暂停保持。
+
+12 个 PR（#44–#55）已分别以 merge commit 合入 dev，代码集成提交为 `e7b8f63`。每项均有独立静态审查和精确候选 CI 记录；OpenCode 三个固定宿主与 Windows 已通过，macOS 打包尚在排队。最终集成 CI 与 main 晋级待收尾，本段不把排队项记为完成。根版本未提升、没有发布。
+
+构建、归档验证和发布 preflight/plan 已集中到工程 [scripts/harnesses](../../scripts/harnesses/README.md)，平台渠道、可复现入口及最小发布步骤见 [发布工程总览](PUBLISHING.md#工程实施与发布入口2026-12-03)。Gemini/Kimi 的内嵌归档逻辑已迁入脚本；Kimi/WorkBuddy 的仓库示例包补许可，自定义 Team 不自动继承仓库 MIT；Claude 发布阶段改为消费已审核的相同 ZIP；Cursor/CodeBuddy 补下载后独立摘要复核。OpenCode 的根打包白名单和独立 staging 排除其他宿主输出，根版本仍是 0.2.0。
+
+| Harness / PR | 本轮精确候选与验证 | 当前交付边界 |
+| --- | --- | --- |
+| OpenCode [#55](https://github.com/CrewBeeLab/CrewBee/pull/55) | `cf2076e`；[候选 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924891568) 的 1.18.29/2.2.0/2.4.2 与 Windows 打包通过，macOS 排队；正式包 503 文件，根 npm dry-run 516 项，均无其他 adapter；独立依赖审查无缺项 | 三个固定宿主候选可复核；0.2.0 已占用，新发布版本未选 |
+| DeepSeek [#49](https://github.com/CrewBeeLab/CrewBee/pull/49) | `61d4bfe`；[Linux CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924409736) 20/20；最终归档 23 文件；官方 CLI 安装四 preset、卸载冷启动移除，0 模型流 | 独立 npm / Discover 材料就绪；需 main 来源正式候选、包权限及 registry 安装 |
+| Gemini [#46](https://github.com/CrewBeeLab/CrewBee/pull/46) | `8976d0e`；[三平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924086949) 通过，下载复核 14 条目、13 内容文件摘要一致 | 独立分发仓库、topic、Release 与远程安装/收录待执行 |
+| Kimi [#51](https://github.com/CrewBeeLab/CrewBee/pull/51) | `0248be3`；[双平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924171908) 通过；37 项本地测试；五文件下载候选内 ZIP 摘要一致 | `preview.2` 可交付；模型权限与 Code 目录收录范围仍未解决 |
+| Claude [#52](https://github.com/CrewBeeLab/CrewBee/pull/52) | `5d357ee`；[双平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924346759) 通过，下载复核 18 文件与源码记录；本地 22 通过、1 权限跳过 | `preview.2` 插件/marketplace 与 Directory 材料；原生验收、发布身份和门户审核待办 |
+| Cursor [#53](https://github.com/CrewBeeLab/CrewBee/pull/53) | `44d9b09`；[双平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924346613) 通过；官方固定 manifest schema、5 项定向测试；下载源码/摘要一致 | `preview.2` 桌面包 13 文件与四份材料；公开来源、Logo、身份/条款、应用内验证待办 |
+| Copilot [#47](https://github.com/CrewBeeLab/CrewBee/pull/47) | `c82c169`；[双平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924158358) 各 10 项；两个七文件候选下载复核一致 | `preview.3` 及 Awesome Copilot 草稿；公开成品 SHA、Vally 与原生安装/卸载待办 |
+| CodeBuddy [#54](https://github.com/CrewBeeLab/CrewBee/pull/54) | `9729729`；[四组合 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924583482) 通过；本地 19 项；CNB 补丁只加一项；CLI 2.187.0 隔离安装 `.5`，11 文件与候选一致 | 自建市场及 CNB 材料就绪；升级/卸载、Leader 协作、发布授权与上游审核待办 |
+| WorkBuddy [#50](https://github.com/CrewBeeLab/CrewBee/pull/50) | `ca1429f`；已修复自定义资产强制 MIT，独立复审解除该阻塞；最新 [双平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46925749809) 通过 | 项目 ZIP 及专家团材料；官方文件名契约冲突和桌面验收继续阻塞专家团送审 |
+| Antigravity [#48](https://github.com/CrewBeeLab/CrewBee/pull/48) | `987b6d0`；[精确提交 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924263004) 通过；本地 23 项；公开上传仅两文件，联系人材料留本地 | 方形图标/author 与合作伙伴资料；真实组织联系人、工具调用及人工审核待办 |
+| Qwen [#45](https://github.com/CrewBeeLab/CrewBee/pull/45) | `b85043c`；[双平台 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924073273) 与 11 项 PR 检查通过；下载核对源码 SHA、归档摘要、固定 HTTPS 地址一致 | 可交付独立原生扩展候选；授权 Release 后验证远程安装 |
+| TRAE [#44](https://github.com/CrewBeeLab/CrewBee/pull/44) | `592dbdc`；[Ubuntu/Windows × Node 20/22 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46924102295) 4/4，四份候选上传 | 可交付 Subagent 离线导出预览；不宣称官方商城已接纳该载体 |
+
+GitHub 的 PR 自动触发存在延迟，本轮先手动触发了精确分支的只读专项 CI。随后到达的过时 head、已通过专项且已合入的重复 PR 检查及中间 dev push 检查部分主动取消，以最终集成检查和上述精确候选证据为准；取消不记录为通过或产品失败。没有重复模型验收。
+
+Codex #14 保持草稿。负责 session 仅更新本地静态方案：未来项目角色包与可独立运行的 Team 准备度检查 Skill ZIP 分开。未运行 Codex 构建、打包、安装、测试或新的 CI。
+
+本轮不实际发布、不登录、不处理密钥、不操作桌面、不新增模型验收。材料/账号/官方审核缺口必须作为阻塞保留，已有产物与测试证据不自动升级为原生或商城验收通过。
 
 ### main 晋级复核与发布渠道调研（2026-12-02）
 

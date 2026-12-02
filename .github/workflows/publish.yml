@@ -32,41 +32,7 @@ jobs:
 
       - name: Validate release tag
         id: release
-        run: |
-          set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
-          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?)$ ]]; then
-            echo "::error::Release tags must use vX.Y.Z or vX.Y.Z-prerelease format."
-            exit 1
-          fi
-
-          VERSION="${BASH_REMATCH[1]}"
-          PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          LOCK_VERSION=$(node -p "require('./package-lock.json').version")
-          LOCK_ROOT_VERSION=$(node -p "require('./package-lock.json').packages[''].version")
-
-          if [ "$VERSION" != "$PACKAGE_VERSION" ] || [ "$VERSION" != "$LOCK_VERSION" ] || [ "$VERSION" != "$LOCK_ROOT_VERSION" ]; then
-            echo "::error::Tag version, package.json, and package-lock.json must all match."
-            exit 1
-          fi
-
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/crewbee/${VERSION}")
-          ALREADY_PUBLISHED="false"
-          if [ "$STATUS" = "200" ]; then
-            ALREADY_PUBLISHED="true"
-          fi
-
-          DIST_TAG="next"
-          STABLE="true"
-          if [[ "$VERSION" == *"-"* ]]; then
-            DIST_TAG=$(printf '%s' "$VERSION" | cut -d'-' -f2 | cut -d'.' -f1)
-            STABLE="false"
-          fi
-
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
-          echo "stable=$STABLE" >> "$GITHUB_OUTPUT"
-          echo "already_published=$ALREADY_PUBLISHED" >> "$GITHUB_OUTPUT"
+        run: node scripts/harnesses/opencode/release-plan.mjs action-tag
 
       - name: Type check
         run: npm run typecheck
@@ -93,26 +59,17 @@ jobs:
         run: npm run doctor
 
       - name: Pack release tarball
+        run: npm run pack:release
+
+      - name: Load the exact release tarball in pinned OpenCode hosts
+        run: node scripts/harnesses/opencode/release-hosts.mjs
+
+      - name: Verify tag, source, host receipts and candidate digest
         id: pack
-        run: |
-          set -euo pipefail
-          npm run pack:release
-          TARBALL=$(find .artifacts/release -name 'crewbee-*.tgz' -print -quit)
-          if [ -z "$TARBALL" ]; then
-            echo "::error::release tarball was not generated."
-            exit 1
-          fi
-          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+        run: node scripts/harnesses/opencode/release-plan.mjs action-candidate
 
       - name: Smoke test packed package
         run: node ./scripts/smoke-packed-package.mjs "${{ steps.pack.outputs.tarball }}"
-
-      - name: Smoke test real OpenCode loading path from local tarball
-        run: |
-          set -euo pipefail
-          npm run install:local:user
-          opencode models --print-logs --log-level DEBUG
-          opencode agent list --print-logs --log-level DEBUG
 
       - name: Publish npm package to staging dist-tag
         if: steps.release.outputs.already_published != 'true'
@@ -121,31 +78,10 @@ jobs:
           NPM_CONFIG_PROVENANCE: true
           DIST_TAG: ${{ steps.release.outputs.dist_tag }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
-        run: npm publish "$TARBALL" --access public --provenance --tag "$DIST_TAG"
+        run: npm publish "$TARBALL" --ignore-scripts --access public --provenance --tag "$DIST_TAG"
 
-      - name: Smoke test package fetched from npm registry
-        env:
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          mkdir -p .artifacts/registry-smoke
-          for attempt in {1..12}; do
-            CACHE_DIR=".artifacts/npm-registry-cache-${attempt}"
-            if npm pack "crewbee@${VERSION}" --pack-destination .artifacts/registry-smoke --prefer-online --cache "$CACHE_DIR"; then
-              break
-            fi
-            if [ "$attempt" = "12" ]; then
-              echo "::error::crewbee@${VERSION} was not visible in the npm registry after retries."
-              exit 1
-            fi
-            sleep 10
-          done
-          TARBALL=$(find .artifacts/registry-smoke -name 'crewbee-*.tgz' -print -quit)
-          if [ -z "$TARBALL" ]; then
-            echo "::error::registry smoke tarball was not generated."
-            exit 1
-          fi
-          node ./scripts/smoke-packed-package.mjs "$TARBALL"
+      - name: Verify npm serves the same tested archive before promotion
+        run: node scripts/harnesses/opencode/release-plan.mjs action-registry
 
       - name: Promote stable release to latest
         if: steps.release.outputs.stable == 'true'
