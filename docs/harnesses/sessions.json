@@ -53,6 +53,11 @@
           "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/14",
           "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "status": "static-design-only-local-work-paused",
+        "published": false
       }
     },
     {
@@ -128,6 +133,26 @@
           },
           "ciHead": "f08a199f2b1e870547834d1ddd3a88b10415a0c1"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/claude-code",
+        "head": "5d357eec9c7d7c606a954c7e9b2b502311844b6d",
+        "pullRequest": {
+          "number": 52,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/52",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "5773ec8f9773fb71b3cb684d48babe63104e51c3"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924346759",
+          "head": "5d357eec9c7d7c606a954c7e9b2b502311844b6d",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/claude-code",
+        "releaseGuide": "docs/harnesses/claude-code/release.md",
+        "published": false
       }
     },
     {
@@ -200,6 +225,26 @@
           },
           "ciHead": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/workbuddy",
+        "head": "ca1429f315aa5d38fee3bb65707ea4e10cf0d051",
+        "pullRequest": {
+          "number": 50,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/50",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "e7b8f63cd97cede8081afa9a1dd024e5973483db"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46925749809",
+          "head": "ca1429f315aa5d38fee3bb65707ea4e10cf0d051",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/workbuddy",
+        "releaseGuide": "docs/harnesses/workbuddy/release.md",
+        "published": false
       }
     },
     {
@@ -393,6 +438,26 @@
           },
           "ciHead": "42f13c4735dd11bac81b17b298b85fe5810250b7"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/deepseek-harness",
+        "head": "61d4bfe65c4843e3a557dd4d982897173790eedf",
+        "pullRequest": {
+          "number": 49,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/49",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "aaee70d03305a9a2b5a741491fc85d3744cf6871"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924409736",
+          "head": "61d4bfe65c4843e3a557dd4d982897173790eedf",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/deepseek-harness",
+        "releaseGuide": "docs/harnesses/deepseek-harness/release.md",
+        "published": false
       }
     },
     {
@@ -492,6 +557,26 @@
           },
           "ciHead": "78957496531a387b7cd487dc00df5504a4698d36"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/kimi-code",
+        "head": "0248be39674da2290ecb1b85174d68ebb41a530b",
+        "pullRequest": {
+          "number": 51,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/51",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "aa10d103d97257785022b38f662489fdb4cd7f09"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924171908",
+          "head": "0248be39674da2290ecb1b85174d68ebb41a530b",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/kimi-code",
+        "releaseGuide": "docs/harnesses/kimi-code/release.md",
+        "published": false
       }
     },
     {
@@ -567,6 +652,26 @@
           },
           "ciHead": "619f9c1bfb279158d00ec359f26ea72899dc6128"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/qwen-code",
+        "head": "b85043c6f98c4db5c25012fb8873215fffbb6c40",
+        "pullRequest": {
+          "number": 45,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/45",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "acf6138b66e82f23036b7a1aaf6da8a34755cc5f"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924073273",
+          "head": "b85043c6f98c4db5c25012fb8873215fffbb6c40",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/qwen-code",
+        "releaseGuide": "docs/harnesses/qwen-code/release.md",
+        "published": false
       }
     },
     {
@@ -642,6 +747,26 @@
           },
           "ciHead": "4e672cc382fc6cbcde25d872175888080f215aa2"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/codebuddy-code",
+        "head": "97297297d72274316e25f5ad9a5e1cc2d1c76ae5",
+        "pullRequest": {
+          "number": 54,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/54",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "6a21aa012dbd420bc9d4bf213bfa06fd654a8802"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924583482",
+          "head": "97297297d72274316e25f5ad9a5e1cc2d1c76ae5",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/codebuddy-code",
+        "releaseGuide": "docs/harnesses/codebuddy-code/release.md",
+        "published": false
       }
     },
     {
@@ -716,6 +841,26 @@
           },
           "ciHead": "4ec362fe10c5b3aefcea5127c360039b9518c151"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/cursor",
+        "head": "44d9b09b2158e5b3ef8bc106a496e86908176881",
+        "pullRequest": {
+          "number": 53,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/53",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "2e39e9687bab954446f3de14125e47906ccf38a5"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924346613",
+          "head": "44d9b09b2158e5b3ef8bc106a496e86908176881",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/cursor",
+        "releaseGuide": "docs/harnesses/cursor/release.md",
+        "published": false
       }
     },
     {
@@ -789,6 +934,26 @@
           },
           "ciHead": "9add95938d551c330571ce8a8b842dc1f97fbe2d"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/gemini-cli",
+        "head": "8976d0e30f65bfa5568673191de38cc4c4455001",
+        "pullRequest": {
+          "number": 46,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/46",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "5b24199be45b21779e5fc11025c1e1f283c233c3"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924086949",
+          "head": "8976d0e30f65bfa5568673191de38cc4c4455001",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/gemini-cli",
+        "releaseGuide": "docs/harnesses/gemini-cli/release.md",
+        "published": false
       }
     },
     {
@@ -860,6 +1025,26 @@
           },
           "ciHead": "9ee7ae68faddc068a2330230aaf014cf3f3ea315"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/copilot-cli",
+        "head": "c82c16977bd701c99b5d9d4731e15367e8fd4ac0",
+        "pullRequest": {
+          "number": 47,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/47",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "54da5fc3bc64d6f652e055576ab6ddf540121d22"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924158358",
+          "head": "c82c16977bd701c99b5d9d4731e15367e8fd4ac0",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/copilot-cli",
+        "releaseGuide": "docs/harnesses/copilot-cli/release.md",
+        "published": false
       }
     },
     {
@@ -937,6 +1122,26 @@
           },
           "ciHead": "e41551b52b3425dcd8433344fc81f50861088da9"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/trae",
+        "head": "592dbdc8be50c0b79a7d9fbeb848d241d7b06744",
+        "pullRequest": {
+          "number": 44,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/44",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "c162352b4bd70ed28ad05770028742ad4fc63417"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924102295",
+          "head": "592dbdc8be50c0b79a7d9fbeb848d241d7b06744",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/trae",
+        "releaseGuide": "docs/harnesses/trae/release.md",
+        "published": false
       }
     },
     {
@@ -1012,6 +1217,26 @@
             "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791349"
           }
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/opencode",
+        "head": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
+        "pullRequest": {
+          "number": 55,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/55",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "9f05c80fdbb4454c5e0b0936c8b1e9d8d428ea64"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924891568",
+          "head": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
+          "status": "four-passed-macos-pending"
+        },
+        "scriptDirectory": "scripts/harnesses/opencode",
+        "releaseGuide": "docs/harnesses/opencode/release.md",
+        "published": false
       }
     },
     {
@@ -1083,6 +1308,26 @@
           },
           "ciHead": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1"
         }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/antigravity",
+        "head": "987b6d0fa222fc57bdfa1bfe242e6f0b05d0732a",
+        "pullRequest": {
+          "number": 48,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/48",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "44ffbac89f40e3a03a8b0814f0482b0084b50b16"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924263004",
+          "head": "987b6d0fa222fc57bdfa1bfe242e6f0b05d0732a",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/antigravity",
+        "releaseGuide": "docs/harnesses/antigravity/release.md",
+        "published": false
       }
     }
   ],
@@ -1225,5 +1470,16 @@
     "publicationResearch": "PUBLISHING.md",
     "publication": "not-published",
     "codexLocalAcceptance": "paused"
+  },
+  "releaseReadiness": {
+    "updatedAt": "2026-12-03",
+    "baseline": "4a0423ac3be8ae8baf81de591332759f6479b46d",
+    "stage": "dev-integrated-main-validation-pending",
+    "codeIntegrationCommit": "e7b8f63cd97cede8081afa9a1dd024e5973483db",
+    "scriptIndex": "scripts/harnesses/README.md",
+    "publishingGuide": "docs/harnesses/PUBLISHING.md",
+    "publicationPerformed": false,
+    "codexLocalPause": true,
+    "validationNote": "Exact-head harness CI and static review are recorded separately from native acceptance. OpenCode macOS packaging remains queued; final integrated CI is pending. Superseded intermediate runs were cancelled, not marked passed."
   }
 }
