@@ -7,6 +7,14 @@
 
 ## 0. 最新验证结果与执行收敛（2026-12-02）
 
+### 官方渠道发布准备实施（2026-12-03）
+
+以 `main/dev@4a0423a` 为基线，已向 13 个负责 session 分派工程实施。12 个未暂停宿主从 main 建立独立 `release-readiness/<slug>` 分支，通过英文 PR 回到 dev；Codex 仅静态方案审阅，既有本机暂停保持。
+
+目标是将构建、归档验证和发布 preflight/plan 集中到工程 `scripts/harnesses/<slug>/`，完善 CI、候选产物和官方渠道材料。Gemini/Kimi 移出工作流内嵌归档逻辑；Kimi 补 ZIP 许可文本；OpenCode 收敛根 npm 包边界；有公开入口的平台准备 marketplace/目录与送审材料；契约未公开的平台保留可验证的 GitHub 预览路线。各分项结果和 PR 在完成后补入本节。
+
+本轮不实际发布、不登录、不处理密钥、不操作桌面、不新增模型验收。材料/账号/官方审核缺口必须作为阻塞保留，已有产物与测试证据不自动升级为原生或商城验收通过。
+
 ### main 晋级复核与发布渠道调研（2026-12-02）
 
 按用户最新条件授权，[晋级 PR #43](https://github.com/CrewBeeLab/CrewBee/pull/43) 已以 merge commit `1cefeff` 将 dev 的 11 个预览适配及后续修复合入 main。原 main 基线为 `6b748d7`。13 个 PR 测试工作流共 35 项检查通过，2 项发布条件检查跳过；另一个相同提交的 dev push 通用运行主动取消了尚未完成的重复检查，未替代或跳过 PR 检查。只读独立审查确认：OpenCode 生产及共享源码、模板、根 CLI、依赖 lockfile 与构建配置无差异；package.json 仅测试入口变化。真实依赖图中插件 92 个、根 CLI 74 个源码输入在两分支间全部一致，两图均不加载其他 harness。[PR 通用 CI](https://github.com/CrewBeeLab/CrewBee/actions/runs/46906025865) · [OpenCode 1.18.29/2.2.0/2.4.2 矩阵](https://github.com/CrewBeeLab/CrewBee/actions/runs/46906025499)
