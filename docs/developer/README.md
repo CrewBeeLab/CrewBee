@@ -7,6 +7,7 @@ These guides are for contributors and maintainers working on the CrewBee reposit
 ## Guides
 
 - [Development Conventions](./contributing.en.md)
+- [OpenCode Runtime Projection, Hooks & Scripts](./opencode-runtime-and-scripts.md)
 - [OpenCode Runtime Simulator](./opencode-runtime-simulator.md)
 - [Release And CI/CD Guide](./release.md)
 

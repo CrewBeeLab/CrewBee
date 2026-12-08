@@ -1,7 +1,20 @@
 {
   "name": "crewbee",
   "version": "0.2.0",
-  "description": "A Team-first Agent System",
+  "description": "Agent Team asset layer for OpenCode — turn prompts, agents, rules, review flows, and completion criteria into reusable multi-agent coding Teams.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "agent-teams",
+    "ai-agents",
+    "ai-coding",
+    "coding-agents",
+    "multi-agent",
+    "code-review",
+    "agent-workflow",
+    "developer-tools",
+    "agentic-ai"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -10,7 +23,7 @@
   "bugs": {
     "url": "https://github.com/CrewBeeLab/CrewBee/issues"
   },
-  "homepage": "https://github.com/CrewBeeLab/CrewBee#readme",
+  "homepage": "https://www.crewbee.art",
   "main": "./dist/opencode-plugin.mjs",
   "types": "./dist/src/adapters/opencode/plugin.d.ts",
   "bin": {
