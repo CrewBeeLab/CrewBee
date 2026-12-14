@@ -1,15 +1,17 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Plugin } from "@opencode/plugin";
 
-import { validateTeamLibrary } from "../../../agent-teams";
+import { resolveCrewBeeConfigPath, validateTeamLibrary } from "../../../agent-teams";
 import type { TeamValidationIssue } from "../../../agent-teams";
 import type { TeamLibrary } from "../../../core";
 import { resolveOpenCodeConfigRoot } from "../../../install";
-import { createSessionRuntimeBinding, type SessionRuntimeBinding } from "../../../runtime";
+import type { SessionRuntimeBinding } from "../../../runtime";
 import { startBackgroundReleaseRefresh } from "../../../update/refresh";
 
 import { createOpenCodeBootstrap, type OpenCodeBootstrapOutput } from "../bootstrap";
 import { buildCompactionContext } from "../delegation/continuity";
-import { createCheckpoint } from "../delegation/prompt";
+import { createChatMessageHook } from "../chat-message-hook";
 import { DelegateStateStore } from "../delegation/store";
 import {
   extractAssistantText,
@@ -18,7 +20,6 @@ import { DEFAULT_OPENCODE_EXECUTION_MODE } from "../defaults";
 import {
   createProjectedAgentAliasIndex,
   resolveProjectedAgentAlias,
-  resolveProjectedAgentSelection,
   type OpenCodeAgentAliasEntry,
 } from "../projection";
 import { createSystemTransformHook } from "../system-transform-hook";
@@ -125,10 +126,13 @@ async function finalizeBackgroundTask(
  */
 export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
   const directory = ctx.location.directory;
-
+  // V2's launch directory can be below the worktree. Preserve an explicit local override.
+  const projectWorktree = existsSync(resolveCrewBeeConfigPath(path.join(directory, ".crewbee")))
+    ? directory
+    : ctx.location.project?.directory ?? directory;
   const { library: teamLibrary, configUpdate: crewbeeConfigUpdate } = initializeOpenCodeTeamLibrary({
     globalConfigRoot: resolveOpenCodeConfigRoot(),
-    projectWorktree: directory,
+    projectWorktree,
   });
   if (crewbeeConfigUpdate.changed) {
     await logCrewBeeV2("CrewBee auto-repaired Team config", {
@@ -147,7 +151,9 @@ export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
 
   const managedAgentKeys = new Set<string>();
   const bindings = new Map<string, SessionRuntimeBinding>();
+  const selections = new Map<string, string>();
   const store = new DelegateStateStore(directory);
+  const selectAgent = createChatMessageHook({ bindings, selections, store, getBoot: () => boot });
   const abortController = new AbortController();
   const client = createV2SessionClient(ctx);
 
@@ -225,37 +231,22 @@ export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
 
   await ctx.session.hook("prompt", async (event) => {
     const session = await ctx.session.get({ sessionID: event.sessionID }).catch(() => undefined);
-    const selectedAgent = typeof session?.agent === "string" ? session.agent : boot.configPatch.defaultAgent;
-    if (!selectedAgent) {
-      return;
-    }
-
-    const agent = resolveProjectedAgentSelection(boot.projectedAgents, { configKey: selectedAgent });
-    if (!agent) {
-      return;
-    }
-
-    const binding = createSessionRuntimeBinding({
-      projection: boot.projection,
+    await selectAgent({
       sessionID: event.sessionID,
-      teamId: agent.teamId,
-      canonicalAgentId: agent.canonicalAgentId,
-      mode: DEFAULT_OPENCODE_EXECUTION_MODE,
-      source: typeof session?.agent === "string" ? "host-agent-selection" : "plugin-default",
+      agent: session?.agent,
+      model: session?.model ? { providerID: session.model.providerID, modelID: session.model.id } : undefined,
     });
-    bindings.set(event.sessionID, binding);
-
-    const model = session?.model;
-    store.setCheckpoint(
-      event.sessionID,
-      createCheckpoint(
-        agent,
-        model ? { providerID: model.providerID, modelID: model.id } : undefined,
-      ),
-    );
   });
 
   await ctx.session.hook("context", async (event) => {
+    // The request identifies the active agent even when the session snapshot lagged a switch.
+    if (event.agent !== bindings.get(event.sessionID)?.selectedAgentId) {
+      await selectAgent({
+        sessionID: event.sessionID,
+        agent: event.agent,
+        model: event.model ? { providerID: event.model.providerID, modelID: event.model.id } : undefined,
+      });
+    }
     const agent = boot.projectedAgents.find((candidate) => candidate.configKey === event.agent);
     const resolved = agent?.resolvedModel;
     if (resolved?.temperature !== undefined) {
@@ -274,6 +265,8 @@ export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
   });
 
   await ctx.session.hook("compaction", (event) => {
+    if (!store.getCheckpoint(event.sessionID)) return;
+    if (event.agent && event.agent !== bindings.get(event.sessionID)?.selectedAgentId) return;
     event.system.push({ type: "text", text: buildCompactionContext(store, event.sessionID) });
   });
 
@@ -385,6 +378,7 @@ export async function setupCrewBeeV2(ctx: Plugin.Context): Promise<() => void> {
         }
         store.clearSession(sessionID);
         bindings.delete(sessionID);
+        selections.delete(sessionID);
       }
     }
   })().catch((error) => {

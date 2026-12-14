@@ -230,5 +230,5 @@ function isCrewBeePluginReference(value: string): boolean {
   }
 
   const normalized = value.replace(/\\/g, "/").toLowerCase();
-  return normalized.includes("/node_modules/crewbee/") || normalized.endsWith("/entry/crewbee-opencode-entry.mjs");
+  return /\/node_modules\/crewbee(?:\/|$)/.test(normalized) || normalized.endsWith("/entry/crewbee-opencode-entry.mjs");
 }

@@ -19,11 +19,7 @@ cd /path/to/your/project
 opencode
 ```
 
-选择：
-
-```text
-coding-leader
-```
+直接向当前 Team Leader 描述任务。内置 Coding Team 使用 `coding-leader`。要核对自定义入口，在项目根目录运行 `npx crewbee@latest doctor`，查看 `Configured default agent`。
 
 CrewBee 会安装到 OpenCode 用户级 workspace，写入标准 plugin entry `"crewbee"`，运行 doctor 检查，并提示下一步。它不会安装到业务项目的 `node_modules`，也不会修改业务仓库文件。
 
@@ -59,7 +55,7 @@ npm install -g opencode-ai
 → 写入 OpenCode plugin entry: "crewbee"
 → 创建或修复 CrewBee 用户级 crewbee.json
 → 运行 crewbee doctor
-→ 提示如何启动 OpenCode 并选择 coding-leader
+→ 提示如何启动 OpenCode 并使用当前团队的默认 Agent
 ```
 
 默认路径：
@@ -91,7 +87,7 @@ npx crewbee@latest setup --with-opencode
 ```text
 1. 安装并配置 CrewBee
 2. 在项目中启动 opencode
-3. 选择 coding-leader，运行真实任务
+3. 向当前团队的默认 Agent 描述真实任务
 ```
 
 ## 官网安装 Tab
@@ -126,7 +122,7 @@ npx crewbee@latest doctor
 不要手动修改业务项目文件。
 CrewBee 应安装到 OpenCode 用户级 workspace。
 OpenCode plugin entry 应该是 "crewbee"。
-安装后告诉用户：在项目中运行 `opencode`，然后选择 `coding-leader`。
+安装后提示用户在项目中运行 `opencode`，直接描述任务。
 ```
 
 ## CLI 参考

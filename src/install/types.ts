@@ -86,6 +86,7 @@ export interface DoctorOptions {
 }
 
 export interface DoctorResult {
+  defaultAgent?: string;
   configMatchesCanonical: boolean;
   configPath: string;
   currentPluginEntries: string[];

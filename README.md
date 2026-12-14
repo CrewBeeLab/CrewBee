@@ -295,15 +295,13 @@ cd /path/to/project
 opencode
 ```
 
-Select `coding-leader` and run your first real task:
+Describe your task. New sessions use the project's Team Leader when configured. The built-in Coding Team starts with `coding-leader`.
 
 ```text
 Use CrewBee Coding Team to fix this issue with review-backed completion.
 ```
 
-The first recommended experience is to open a real project in OpenCode, select `coding-leader`, and run a coding task with review-backed completion.
-
-Verify anytime:
+Check the configured default agent from the project root.
 
 ```bash
 npx crewbee@latest doctor
@@ -316,8 +314,7 @@ For local development, use `npm run install:local:user`; keep that path out of f
 After installation:
 
 1. Open any project.
-2. Select a CrewBee-projected agent, such as `coding-leader`.
-3. Send your request normally.
+2. Send your request. You can switch agents during the session.
 
 ---
 

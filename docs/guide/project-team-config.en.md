@@ -370,6 +370,8 @@ Default Team candidate order:
 4. within the same priority, config declaration order
 5. stable id fallback when needed
 
+If your global configuration lists only custom Teams, CrewBee adds the built-in Coding Team after them as a fallback. An explicit `coding-team` entry follows its own priority and declaration order. To change an existing default, give your custom Team a lower priority number than `coding-team`.
+
 Default Agent selection:
 
 1. Prefer the Team formal leader.

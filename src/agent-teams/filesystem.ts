@@ -358,13 +358,24 @@ function createUpdatedCrewBeeConfigWithDefaultTeam(config: Record<string, unknow
   const teams = Array.isArray(rawTeams)
     ? rawTeams.map((entry) => (isRecord(entry) ? { ...entry } : entry))
     : [];
-  const hasCodingTeam = teams.some((entry) => isRecord(entry) && entry.id === BUILTIN_CODING_TEAM_ID);
+  const hasCodingTeam = teams.some((entry) => isRecord(entry) && getOptionalString(entry.id) === BUILTIN_CODING_TEAM_ID);
+
+  // A synthesized Team is a fallback. Ties follow declaration order, including after migration.
+  if (!hasCodingTeam) {
+    let priority = DEFAULT_EMBEDDED_TEAM_PRIORITY;
+    for (const entry of teams) {
+      if (isRecord(entry) && entry.enabled !== false && getOptionalString(entry.path)) {
+        priority = Math.max(priority, getOptionalPriority(entry.priority, DEFAULT_FILE_TEAM_PRIORITY));
+      }
+    }
+    teams.push({ ...createDefaultCodingTeamConfigEntry(), priority });
+  }
 
   return {
     changed: !hasCodingTeam,
     next: {
       ...config,
-      teams: hasCodingTeam ? teams : [createDefaultCodingTeamConfigEntry(), ...teams],
+      teams,
     },
   };
 }
@@ -402,7 +413,7 @@ function migrateCrewBeeConfig(existing: Record<string, unknown>): {
 
   // Deep-merge each team entry: for teams that match by id, merge missing fields
   // from the corresponding default team entry.
-  const existingTeams = Array.isArray(migrated.teams) ? migrated.teams : [];
+  const existingTeams = createUpdatedCrewBeeConfigWithDefaultTeam(migrated).next.teams;
   const defaultTeams = defaults.teams ?? [];
 
   const mergedTeams = existingTeams.map((entry: unknown) => {
@@ -853,7 +864,10 @@ function listConfiguredTeamSourcesFromDescriptor(descriptor: TeamConfigSourceDes
     };
   }
 
-  const resolved = (parsed.teams ?? []).map((value, index) => normalizeConfiguredTeamEntry({
+  const entries = descriptor.addDefaultCodingTeam
+    ? createUpdatedCrewBeeConfigWithDefaultTeam({ teams: parsed.teams }).next.teams
+    : parsed.teams ?? [];
+  const resolved = entries.map((value, index) => normalizeConfiguredTeamEntry({
     value,
     index,
     configRoot: descriptor.configRoot,
@@ -863,18 +877,8 @@ function listConfiguredTeamSourcesFromDescriptor(descriptor: TeamConfigSourceDes
   }));
   const configuredSources = resolved.flatMap((entry) => (entry.source ? [entry.source] : []));
   const issues = resolved.flatMap((entry) => entry.issues);
-  const withDefaultCodingTeam = configuredSources.some(
-    (source) => source.kind === "embedded" && source.teamId === BUILTIN_CODING_TEAM_ID,
-  )
-    || !descriptor.addDefaultCodingTeam
-      ? configuredSources
-      : [createDefaultCodingTeamSource({
-          sourceScope: descriptor.scope,
-          sourcePrecedence: descriptor.precedence,
-          configPath,
-        }), ...configuredSources];
   const deduped = dedupeConfiguredTeamSources({
-    sources: withDefaultCodingTeam,
+    sources: configuredSources,
     configPath,
   });
 

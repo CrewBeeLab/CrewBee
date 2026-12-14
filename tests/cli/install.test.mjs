@@ -114,7 +114,8 @@ test("runCli setup dry-run prints the productized next steps without mutating in
   assert.match(stdout.getOutput(), /CrewBee setup plan generated/);
   assert.match(stdout.getOutput(), /Registry package: crewbee@latest/);
   assert.match(stdout.getOutput(), /No files changed/);
-  assert.match(stdout.getOutput(), /select coding-leader/);
+  assert.match(stdout.getOutput(), /your Team's default agent/);
+  assert.doesNotMatch(stdout.getOutput(), /select coding-leader/);
   assert.equal(stderr.getOutput(), "");
 });
 

@@ -1,7 +1,7 @@
 import type { Plugin } from "@opencode-ai/plugin";
 
 import { resolveOpenCodeConfigRoot } from "../../install";
-import { createSessionRuntimeBinding, type SessionRuntimeBinding } from "../../runtime";
+import type { SessionRuntimeBinding } from "../../runtime";
 
 import { createChatMessageHook } from "./chat-message-hook";
 import { createCompactionHook } from "./compaction-hook";
@@ -47,6 +47,7 @@ export const OpenCodeCrewBeePlugin: Plugin = async (ctx) => {
   let boot = initial.boot;
   let aliasIndex = initial.aliasIndex;
   const bindings = new Map<string, SessionRuntimeBinding>();
+  const selections = new Map<string, string>();
   const store = new DelegateStateStore(ctx.worktree);
 
   return {
@@ -68,9 +69,13 @@ export const OpenCodeCrewBeePlugin: Plugin = async (ctx) => {
       getAliasIndex: () => aliasIndex,
       bindings,
     }),
-    event: createEventHook(ctx, store),
+    event: createEventHook(ctx, store, (sessionID) => {
+      bindings.delete(sessionID);
+      selections.delete(sessionID);
+    }),
     "chat.message": createChatMessageHook({
       bindings,
+      selections,
       store,
       getBoot: () => boot,
     }),
