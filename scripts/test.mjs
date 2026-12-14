@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
 
 // These suites import isolated bundles rather than the root TypeScript output.
+await import("./harnesses/codex/build.mjs");
 await import("./harnesses/cursor/build.mjs");
 await import("./harnesses/qwen-code/build.mjs");
 await import("./harnesses/deepseek-harness/build.mjs");
