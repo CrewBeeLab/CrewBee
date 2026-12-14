@@ -21,6 +21,8 @@ assert.equal(digest(zip), pack.sha256[zipName]);
 const dir = mkdtempSync(path.join(root, 'p-'));
 const make = name => { const target = path.join(dir, name); mkdirSync(target); return target; };
 const home = make('h'), temp = make('t'), project = make('p'), market = make('m');
+const other = make('other');
+mkdirSync(path.join(other, '.git'));
 mkdirSync(path.join(project, '.git'));
 const roles = path.join(project, '.codex', 'agents');
 const proxy = 'http://127.0.0.1:1';
@@ -33,7 +35,8 @@ const env = {
 };
 writeFileSync(path.join(home, 'config.toml'), [
   'cli_auth_credentials_store = "ephemeral"', 'mcp_oauth_credentials_store = "file"', 'check_for_update_on_startup = false',
-  '[analytics]', 'enabled = false', '[projects.' + JSON.stringify(project) + ']', 'trust_level = "trusted"', '',
+  '[analytics]', 'enabled = false', '[projects.' + JSON.stringify(project) + ']', 'trust_level = "trusted"',
+  '[projects.' + JSON.stringify(other) + ']', 'trust_level = "trusted"', '',
 ].join('\n'));
 const options = { cwd: project, env, windowsHide: true };
 function run(args, exe = binary, code = 0) {
@@ -125,12 +128,19 @@ const created = JSON.parse(run([...setup, '--activate', '--apply', '--approve-pl
 const rendered = input();
 assert.ok(rendered.includes(marker) && rendered.includes(pack.teamDigest));
 assert.ok(rendered.includes('Explicitly delegate independent work'));
-const other = make('other');
-mkdirSync(path.join(other, '.git'));
 const control = spawnSync(binary, ['debug', 'prompt-input', 'Check the release behavior.'], {
   ...options, cwd: other, encoding: 'utf8', timeout: 20000 });
 assert.equal(control.status, 0);
 assert.equal(JSON.stringify(JSON.parse(control.stdout)).includes(marker), false);
+// Exercise the separate export path in the second trusted repo after the negative control.
+const exported = [...setup.slice(0, 2), other, '--activate', '--from-export', path.join(release, 'unpacked/crewbee-codex/project')];
+const plan = JSON.parse(run(exported, process.execPath, 3));
+assert.equal(plan.sourceDigest, pack.teamDigest);
+run([...exported, '--apply', '--approve-plan', plan.activation.plan], process.execPath);
+const imported = spawnSync(binary, ['debug', 'prompt-input', 'Check the release behavior.'], {
+  ...options, cwd: other, encoding: 'utf8', timeout: 20000 });
+assert.equal(imported.status, 0);
+assert.ok(JSON.stringify(JSON.parse(imported.stdout)).includes(pack.teamDigest));
 assert.equal(JSON.parse(run([...setup, '--activate'], process.execPath)).activation.pending, false);
 const ids = Object.keys(index.roles);
 assert.equal(ids.length, 8);
@@ -158,7 +168,7 @@ for (const role of ids) assert.equal(digest(path.join(roles, role + '.toml')), i
 const report = { host, platform: process.platform, zipSha256: pack.sha256[zipName], id, version: installed.version,
   marketplaceRegistered: true, installed: true, enabled: true, skills, skillSource: 'isolated plugin cache',
   cacheFilesComparedWithSkillsZip: skillFiles, roleFilesFromInstall: false, setupCopies: ids.length, onboarding: initial.onboarding, strictStartup: startup.appServerVersion,
-  activation: { promptBefore: false, promptAfter: true, otherProject: false, repeatPending: false },
+  activation: { promptBefore: false, promptAfter: true, otherProject: false, otherAfterExplicitExport: true, repeatPending: false },
   duplicateRoleDiagnostics: recognized, pluginRemoved: true, skillsAfterRemoval: [], marketplaceRemoved: true,
   projectCopiesPreserved: true, login: false, modelCalls: 0, roleSpawnVerified: false, parallelExecutionVerified: false };
 assert.deepEqual(recognized, ids);

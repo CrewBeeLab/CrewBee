@@ -3,6 +3,10 @@ param([string]$CodexBinary)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Resolve-Path (Join-Path $PSScriptRoot '../../..'))
+if ($env:GITHUB_ACTIONS -eq 'true' -and $env:GITHUB_EVENT_NAME -eq 'pull_request') {
+    $parents = git show -s --format=%P HEAD
+    if ($parents -ne "$env:EXPECTED_BASE $env:EXPECTED_HEAD") { throw 'Unexpected PR integration commit' }
+}
 if (-not $CodexBinary) {
     if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Specify -CodexBinary for local verification' }
     $CodexBinary = Join-Path $env:RUNNER_TEMP 'codex.exe'
@@ -32,4 +36,5 @@ if ($env:GITHUB_ACTIONS -eq 'true') {
     }
     Copy-Item -LiteralPath (Join-Path $release.FullName 'SHA256SUMS'), $receipt.FullName -Destination $target
     Set-Content -Path (Join-Path $target 'commit.txt') -Value $env:GITHUB_SHA
+    if ($parents) { Set-Content -Path (Join-Path $target 'parents.txt') -Value $parents }
 }
