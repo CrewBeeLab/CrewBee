@@ -80,6 +80,7 @@ export async function runDoctorCommand(argv: string[], io: {
       `Project worktree: ${result.projectWorktree}`,
       `${result.teamHealthy ? "✓" : "✕"} Team definitions: ${result.teamHealthy ? "healthy" : "issues found"}`,
       `Loaded Teams: ${result.teamCount}`,
+      `Configured default agent: ${result.defaultAgent ?? "none"}`,
       `Team issues: ${result.teamIssues.length}`,
       `Blocking Team issues: ${result.blockingTeamIssueCount}`,
       ...result.teamIssues.map((issue) => `- ${formatTeamValidationIssue(issue)}`),
@@ -102,7 +103,6 @@ export async function runDoctorCommand(argv: string[], io: {
       "Next:",
       "  cd /path/to/project",
       "  opencode",
-      "  select coding-leader",
     ].join("\n") + "\n");
 
     return result.healthy ? 0 : 1;

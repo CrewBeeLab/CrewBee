@@ -348,6 +348,28 @@ test("CrewBee binds sessions selected by canonical agent ids", async () => {
   assert.equal(output.args.subagent_type, "coding-executor");
 });
 
+test("V1 manual selection survives omitted agent fields and releases the Team on a foreign switch", async () => {
+  const plugin = await OpenCodeCrewBeePlugin(createPluginInput());
+  await plugin.config({ agent: { personal: { mode: "primary" } } });
+  const send = async (agent, sessionID = "manual") => {
+    await plugin["chat.message"]({ sessionID, agent }, { message: {}, parts: [] });
+    const output = { system: [] };
+    await plugin["experimental.chat.system.transform"]({ sessionID }, output);
+    return output.system.join("\n");
+  };
+  assert.match(await send("coding-executor"), /Entry Agent: coding-executor/);
+  assert.match(await send(undefined), /Entry Agent: coding-executor/);
+  assert.match(await send(undefined, "other"), /Entry Agent: coding-leader/);
+  assert.equal(await send("personal"), "");
+  assert.equal(await send(undefined), "");
+  const compact = { context: [] };
+  await plugin["experimental.session.compacting"]({ sessionID: "manual" }, compact);
+  assert.deepEqual(compact.context, []);
+  assert.match(await send("coding-coordination-leader"), /Active Owner: coding-coordination-leader/);
+  await plugin.event({ event: { type: "session.deleted", properties: { info: { id: "manual" } } } });
+  assert.match(await send(undefined), /Entry Agent: coding-leader/);
+});
+
 test("session explicit agent selection overrides the forced default agent", async () => {
   const bindings = new Map();
   const checkpoints = new Map();

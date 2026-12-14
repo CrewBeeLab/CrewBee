@@ -289,13 +289,13 @@ cd /path/to/project
 opencode
 ```
 
-选择 `coding-leader`，然后运行第一个真实任务：
+直接描述任务。新会话优先使用项目配置的 Team Leader。内置 Coding Team 的默认入口是 `coding-leader`。
 
 ```text
 使用 CrewBee Coding Team 修复这个问题，并在完成前进行 review 与验证。
 ```
 
-随时验证：
+在项目根目录查看配置的默认 Agent。
 
 ```bash
 npx crewbee@latest doctor
@@ -308,8 +308,7 @@ npx crewbee@latest doctor
 安装完成后：
 
 1. 打开任意项目
-2. 选择 CrewBee 投影出的 agent（例如 `coding-leader`）
-3. 正常发送请求
+2. 直接发送请求。会话中可以随时切换 Agent。
 
 ---
 

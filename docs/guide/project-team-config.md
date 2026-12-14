@@ -422,6 +422,8 @@ project Team 优先
 5. 最后按稳定 id 排序兜底
 ```
 
+全局配置只列出自定义 Team 时，CrewBee 自动补入的 Coding Team 排在它们之后。已有的 `coding-team` 条目仍按配置中的优先级和声明顺序参与排序。要改变已有默认入口，请将自定义 Team 的 `priority` 设为比 `coding-team` 更小的数。
+
 ### 10.2 默认 Agent 选择
 
 选出默认 Team 后：

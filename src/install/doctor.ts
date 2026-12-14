@@ -49,6 +49,7 @@ export async function runDoctor(options: DoctorOptions): Promise<DoctorResult> {
   const healthy = opencode.found && hasWorkspaceManifest && hasInstalledPackage && hasPluginFile && configMatchesCanonical && teamHealthy;
 
   return {
+    defaultAgent: boot.configPatch.defaultAgent,
     configMatchesCanonical,
     configPath,
     currentPluginEntries,
