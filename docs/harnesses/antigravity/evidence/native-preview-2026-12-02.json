@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-02",
+  "mainBase": "eb62253313dd7bfb05952afb20d85813f531954f",
+  "cliVersion": "1.5.20",
+  "os": "Windows x64",
+  "archiveSha256": "705db811879b25dd13f1e8aa903e4deb8666a81695e90ce19c6119f8df4c59db",
+  "archiveFiles": 10,
+  "officialBinarySha512": "6211afaf34960ef8b25650297d160362e1cc3fdab13747f84da1c33f32869a44165666f3fdbf813dc11796fcb9bbe7f7c0eac43d1ccee535bce86b95d0ad3fc5",
+  "isolation": "fresh child-only profile and Git workspace, no running host session, updater disabled",
+  "commands": [
+    "agy --version",
+    "agy plugin validate --strict --json <directory>",
+    "agy plugin list --json",
+    "agy agents"
+  ],
+  "validator": {
+    "manifest": "plugin.json",
+    "name": "crewbee-audit-team",
+    "agentPluginsSpec": false,
+    "components": {
+      "agents": 4,
+      "hooks": 0,
+      "mcpServers": 0,
+      "rules": 0,
+      "sidecars": 0,
+      "skills": 0
+    },
+    "findings": [
+      {
+        "severity": "note",
+        "file": "plugin.json",
+        "message": "no logo: the plugin shows a generic icon. Add \"logo\": \"assets/logo.svg\" (a .png, .svg, .jpg, .jpeg or .webp file inside the plugin)"
+      }
+    ]
+  },
+  "plugin": {
+    "name": "crewbee-audit-team",
+    "version": "0.1.0",
+    "enabled": true,
+    "agents": [
+      "audit-analyst",
+      "audit-leader",
+      "audit-reviewer",
+      "audit-scout"
+    ]
+  },
+  "mainAgentFromListing": "audit-leader"
+}

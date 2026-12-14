@@ -1,0 +1,9 @@
+{
+  "client": "editor",
+  "layout": "plugin",
+  "constraintMode": "advisory",
+  "communication": "owner-relay",
+  "backgroundAgents": ["coding-codebase-explorer", "coding-web-researcher"],
+  "readonlyAgents": ["coding-reviewer"],
+  "models": {}
+}

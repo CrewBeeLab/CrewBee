@@ -1,0 +1,15 @@
+id: buddy-review-policy
+version: 1.0.0
+instruction_precedence: [platform, repository, team, agent, task]
+approval_policy:
+  required_for: [修改, 外部写入]
+  allow_assume_for: [只读检查]
+forbidden_actions: [写文件, 执行 Shell, 伪造检查通过]
+quality_floor:
+  required_checks: [两个独立成员的证据, 独立 Reviewer 审阅]
+  evidence_required: true
+working_rules:
+  - 先并行启动 explorer 与 analyst，再等待真实结果。
+  - 给成员任务编号、具体问题、允许读取范围和交付格式。
+  - Owner 将两份结果交给 reviewer，reviewer 不参与原始分析。
+  - 无运行环境时明确只做静态审阅；不得声称测试已运行。

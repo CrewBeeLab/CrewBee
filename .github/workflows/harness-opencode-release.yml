@@ -1,0 +1,42 @@
+name: harness-opencode-release-candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run pack:release
+      - run: node scripts/harnesses/opencode/release-hosts.mjs
+      - name: Prepare release review
+        if: always()
+        run: node scripts/harnesses/opencode/release-plan.mjs --check-registry --require-hosts
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: opencode-release-candidate
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            .artifacts/release/crewbee-*.tgz
+            integrations/opencode/.artifacts/release-materials-*/SHA256SUMS
+            integrations/opencode/.artifacts/release-materials-*/package-files.json
+            integrations/opencode/.artifacts/release-materials-*/release-plan.json
+            integrations/opencode/.artifacts/release-materials-*/release-notes.md
+            integrations/opencode/.artifacts/release-materials-*/ecosystem-entry.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opencode-release-evidence
+          include-hidden-files: true
+          path: integrations/opencode/.artifacts/release-materials-*/release-plan.json
+      # Publishing remains in CrewBee's existing reviewed release-ci/tag/publish
+      # chain. This workflow never bumps a version, tags, commits or publishes.

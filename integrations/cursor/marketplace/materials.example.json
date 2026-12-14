@@ -1,0 +1,22 @@
+{
+  "distribution": {
+    "publicGithubRepository": "",
+    "commit": "",
+    "pluginSha256": "",
+    "logoUrl": ""
+  },
+  "publisher": {
+    "organization": "CrewBeeLab",
+    "handle": "crewbeelab",
+    "authorizedRepresentative": false,
+    "workEmailConfirmed": false,
+    "publisherTermsAccepted": false
+  },
+  "desktopEvidence": {
+    "url": "",
+    "hostVersion": "",
+    "pluginSha256": "",
+    "verifiedLocally": false,
+    "verifiedInApp": false
+  }
+}

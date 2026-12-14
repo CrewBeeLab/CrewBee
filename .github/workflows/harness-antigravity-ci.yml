@@ -1,0 +1,52 @@
+name: harness-antigravity-ci
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - 'docs/harnesses/antigravity/**'
+      - 'assets/crewbee-icon-nobg.png'
+      - 'LICENSE'
+      - 'integrations/antigravity/**'
+      - 'scripts/harnesses/antigravity/**'
+      - 'src/adapters/antigravity/**'
+      - 'src/agent-teams/**'
+      - 'src/core/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'tests/harnesses/antigravity/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/harness-antigravity-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  preview-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install tsc -p integrations/antigravity/tsconfig.json
+      - name: Verify Team projection and archive boundaries
+        run: node --test tests/harnesses/antigravity/*.test.mjs
+      - name: Build and stage the example preview
+        run: node scripts/harnesses/antigravity/stage-preview.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-cli-preview
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/antigravity-preview/crewbee-audit-team.tgz
+            ${{ runner.temp }}/antigravity-preview/crewbee-audit-team.tgz.sha256

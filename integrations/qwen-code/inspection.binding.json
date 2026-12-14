@@ -1,0 +1,6 @@
+{
+  "hostVersion": "0.29.0",
+  "communication": "owner",
+  "leaderPolicy": "prompt-only",
+  "readOnlyMembers": ["inspection-explorer", "inspection-analyst", "inspection-reviewer"]
+}

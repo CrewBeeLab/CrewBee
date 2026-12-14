@@ -85,11 +85,26 @@ export class DelegateStateStore {
   }
 
   setTaskStatus(taskRef: string, status: DelegateBackgroundStatus, patch: Partial<DelegateTaskRecord> = {}): DelegateTaskRecord | undefined {
+    const current = this.getTask(taskRef);
+    // Delayed busy/error/idle events and pending prompt promises must not resurrect
+    // cancelled tasks or replace terminal evidence. A resumed run gets a new taskRef.
+    if (current && ["completed", "failed", "cancelled"].includes(current.status)) {
+      return current;
+    }
     return this.updateTask(taskRef, {
       ...patch,
       status,
       completedAt: status === "completed" || status === "failed" || status === "cancelled" ? Date.now() : undefined,
     });
+  }
+
+  prepareModelFallback(taskRef: string): boolean {
+    const task = this.getTask(taskRef);
+    if (!task || task.status === "cancelled" || task.status === "completed") return false;
+    // Explicit retry is different from a delayed host event. The same invocation
+    // can retry a non-strict unavailable model once using the host default.
+    this.updateTask(taskRef, { status: "running", completedAt: undefined, lastError: undefined, message: undefined });
+    return true;
   }
 
   putSession(record: DelegatedSessionRecord): void {

@@ -1,0 +1,77 @@
+{
+  "round": "2026-11-28",
+  "finishedClientDate": "2026-11-29",
+  "host": {
+    "client": "official DSH CLI launching Web with --no-open",
+    "version": "0.2.3-alpha.3",
+    "registryVersionConfirmed": true,
+    "sourceCommit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+    "nodeVersion": "v24.22.3",
+    "nodeSource": "existing Codex bundled runtime; no user upgrade required",
+    "npmInstallAttempts": 1,
+    "npmInstallCompleted": false,
+    "npmInstallStopAfterMinutes": 10.1,
+    "note": "Despite the bounded incomplete package-manager operation, the materialized official CLI and Web runtime successfully ran the observed probes. This is not a claim that all optional dependencies are installed."
+  },
+  "isolation": {
+    "profile": "fresh DSH_HOME/profiles/web inside harness trial directory",
+    "childEnvironment": "explicit allowlist without inherited model credentials",
+    "telemetryDisabled": true,
+    "modelRequests": 0,
+    "computerUseActions": 0,
+    "visibleWindowsOpened": 0
+  },
+  "discovery": {
+    "cliVersionExit": 0,
+    "dumpConfigExit": 0,
+    "presetDeclarationCount": 4,
+    "localUnauthenticatedHttpStatus": 401,
+    "nativeApi": "ctx.agentPresets.list()",
+    "finalBrokenCount": 0,
+    "presetIds": [
+      "crewbee-b2178e6b11bc05e3-research-preview-executor",
+      "crewbee-b2178e6b11bc05e3-research-preview-leader",
+      "crewbee-b2178e6b11bc05e3-research-preview-researcher",
+      "crewbee-b2178e6b11bc05e3-research-preview-reviewer"
+    ],
+    "teamDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be"
+  },
+  "observedAndFixedAdapterDefects": [
+    "tool-fs-search config required sampleOverCapGlobResults: false",
+    "object tool output schemas required explicit additionalProperties: false"
+  ],
+  "probeCorrections": [
+    "Do not rely on an unobserved ready event; inspect native preset service after a bounded deferred callback.",
+    "Nested preset module resolution did not use the overlay-relative path as assumed; use an explicit module file URL for the local probe. Packaged-name installation remains unverified."
+  ],
+  "saveBoundary": {
+    "api": "ctx.configEditor.edit()",
+    "target": "preset-crewbee-b2178e6b11bc05e3-research-preview-leader",
+    "marker": "CB_DSH_SAVE_BOUNDARY_20261128",
+    "outcome": "rejected",
+    "reason": "Configuration is overridden by a home patch or command-line overlay",
+    "beforeSha256": "ef189a8c27db6d63930aa3046a3040482e952eafcb7487c644d508e8d461f027",
+    "afterSha256": "ef189a8c27db6d63930aa3046a3040482e952eafcb7487c644d508e8d461f027",
+    "loadedNameAfter": "research-preview-team · research-preview-leader",
+    "successfulSourceSaveOrRoundTripVerified": false
+  },
+  "lifecycle": {
+    "presetMountVerified": true,
+    "ownedTrialProcessesRemaining": 0,
+    "trialPortListeningAfterStop": false,
+    "gracefulCordisDisposalVerified": false,
+    "liveChildCancellationOrRestoreVerified": false
+  },
+  "gates": {
+    "G1": "passed for official CLI overlay loading and native preset discovery only",
+    "G2": "limited; GUI not operated, Creator and complete Team authoring not exercised",
+    "G3": "unverified; no actual model members, handoff or independent review",
+    "G4": "unverified; no role plus Team rule save/reload behavior experiment",
+    "G5": "limited; real higher-layer conflict rejection preserved profile bytes; full upgrade and rollback not exercised",
+    "G6": "limited; structural workflow comparison only, no same-task native performance or cost comparison"
+  },
+  "conclusion": "pending validation; keep limited-validation priority",
+  "rawEvidenceRoot": ".artifacts/harnesses/deepseek-harness/native-trial-20261128-e2c43241-b758-45f0-99a6-5ca116b11230",
+  "finalBuild": ".artifacts/harnesses/deepseek-harness/build-1fb47257-b24c-40de-be81-4f2755d9e9f8/package",
+  "rawLogNote": "Web startup logs may contain ephemeral local access URLs; this checked-in summary intentionally excludes them."
+}

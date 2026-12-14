@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "name": "crewbee-buddy-review-team",
+      "productKind": "plugin",
+      "version": "0.1.0-preview.1",
+      "description": "通过两个并行只读成员和独立 Reviewer 完成代码证据审阅。",
+      "status": "enabled",
+      "marketplace": "inline",
+      "installedPath": "<workspace>\\integrations\\codebuddy-code\\.artifacts\\host-api-IuAD1r\\probe-plugin",
+      "license": "MIT",
+      "source": "<workspace>\\integrations\\codebuddy-code\\.artifacts\\host-api-IuAD1r\\probe-plugin",
+      "skills": [
+        {
+          "name": "start",
+          "description": "Run Buddy Review Team"
+        }
+      ],
+      "hooks": "hooks/hooks.json",
+      "isBuiltIn": false
+    }
+  ]
+}

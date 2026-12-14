@@ -1,0 +1,62 @@
+name: Gemini CLI preview
+
+on:
+  pull_request:
+    paths:
+      - 'src/adapters/gemini-cli/**'
+      - 'src/core/**'
+      - 'src/agent-teams/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'integrations/gemini-cli/**'
+      - 'docs/harnesses/gemini-cli/**'
+      - 'scripts/harnesses/gemini-cli/**'
+      - 'tests/harnesses/gemini-cli/**'
+      - '.github/workflows/harness-gemini-cli-ci.yml'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - name: Verify isolated adapter contracts and package boundaries
+        run: node scripts/harnesses/gemini-cli/verify.mjs
+      - name: Test archive verification and release blockers
+        run: python -B -m unittest discover -s tests/harnesses/gemini-cli -p test_release_preflight.py
+      - name: Build and verify the preview and release materials
+        run: node scripts/harnesses/gemini-cli/prepare-release.mjs --out integrations/gemini-cli/.artifacts/ci-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gemini-cli-preview-${{ matrix.os }}
+          include-hidden-files: true
+          path: |
+            integrations/gemini-cli/.artifacts/ci-release/assets/crewbee-research-team.tar.gz
+            integrations/gemini-cli/.artifacts/ci-release/assets/crewbee-research-team.tar.gz.sha256
+            integrations/gemini-cli/.artifacts/ci-release/repository/
+            integrations/gemini-cli/.artifacts/ci-release/source.json
+            integrations/gemini-cli/.artifacts/ci-release/gallery.json
+            integrations/gemini-cli/.artifacts/ci-release/release-plan.json
+            integrations/gemini-cli/.artifacts/ci-release/RELEASE-NOTES.md
+          if-no-files-found: error

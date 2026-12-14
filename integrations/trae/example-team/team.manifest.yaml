@@ -1,0 +1,39 @@
+id: trae-inspection
+version: 1.0.0
+name: TRAE Inspection Team
+description: 用三个只读成员演示资产映射，非生产 Coding Team。
+mission:
+  objective: 检查仓库并由独立 Reviewer 复核证据。
+  success_definition: [所有结论附文件证据, 审查意见由 Owner 收口]
+scope:
+  in_scope: [结构检查, 测试检查, 独立审查]
+  out_of_scope: [修改代码, 发布]
+leader:
+  agent_ref: owner
+  responsibilities: [接收任务, 明确分工, 汇总审查与结果]
+members:
+  structure:
+    responsibility: 检查目录结构与模块职责
+    delegate_when: 需要分析仓库结构与模块边界时。
+    delegate_mode: 只读叶子任务，结果返回 Owner。
+  tests:
+    responsibility: 阅读测试与验证约定
+    delegate_when: 需要检查现有测试覆盖和验证命令时。
+    delegate_mode: 只读叶子任务，结果返回 Owner。
+  reviewer:
+    responsibility: 独立核验结构与测试结论
+    delegate_when: 结构及测试成员提交结果后，需要独立审查证据时。
+    delegate_mode: 独立只读审查，结果返回 Owner。
+workflow:
+  stages: [intake, inspect, review, deliver]
+governance:
+  instruction_precedence: [宿主规则, 仓库规则, Team 合同, 当前任务]
+  approval_policy:
+    required_for: [任何写入, 外部动作]
+    allow_assume_for: [只读查阅]
+  forbidden_actions: [禁止修改代码, 禁止伪造并行记录]
+  quality_floor:
+    required_checks: [证据路径核对, 独立审查]
+    evidence_required: true
+  working_rules: [成员只向 Owner 返回结果]
+tags: [trae, inspection, example]

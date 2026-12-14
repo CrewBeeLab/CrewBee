@@ -1,0 +1,39 @@
+{
+  "id": "audit-policy",
+  "kind": "team-policy",
+  "version": "1.0.0",
+  "instruction_precedence": [
+    "platform",
+    "user",
+    "repository",
+    "team",
+    "task"
+  ],
+  "approval_policy": {
+    "required_for": [
+      "destructive changes",
+      "external writes",
+      "commit",
+      "publish"
+    ],
+    "allow_assume_for": [
+      "reversible local implementation"
+    ]
+  },
+  "forbidden_actions": [
+    "fabricate evidence",
+    "claim success from incomplete output"
+  ],
+  "quality_floor": {
+    "required_checks": [
+      "focused tests",
+      "independent review"
+    ],
+    "evidence_required": true
+  },
+  "working_rules": [
+    "Owner coordinates and delivers; simple tasks remain lightweight",
+    "Members send self-contained evidence to Owner",
+    "Use disjoint file ownership for parallel writes"
+  ]
+}

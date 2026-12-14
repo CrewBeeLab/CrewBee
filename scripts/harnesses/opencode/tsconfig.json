@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["../../../src/adapters/opencode/**/*.ts", "../../../src/cli/**/*.ts"],
+  "compilerOptions": { "rootDir": "../../.." }
+}

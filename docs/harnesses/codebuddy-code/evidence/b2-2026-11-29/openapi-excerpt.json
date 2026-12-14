@@ -1,0 +1,464 @@
+{
+  "note": "Selected public paths from native 2.187.0 /api/openapi.json; no private endpoints queried",
+  "info": {
+    "title": "CodeBuddy Code API (Beta)",
+    "description": "CodeBuddy Code 公开 REST API（Beta），面向开发者构建 Agent 应用。接口可能会有调整，欢迎反馈。",
+    "version": "2.187.0",
+    "contact": {
+      "name": "CodeBuddy",
+      "url": "https://cnb.cool/codebuddy/codebuddy-code"
+    }
+  },
+  "paths": {
+    "/api/v1/jobs/dispatch-context": {
+      "get": {
+        "tags": [
+          "AgentJobs"
+        ],
+        "summary": "获取智能体派发上下文",
+        "description": "返回可用自定义 Agent 与项目/分支目标，数据源与 TUI 派发器一致。",
+        "operationId": "getAgentJobDispatchContext",
+        "parameters": [
+          {
+            "name": "cwd",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "基准工作目录"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "派发上下文",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AgentJobDispatchContext"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plugins/validate": {
+      "post": {
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "验证插件/市场清单文件",
+        "operationId": "validatePluginManifest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "清单文件路径"
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "验证结果"
+          },
+          "400": {
+            "description": "验证失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plugins/reload": {
+      "post": {
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "重新扫描并激活当前已提交的插件状态",
+        "operationId": "reloadPlugins",
+        "responses": {
+          "200": {
+            "description": "插件 runtime 已重新加载",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plugins": {
+                          "type": "integer"
+                        },
+                        "disabledPlugins": {
+                          "type": "integer"
+                        },
+                        "commands": {
+                          "type": "integer"
+                        },
+                        "agents": {
+                          "type": "integer"
+                        },
+                        "skills": {
+                          "type": "integer"
+                        },
+                        "hooks": {
+                          "type": "integer"
+                        },
+                        "mcpServers": {
+                          "type": "integer"
+                        },
+                        "lspServers": {
+                          "type": "integer"
+                        },
+                        "errors": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "plugins",
+                        "disabledPlugins",
+                        "commands",
+                        "agents",
+                        "skills",
+                        "hooks",
+                        "mcpServers",
+                        "lspServers",
+                        "errors"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求 body 必须为空对象",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "runtime reload 失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "列出所有配置",
+        "operationId": "listSettings",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "project",
+                "project-local"
+              ]
+            },
+            "description": "配置作用域"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "配置对象",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "Settings 键值对"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/{key}": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "获取单个配置值",
+        "operationId": "getSetting",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "配置键名"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "project",
+                "project-local"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "配置值",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "value": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "设置配置值",
+        "operationId": "setSetting",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "配置键名"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "project",
+                "project-local"
+              ]
+            },
+            "description": "默认 project-local"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "description": "配置值"
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "设置成功"
+          },
+          "400": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/settings/{key}/items": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "向数组类配置追加值",
+        "operationId": "addSettingItems",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "配置键名"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "project",
+                "project-local"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "array",
+                    "items": {}
+                  }
+                },
+                "required": [
+                  "values"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "追加成功"
+          },
+          "400": {
+            "description": "参数错误"
+          }
+        }
+      }
+    },
+    "/api/v1/settings/{key}/remove": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "从数组类配置移除值",
+        "operationId": "removeSettingItems",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "配置键名"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "project",
+                "project-local"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "values": {
+                    "type": "array",
+                    "items": {}
+                  }
+                },
+                "required": [
+                  "values"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "移除成功"
+          },
+          "400": {
+            "description": "参数错误"
+          }
+        }
+      }
+    }
+  }
+}

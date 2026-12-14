@@ -1,0 +1,8 @@
+Validating plugin manifest: <workspace>\integrations\codebuddy-code\.artifacts\build-5UBJoP\crewbee-buddy-review-team\.codebuddy-plugin\plugin.json
+
+✔ Validation passed
+{
+  "path": "<workspace>\\integrations\\codebuddy-code\\.artifacts\\build-5UBJoP\\crewbee-buddy-review-team\\.codebuddy-plugin\\plugin.json",
+  "valid": true,
+  "type": "plugin"
+}

@@ -1,0 +1,41 @@
+id: inspection-team
+version: 0.1.0
+name: Repository Inspection Team
+description: Two independent repository investigations followed by evidence review.
+mission:
+  objective: Inspect a repository question with parallel evidence collection and independent review.
+  success_definition:
+    - Two independent workers return file-based evidence.
+    - A separate reviewer checks conclusions and missing evidence.
+scope:
+  in_scope: [repository investigation, review]
+  out_of_scope: [implementation, shell execution, deployment]
+leader:
+  agent_ref: leader
+  responsibilities: [Clarify scope, assign independent work, route results, report reviewed conclusions]
+members:
+  explorer:
+    responsibility: Locate relevant files and call paths.
+    delegate_when: Repository evidence is needed.
+    delegate_mode: Independent read-only investigation.
+  analyst:
+    responsibility: Investigate constraints and failure cases.
+    delegate_when: A separate perspective can run independently.
+    delegate_mode: Independent read-only investigation.
+  reviewer:
+    responsibility: Check evidence and conclusions independently.
+    delegate_when: Worker results are ready.
+    delegate_mode: Read-only review after evidence handoff.
+workflow:
+  stages: [scope, parallel-investigation, directed-handoff, independent-review, delivery]
+governance:
+  instruction_precedence: [platform rules, repository rules, team policy, task scope]
+  approval_policy:
+    required_for: [writes, external actions]
+    allow_assume_for: [read-only investigation]
+  forbidden_actions: [fabricate evidence, claim unexecuted tests passed]
+  quality_floor:
+    required_checks: [verify file references, independent review]
+    evidence_required: true
+  working_rules: [Owner routes results, Members never delegate, Report uncertainty]
+tags: [inspection, qwen-code]

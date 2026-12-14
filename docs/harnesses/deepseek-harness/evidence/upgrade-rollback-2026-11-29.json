@@ -1,0 +1,174 @@
+{
+  "host": "0.2.3-alpha.3",
+  "node": "24.22.3",
+  "build": ".artifacts/harnesses/deepseek-harness/build-f4636b42-9da2-4dd8-a933-13176ef7c0b7",
+  "root": ".artifacts/harnesses/deepseek-harness/native-trial-20261128-e2c43241-b758-45f0-99a6-5ca116b11230/upgrade-profile-1def3e3b-323a-464e-921d-12fda508cb48",
+  "packageName": "crewbee-deepseek-harness",
+  "packageNameLoaded": true,
+  "sourceDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+  "experimentalDigests": {
+    "v1": "ddf0c5a2e69764d8e3e96d441fb16823440c40c4bc77147ee62dc7a76be9ccd3",
+    "v2": "7f0bd819a1a240675142383181c5f57667e28dd1cfdb49dde28488e686b38456"
+  },
+  "decisions": [
+    {
+      "role": "research-preview-researcher",
+      "field": "prompt",
+      "decision": "keep-user-explicit-fixture-policy",
+      "conflict": true,
+      "baseHash": "23508eb406a7fe14cfb9f7ad70c2067ce895bc75e6a39456cd77048f9c18d708",
+      "userHash": "a17e8e1668ac2cce65b9512b1c67ae8f421b6ae6b6a7e64b3b3edcb4a68ff113",
+      "upstreamHash": "77c01926f8d9bc8af1cc083ab674bfb57dc068c42020522a69d7bde66f2ed42f"
+    },
+    {
+      "role": "research-preview-reviewer",
+      "field": "description",
+      "decision": "accept-upstream-nonconflicting"
+    }
+  ],
+  "sourceHashes": {
+    "executor.agent.md": "233a45991b5c9a395949db496735fa3eef137a2f31f2c9b7dbed030283e94fd9",
+    "leader.agent.md": "be235634fadde6d5807f7a755224c9635638aeeb99614554fe5e295bf173164b",
+    "researcher.agent.md": "7d91ebafdc86b7e0e4dd6dfd1ffeab66e36c7a668a815c94db43fa0a0cb0b259",
+    "reviewer.agent.md": "87ddfc3cd650550078bb39fbc08754051776cf772cd747a8bd8f3cc84b1b2257",
+    "team.manifest.yaml": "dcf4e127e4ed5508695fc48b3c7a4ea4c55cc28333f5efabbb96a60db1747402",
+    "TEAM.md": "bbaf46357fe782707fa45515b78dbd1602960d05a23e73411965be143d622775",
+    "team.policy.yaml": "63d653655a900bcd85de891c8f90f48d70feb8dbc154f234748bdd5532125029"
+  },
+  "sourceSnapshotUnchanged": true,
+  "checks": {
+    "v1": {
+      "selectedExpectedLeader": true,
+      "fourHealthy": true,
+      "sameDigest": true,
+      "exactPlanAcrossFourRoles": true,
+      "userCustomization": true,
+      "unknownField": true,
+      "rawNotes": true,
+      "outerComment": true,
+      "v1Unchanged": true,
+      "acceptedUpstreamDefault": true,
+      "rejectedConflictingDefault": true
+    },
+    "upgrade": {
+      "selectedExpectedLeader": true,
+      "fourHealthy": true,
+      "sameDigest": true,
+      "exactPlanAcrossFourRoles": true,
+      "userCustomization": true,
+      "unknownField": true,
+      "rawNotes": true,
+      "outerComment": true,
+      "v1Unchanged": true,
+      "acceptedUpstreamDefault": true,
+      "rejectedConflictingDefault": true
+    },
+    "restart-v2": {
+      "selectedExpectedLeader": true,
+      "fourHealthy": true,
+      "sameDigest": true,
+      "exactPlanAcrossFourRoles": true,
+      "userCustomization": true,
+      "unknownField": true,
+      "rawNotes": true,
+      "outerComment": true,
+      "v1Unchanged": true,
+      "acceptedUpstreamDefault": true,
+      "rejectedConflictingDefault": true
+    },
+    "rollback": {
+      "selectedExpectedLeader": true,
+      "fourHealthy": true,
+      "sameDigest": true,
+      "exactPlanAcrossFourRoles": true,
+      "userCustomization": true,
+      "unknownField": true,
+      "rawNotes": true,
+      "outerComment": true,
+      "v1Unchanged": true,
+      "acceptedUpstreamDefault": true,
+      "rejectedConflictingDefault": true
+    },
+    "restart-v1": {
+      "selectedExpectedLeader": true,
+      "fourHealthy": true,
+      "sameDigest": true,
+      "exactPlanAcrossFourRoles": true,
+      "userCustomization": true,
+      "unknownField": true,
+      "rawNotes": true,
+      "outerComment": true,
+      "v1Unchanged": true,
+      "acceptedUpstreamDefault": true,
+      "rejectedConflictingDefault": true
+    }
+  },
+  "defaultDuringPartialInsert": [
+    {
+      "inserted": "crewbee-7f0bd819a1a24067-research-preview-executor",
+      "defaultId": "crewbee-ddf0c5a2e69764d8-research-preview-leader"
+    },
+    {
+      "inserted": "crewbee-7f0bd819a1a24067-research-preview-leader",
+      "defaultId": "crewbee-ddf0c5a2e69764d8-research-preview-leader"
+    },
+    {
+      "inserted": "crewbee-7f0bd819a1a24067-research-preview-researcher",
+      "defaultId": "crewbee-ddf0c5a2e69764d8-research-preview-leader"
+    },
+    {
+      "inserted": "crewbee-7f0bd819a1a24067-research-preview-reviewer",
+      "defaultId": "crewbee-ddf0c5a2e69764d8-research-preview-leader"
+    }
+  ],
+  "v2RestartUnchanged": true,
+  "rollbackRestartUnchanged": true,
+  "boundaries": [
+    "No GUI/model/Agent execution",
+    "Experimental fork digest, not canonical source digest",
+    "Nonconflicting default and explicit keep-user policy cover tested fields only",
+    "Partial revision remains manually selectable until staging completes",
+    "Rollback changes future-session default; no live-session migration",
+    "Original snapshots preserved; live YAML changes are not byte-identical rollback"
+  ],
+  "date": "2026-11-29",
+  "shutdown": {
+    "port31873Listeners": 0,
+    "trialNodeProcesses": 0
+  },
+  "candidate": {
+    "filename": "crewbee-deepseek-harness-0.1.0-preview.1.tgz",
+    "filesVerified": 23,
+    "size": 174824,
+    "integrity": "sha512-TFR9fL4VNW0KnOZ6WfeTZUKrVbupHqamepWVRBqDW2vGVRqYo9/9Usu6l+ZG72a3RhE7GgBWrDk0TJT472xJDg==",
+    "tarballSha256": "9a3d0739ae315d30fde5a889ac27851f645b4112aca79487ae606f84080404df",
+    "allFilesMatchBuild": true,
+    "unpackedInitProjectPassed": true,
+    "sameDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+    "roles": 4,
+    "knownNativeSchemaFixesPresent": true
+  },
+  "previousCandidate": {
+    "filename": "crewbee-deepseek-harness-0.1.0-preview.1.tgz",
+    "filesVerified": 23,
+    "size": 174806,
+    "integrity": "sha512-FIAImS9cgmXB7woNnuD2K7QKlSKcs5ccgb7CFfxG8PrYjNG+3c7sDrEV4NvnN37czUovxRrAOwqV2aXIfLm9Xw==",
+    "tarballSha256": "9828c8209797ad6944587a11e59741af9136dec7280dc0eb15df9a228b695db6",
+    "allFilesMatchBuild": true,
+    "unpackedInitProjectPassed": true,
+    "sameDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+    "roles": 4,
+    "knownNativeSchemaFixesPresent": true
+  },
+  "finalCandidateBuild": "build-dba41773-66d7-41f4-9eb7-73944f413dae",
+  "strictBody": {
+    "contractTestsPassed": 12,
+    "duplicateNormalizedKeyRejected": true,
+    "supplementalBodyPreserved": true,
+    "unheadedBodyRejected": true,
+    "projectionRequiresExplicitInclude": true,
+    "nativeG5Rerun": false,
+    "canonicalDigestUnchanged": true,
+    "enabled": true
+  }
+}

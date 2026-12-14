@@ -1,0 +1,7 @@
+{
+  "client": "editor",
+  "layout": "project",
+  "constraintMode": "advisory",
+  "communication": "owner-relay",
+  "models": {}
+}

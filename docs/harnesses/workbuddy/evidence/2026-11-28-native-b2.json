@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "round": "2026-11-28-native-b2",
+  "evidenceKind": "tool-observation-summary",
+  "description": "人工整理的本轮工具观察记录；不是宿主执行日志、模型验收报告或截图导出。仅保留与实验有关的界面信息。",
+  "client": {
+    "product": "WorkBuddy",
+    "platform": "Windows",
+    "fileVersion": "5.12.1",
+    "productVersion": "5.12.1.0",
+    "versionVisibleInUI": "5.12.1",
+    "region": "not-verified"
+  },
+  "steps": [
+    {
+      "id": "B2-01",
+      "action": "PowerShell Get-Process -Name '*WorkBuddy*'; inspect MainModule.FileVersionInfo",
+      "observed": "6 matching running processes; MainWindowHandle was 0 for each. Installed executable version 5.12.1.",
+      "result": "pass"
+    },
+    {
+      "id": "B2-02",
+      "action": "sky.list_apps(); sky.list_windows()",
+      "observed": "No matching WorkBuddy window before launch.",
+      "result": "observed"
+    },
+    {
+      "id": "B2-03",
+      "action": "sky.launch_app with the existing executable path obtained from Get-Process; sky.list_windows()",
+      "observed": "Exactly one WorkBuddy window was returned, id 67610. No software download or installation.",
+      "result": "pass"
+    },
+    {
+      "id": "B2-04",
+      "action": "sky.get_window; sky.get_window_state(include_screenshot=true, include_text=true)",
+      "observed": "Native home screen, version 5.12.1. Accessibility element 29: tab item 专家·技能·连接器. No login dialog blocked this screen. No account details or unrelated task contents retained in this evidence file.",
+      "result": "pass"
+    },
+    {
+      "id": "B2-05",
+      "action": "sky.click(window=currentState.window, element_index=29)",
+      "observed": "call get_window_state before using this window",
+      "result": "tool-error"
+    },
+    {
+      "id": "B2-06",
+      "action": "Recovery: sky.get_window with returned id/app; sky.get_window_state(include_screenshot=false, include_text=true)",
+      "observed": "The expert tab was again observed as element 29.",
+      "result": "pass"
+    },
+    {
+      "id": "B2-07",
+      "action": "One retry: sky.click(window=currentState.window, element_index=29)",
+      "observed": "call get_window_state before using this window",
+      "result": "tool-error"
+    }
+  ],
+  "boundary": {
+    "nativeAgentCreated": false,
+    "teamPackageImported": false,
+    "modelRequestSent": false,
+    "userConfigurationEditedByAgent": false,
+    "isolatedHostConfigRootVerified": false,
+    "published": false,
+    "note": "Normal app launch may persist ordinary application lifecycle state. No expert/config editor was reached, no test prompt was submitted, and no claim of zero incidental app writes is made."
+  },
+  "gates": {
+    "G1": "limited",
+    "G2": "unverified",
+    "G3": "unverified",
+    "G4": "unverified",
+    "G5": "unverified",
+    "G6": "unverified"
+  },
+  "conclusion": "pending-environment-verification"
+}

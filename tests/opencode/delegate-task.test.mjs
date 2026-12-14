@@ -97,7 +97,7 @@ function createPluginInput(options = {}) {
       messages: async ({ path: p }) => sessions.get(p.id)?.messages ?? [],
       prompt: runPrompt,
       promptAsync: runPrompt,
-      abort: async () => true,
+      abort: async () => options.abortResponse ?? true,
       todo: async ({ path: p }) => sessions.get(p.id)?.todos ?? [],
     },
   };
@@ -118,6 +118,54 @@ function createPluginInput(options = {}) {
     },
   };
 }
+
+async function backgroundFixture(options = {}) {
+  const fixture = createPluginInput(options);
+  const plugin = await OpenCodeCrewBeePlugin(fixture.input);
+  await plugin.config({ agent: {} });
+  await plugin["chat.message"]({ sessionID: "ses-parent", agent: "coding-leader" }, { message: { role: "user", parts: [] }, parts: [] });
+  const context = createToolContext(fixture.worktree);
+  const launched = parseJson(await plugin.tool.task.execute({ subagent_type: "coding-reviewer", prompt: "Review independently", run_in_background: true }, context));
+  return { ...fixture, plugin, context, launched };
+}
+
+test("status does not confuse assistant progress with host completion", async () => {
+  const f = await backgroundFixture();
+  const status = parseJson(await f.plugin.tool.delegate_status.execute({ task_ref: f.launched.task_ref }, f.context));
+  assert.equal(status.status, "running");
+  const resume = parseJson(await f.plugin.tool.task.execute({ subagent_type: "coding-reviewer", prompt: "Premature follow-up", task_id: f.launched.session_id }, f.context));
+  assert.equal(resume.error_code, "session_busy");
+  assert.equal(f.promptBodies.length, 1);
+});
+
+test("status and cancel refuse other parents and member sessions without leaking output", async () => {
+  const f = await backgroundFixture();
+  for (const session of ["unrelated-parent", f.launched.session_id]) {
+    const stranger = createToolContext(f.worktree, session);
+    const status = parseJson(await f.plugin.tool.delegate_status.execute({ task_ref: f.launched.task_ref }, stranger));
+    const cancelled = parseJson(await f.plugin.tool.delegate_cancel.execute({ task_ref: f.launched.task_ref }, stranger));
+    assert.equal(status.status, "failed");
+    assert.equal(status.session_id, undefined);
+    assert.equal(cancelled.ok, false);
+    assert.equal(cancelled.session_id, undefined);
+  }
+  assert.equal(parseJson(await f.plugin.tool.delegate_status.execute({ task_ref: f.launched.task_ref }, f.context)).status, "running");
+});
+
+test("cancelled task remains terminal after delayed busy, error and idle events", async () => {
+  const f = await backgroundFixture();
+  assert.equal(parseJson(await f.plugin.tool.delegate_cancel.execute({ task_ref: f.launched.task_ref }, f.context)).ok, true);
+  for (const type of ["session.status", "session.error", "session.idle"]) {
+    await f.plugin.event({ event: { type, properties: { sessionID: f.launched.session_id, status: { type: "busy" } } } });
+  }
+  assert.equal(parseJson(await f.plugin.tool.delegate_status.execute({ task_ref: f.launched.task_ref }, f.context)).status, "cancelled");
+});
+
+test("failed SDK cancellation response leaves task running", async () => {
+  const f = await backgroundFixture({ abortResponse: { error: { message: "Not permitted" } } });
+  assert.equal(parseJson(await f.plugin.tool.delegate_cancel.execute({ task_ref: f.launched.task_ref }, f.context)).ok, false);
+  assert.equal(parseJson(await f.plugin.tool.delegate_status.execute({ task_ref: f.launched.task_ref }, f.context)).status, "running");
+});
 
 async function runAfterHook(plugin, output) {
   await plugin["tool.execute.after"]?.(

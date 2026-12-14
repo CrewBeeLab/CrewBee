@@ -8,6 +8,7 @@ export type DelegateTaskErrorCode =
   | "unknown_agent"
   | "invalid_session_id"
   | "agent_session_mismatch"
+  | "session_busy"
   | "unsupported_mode"
   | "nested_delegate_forbidden"
   | "self_delegate_forbidden"

@@ -1,0 +1,59 @@
+{
+  "round": "原生用户闭环验证轮次 2026-11-28",
+  "referenceClient": "@tencent-ai/codebuddy-code@2.187.0",
+  "actualClientVersion": null,
+  "platform": "win32",
+  "node": "v24.13.1",
+  "discovery": {
+    "command": "where.exe codebuddy",
+    "exitCode": 1,
+    "errorCode": null,
+    "stdout": "",
+    "stderr": "INFO: Could not find files for the given pattern(s).\r\n"
+  },
+  "packageCheck": {
+    "path": "integrations/codebuddy-code/.artifacts/host-probe-2075f343ca0349cc9881d50a6d3335e9/host.tgz",
+    "bytes": 3607589,
+    "expectedIntegrity": "sha512-8XqiLfewZ+Rsz93zNuhlxsx3afhpUflfAFGhv5ZVBKhOBofmTPoF0stWyyUbMy2EudV6pY/tZsqVRnmkAIOROA==",
+    "actualIntegrity": "sha512-I9NSe3lmTFshLwpW0lQV6KrrIg6vpuws/q1wkO/T5RdGzSS+mk9ea381+dYZjKirohbNw6/sJVJQ8O0eBiOUVA==",
+    "integrityMatches": false,
+    "tarExitCode": 1,
+    "tarError": "tar: Truncated input file (needed 6482944 bytes, only 0 available)\r\ntar: Error exit delayed from previous errors"
+  },
+  "isolation": {
+    "runRoot": "integrations/codebuddy-code/.artifacts/native-ui-Wiv85a",
+    "configCreated": true,
+    "workspaceCreated": true,
+    "hostLaunched": false
+  },
+  "gates": {
+    "G1": {
+      "status": "受限",
+      "reason": "Prerequisite-only probe: see discovery/packageCheck. No UI/model test was run."
+    },
+    "G2": {
+      "status": "未验证",
+      "reason": "Prerequisite-only probe: see discovery/packageCheck. No UI/model test was run."
+    },
+    "G3": {
+      "status": "未验证",
+      "reason": "Prerequisite-only probe: see discovery/packageCheck. No UI/model test was run."
+    },
+    "G4": {
+      "status": "未验证",
+      "reason": "Prerequisite-only probe: see discovery/packageCheck. No UI/model test was run."
+    },
+    "G5": {
+      "status": "未验证",
+      "reason": "Prerequisite-only probe: see discovery/packageCheck. No UI/model test was run."
+    },
+    "G6": {
+      "status": "未验证",
+      "reason": "Prerequisite-only probe: see discovery/packageCheck. No UI/model test was run."
+    }
+  },
+  "conclusion": "待验证",
+  "modelCalls": 0,
+  "packageDownloads": 0,
+  "credentialsRead": false
+}

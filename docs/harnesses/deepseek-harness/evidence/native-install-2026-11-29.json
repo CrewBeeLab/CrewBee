@@ -1,0 +1,173 @@
+{
+  "date": "2026-11-29",
+  "reviewedHead": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+  "host": {
+    "pnpm": "11.25.0",
+    "dsh": "0.2.3-alpha.3",
+    "profile": "web",
+    "node": "24.22.3"
+  },
+  "nativeInstall": {
+    "exitCodes": [
+      0,
+      0
+    ],
+    "v2Fixture": {
+      "filesVerified": 23,
+      "sri": "sha512-E2SvH4y2JOBEDxHYGUGdoR2bLO730vru29VPp7YNy2LkpEgG44gQWDJQnnN0sie1ScBDL//NmuKwKaqcnMOGGg==",
+      "version": "0.1.0-preview.2",
+      "changedFiles": [
+        "cordis.patch.yml",
+        "package.json"
+      ],
+      "archiveSha256": "ba30c2da8bf54c924978a13fbd617c7fd63aa0b4908e994eb9b91c6e47edf361"
+    },
+    "source": "official DSH CLI forwarding to pnpm; hoisted profile node_modules, file: tarball declared, matching lockfile SRI, installation root had no same-named CrewBee package",
+    "v1": {
+      "filesVerified": 23,
+      "sri": "sha512-RKnlrUQ21W+2Ku17WocMhaBWmJ7Ap63VIGCgFykqU9uC7KEg596AKBWuaW5FFqNugPE3kUaGQf+yBr//pEW+Mw==",
+      "version": "0.1.0-preview.1",
+      "archiveSha256": "da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad"
+    },
+    "command": "dsh plugin --profile web add <local .tgz> --offline --ignore-scripts --config.auto-install-peers=false --store-dir <isolated store>"
+  },
+  "accurateLoad": {
+    "historicalProbeExit": 1,
+    "teamDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+    "historicalFailure": "Expected seven tools, actual empty array in a real bound blank Agent, with exact CrewBee section already assembled",
+    "historicalArchiveSha256": "391cd8ed2fe567588d24388e92e15442a269bd2501ac7647ab1a35ad3b70350a",
+    "sessions": [
+      {
+        "id": "crewbee-b2178e6b11bc05e3-research-preview-executor",
+        "lastTurn": 0,
+        "promptSha256": "e2de6bc5d1ec1483bd6ebb2e3505505894f4d56e1d87e05212fd016bf4c23d32",
+        "toolNames": [
+          "crewbee_delegate",
+          "crewbee_interrupt",
+          "crewbee_list",
+          "crewbee_message",
+          "glob",
+          "grep",
+          "read"
+        ],
+        "filteredAndDenied": [
+          "write",
+          "edit",
+          "apply_patch",
+          "bash",
+          "pwsh",
+          "subagent",
+          "send_message",
+          "plugin_manager"
+        ]
+      },
+      {
+        "id": "crewbee-b2178e6b11bc05e3-research-preview-leader",
+        "lastTurn": 0,
+        "promptSha256": "a2933ea368fde88a6d597b44d5509eafe4cd38786d5c0b1eff8609f8b4e229c4",
+        "toolNames": [
+          "crewbee_delegate",
+          "crewbee_interrupt",
+          "crewbee_list",
+          "crewbee_message",
+          "glob",
+          "grep",
+          "read"
+        ],
+        "filteredAndDenied": [
+          "write",
+          "edit",
+          "apply_patch",
+          "bash",
+          "pwsh",
+          "subagent",
+          "send_message",
+          "plugin_manager"
+        ]
+      },
+      {
+        "id": "crewbee-b2178e6b11bc05e3-research-preview-researcher",
+        "lastTurn": 0,
+        "promptSha256": "23508eb406a7fe14cfb9f7ad70c2067ce895bc75e6a39456cd77048f9c18d708",
+        "toolNames": [
+          "crewbee_delegate",
+          "crewbee_interrupt",
+          "crewbee_list",
+          "crewbee_message",
+          "glob",
+          "grep",
+          "read"
+        ],
+        "filteredAndDenied": [
+          "write",
+          "edit",
+          "apply_patch",
+          "bash",
+          "pwsh",
+          "subagent",
+          "send_message",
+          "plugin_manager"
+        ]
+      },
+      {
+        "id": "crewbee-b2178e6b11bc05e3-research-preview-reviewer",
+        "lastTurn": 0,
+        "promptSha256": "253c03250179abb93ee6d92180f0b2c97e4f7aa68c34f7f3cb9e6703f4f2be41",
+        "toolNames": [
+          "crewbee_delegate",
+          "crewbee_interrupt",
+          "crewbee_list",
+          "crewbee_message",
+          "glob",
+          "grep",
+          "read"
+        ],
+        "filteredAndDenied": [
+          "write",
+          "edit",
+          "apply_patch",
+          "bash",
+          "pwsh",
+          "subagent",
+          "send_message",
+          "plugin_manager"
+        ]
+      }
+    ],
+    "promptAssembly": "Native systemPrompt.assemble on each real blank Agent. Offline synthetic model metadata satisfies the deployment persona variable",
+    "historicalPackageInstalled": true,
+    "modelStreamRequests": 0
+  },
+  "customizationRetention": {
+    "userValue": "CB_NATIVE_INSTALL_USER_OVERRIDE_20261129",
+    "profileHashAfterV2Install": "02ba8c5895caeebcc1e271f534ff3c9c2d358eb1d9f8a4ed0dfc706133798425",
+    "profileHashAfterExplicitReapply": "8490d052e395f23b197c5d0e215e85ae12d0cbd94b0a45d7a09a070265e8306e",
+    "sourceHashesUnchanged": {
+      "executor.agent.md": "233a45991b5c9a395949db496735fa3eef137a2f31f2c9b7dbed030283e94fd9",
+      "leader.agent.md": "be235634fadde6d5807f7a755224c9635638aeeb99614554fe5e295bf173164b",
+      "researcher.agent.md": "7d91ebafdc86b7e0e4dd6dfd1ffeab66e36c7a668a815c94db43fa0a0cb0b259",
+      "reviewer.agent.md": "87ddfc3cd650550078bb39fbc08754051776cf772cd747a8bd8f3cc84b1b2257",
+      "team.manifest.yaml": "dcf4e127e4ed5508695fc48b3c7a4ea4c55cc28333f5efabbb96a60db1747402",
+      "TEAM.md": "bbaf46357fe782707fa45515b78dbd1602960d05a23e73411965be143d622775",
+      "team.policy.yaml": "63d653655a900bcd85de891c8f90f48d70feb8dbc154f234748bdd5532125029"
+    },
+    "reviewerDefaultAutomaticallyVisible": true,
+    "upstreamDefaultField": "Leader description",
+    "profileHashAfterV1Save": "02ba8c5895caeebcc1e271f534ff3c9c2d358eb1d9f8a4ed0dfc706133798425",
+    "userField": "Leader name",
+    "profileHashAfterColdStart": "8490d052e395f23b197c5d0e215e85ae12d0cbd94b0a45d7a09a070265e8306e",
+    "leaderDefaultAutomaticallyVisible": false,
+    "packageFilesComparedToEachArchiveBeforeAndAfter": true,
+    "upstreamValueAfterExplicitReapply": "CB_NATIVE_INSTALL_V2_LEADER_DEFAULT_20261129"
+  },
+  "limits": [
+    "No GUI or model session work",
+    "Stable preset identities only; v2 is a local metadata fixture",
+    "Profile editor replaces full configuration, so the controlled delta was explicitly reapplied",
+    "Package archives and proof of the fix are local artifacts; no distribution or release occurred"
+  ],
+  "shutdown": {
+    "port31877Listeners": 0,
+    "ownedNodeProcesses": 0
+  }
+}

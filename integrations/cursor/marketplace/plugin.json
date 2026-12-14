@@ -1,0 +1,12 @@
+{
+  "name": "crewbee-coding-team",
+  "version": "0.1.0-preview.2",
+  "description": "A CrewBee Coding Team Skill with native subagents for implementation, review, and evidence-based handoffs.",
+  "author": { "name": "CrewBeeLab" },
+  "repository": "https://github.com/CrewBeeLab/CrewBee",
+  "homepage": "https://www.crewbee.art",
+  "license": "MIT",
+  "logo": "assets/icon.svg",
+  "agents": "./agents/",
+  "skills": "./skills/"
+}

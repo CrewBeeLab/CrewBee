@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-28",
+  "platform": "win32",
+  "node": "v24.13.1",
+  "kind": "offline-supporting-experiment",
+  "artifactDirectory": "integrations/trae/.artifacts/roundtrip-u27wQB",
+  "actualHostLoaded": false,
+  "runtimeVerified": false,
+  "checks": {
+    "roleAndTeamRuleMarkersProjected": true,
+    "threeMembersPresent": true,
+    "v2ChangesProjected": true,
+    "existingCandidateOverwriteRefused": true,
+    "rejectedUpgradePreservedCandidateBytes": true,
+    "reexportV1ByteIdentical": true,
+    "authoredSourcesAndUnknownFieldAndCommentsUnchanged": true,
+    "repositoryFixtureUnchanged": true
+  },
+  "limitations": {
+    "hostNotExercised": true,
+    "noHostReloadOrRollback": true,
+    "noMergeImplemented": true,
+    "unknownManifestFieldInSnapshot": true,
+    "authoredCommentInSnapshot": false,
+    "snapshotIsNotLosslessSourceArchive": true
+  },
+  "sourceDigests": {
+    "v1": "56e4e734d7849c2cc765e87535e11c2846e056fbd9e92f6e098f6be2aa3c89c6",
+    "v2": "9f19c7bc0af9f1656a8c6b216362a70b91f4f0c11543443a2fd0f3b37d819a75"
+  },
+  "sourceFileHashes": {
+    "v1": {
+      "owner.agent.md": "b8e1f44457e9b11d6856d0e25795c28f3288259bcd9d993103a3cddb2eff3ee6",
+      "README.md": "8342aeaee376e842aafd2c18c4fe849e04c9f379f5c012660d8b8bb4ba94de97",
+      "reviewer.agent.md": "f5007a80a34435ff33f7af34a13d15d193921a9ad851498efa9de46240e3b6b4",
+      "structure.agent.md": "0257d5b86323900a4a61ddff847e0fb63c6b975db1c7dc19b0f178eff6e363f9",
+      "team.manifest.yaml": "c187bd932882b376ceecfc4ebdb0f014633a667802e6b02e71b3adb70f999c0c",
+      "team.policy.yaml": "7a36e96be547cbe923ad71b36d9cde723eeca782827fa4be812fb63e4d2fb7ff",
+      "tests.agent.md": "05a0f4e345eb98e439730b511920a8a26d873b167b55c78bfb6f786b0071f006"
+    },
+    "v2": {
+      "owner.agent.md": "b8e1f44457e9b11d6856d0e25795c28f3288259bcd9d993103a3cddb2eff3ee6",
+      "README.md": "8342aeaee376e842aafd2c18c4fe849e04c9f379f5c012660d8b8bb4ba94de97",
+      "reviewer.agent.md": "f5007a80a34435ff33f7af34a13d15d193921a9ad851498efa9de46240e3b6b4",
+      "structure.agent.md": "8f2c502a7f40dd11e3a65dfee7f1872681216ce918a6f820fb83222db9a328d7",
+      "team.manifest.yaml": "72a0f47c4439dc295c3c0fe8a90095590ec19a099361a402c7d4430305487958",
+      "team.policy.yaml": "ed53908a4a593d2f5ed606269bd37c70c9557532f00d28a8ebd3b677e168352f",
+      "tests.agent.md": "05a0f4e345eb98e439730b511920a8a26d873b167b55c78bfb6f786b0071f006"
+    }
+  },
+  "commands": [
+    {
+      "command": [
+        "node",
+        "integrations/trae/.artifacts/build-j6zukc/cli.cjs",
+        "--team",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/source-v1-custom",
+        "--out",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/candidate-v1",
+        "--mode",
+        "native",
+        "--acknowledge-owner-policy"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "stdout": {
+        "destination": "integrations/trae/.artifacts/roundtrip-u27wQB/candidate-v1",
+        "mode": "native",
+        "files": 8,
+        "errors": 0,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "command": [
+        "node",
+        "integrations/trae/.artifacts/build-j6zukc/cli.cjs",
+        "--team",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/source-v2-default",
+        "--out",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/candidate-v1",
+        "--mode",
+        "native",
+        "--acknowledge-owner-policy"
+      ],
+      "exitCode": 1,
+      "stderr": "Output directory already exists; choose a new directory. Nothing overwritten.",
+      "stdout": null
+    },
+    {
+      "command": [
+        "node",
+        "integrations/trae/.artifacts/build-j6zukc/cli.cjs",
+        "--team",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/source-v2-default",
+        "--out",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/candidate-v2",
+        "--mode",
+        "native",
+        "--acknowledge-owner-policy"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "stdout": {
+        "destination": "integrations/trae/.artifacts/roundtrip-u27wQB/candidate-v2",
+        "mode": "native",
+        "files": 8,
+        "errors": 0,
+        "runtimeVerified": false
+      }
+    },
+    {
+      "command": [
+        "node",
+        "integrations/trae/.artifacts/build-j6zukc/cli.cjs",
+        "--team",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/source-v1-custom",
+        "--out",
+        "integrations/trae/.artifacts/roundtrip-u27wQB/rollback-candidate-v1",
+        "--mode",
+        "native",
+        "--acknowledge-owner-policy"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "stdout": {
+        "destination": "integrations/trae/.artifacts/roundtrip-u27wQB/rollback-candidate-v1",
+        "mode": "native",
+        "files": 8,
+        "errors": 0,
+        "runtimeVerified": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "round": "2026-11-28",
+  "executedAt": "2026-11-28T16:02:20.748Z",
+  "hostVersion": "opencode v2.4.1",
+  "binarySha256": "0b97effff1d429e75c14673015cd7d07984b4f112d9d5667fe3cc0efd743381f",
+  "candidateSha256": "d5713315bda6a313995a4ad0bb0b59998fbe880df4c0003f090fd8573a59c149",
+  "result": "real-host-agent-discovery-and-process-reload-passed",
+  "modelRequest": false,
+  "team": {
+    "id": "general-team",
+    "version": "1.0.0",
+    "name": "General Team"
+  },
+  "sourceProjectionMatchesHost": true,
+  "nativeCustomAgentIds": [
+    "researcher",
+    "analyst"
+  ],
+  "projectedAgents": [
+    {
+      "id": "general-analyst",
+      "mode": "subagent",
+      "systemSha256": "4a3c5d5993bf54d0621b52fb6f9bf523cc59e70511833ca4d393d90a735a999b"
+    },
+    {
+      "id": "general-editor",
+      "mode": "subagent",
+      "systemSha256": "520963bf11d211686a1ed8adcb3e4967a93f672ad5e082ccd50a21543e63f28d"
+    },
+    {
+      "id": "general-leader",
+      "mode": "primary",
+      "systemSha256": "37d0f50d5deda47a48233d5a16e09cb5048b6564564e60e1608d7c11e155c7cf"
+    },
+    {
+      "id": "general-operator",
+      "mode": "subagent",
+      "systemSha256": "3872d5a665d1da0221cad8fa6c398d27a0f80f40e3847296a09297dee5674e61"
+    },
+    {
+      "id": "general-researcher",
+      "mode": "subagent",
+      "systemSha256": "8581412a310ade330680510999eb17938191c6e19c3ddea1dd1dd20d8b190fc5"
+    },
+    {
+      "id": "general-writer",
+      "mode": "subagent",
+      "systemSha256": "bb4bb1b371da77dfa8f1224d8d82105ccdf6a0d7f6e520f5c9cfd1e84d5142e2"
+    }
+  ],
+  "checks": [
+    {
+      "label": "version",
+      "args": [
+        "--version"
+      ],
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "native-agents",
+      "args": [
+        "debug",
+        "agents",
+        "--standalone"
+      ],
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "native-custom-agents",
+      "args": [
+        "debug",
+        "agents",
+        "--standalone"
+      ],
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "crewbee-config",
+      "args": [
+        "debug",
+        "config",
+        "--standalone"
+      ],
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "crewbee-r1",
+      "args": [
+        "debug",
+        "agents",
+        "--standalone"
+      ],
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "label": "crewbee-r2",
+      "args": [
+        "debug",
+        "agents",
+        "--standalone"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "gates": {
+    "G1": "passed-cli-only",
+    "G2": "limited-script-editing-only",
+    "G3": "limited-loading-only",
+    "G4": "passed-process-restart-only",
+    "G5": "unverified",
+    "G6": "limited-config-comparison-only"
+  },
+  "logs": [
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/summary.json",
+      "sha256": "853f1b039dfa0fd43dcb99bfd689072c9bbbd4300a4caa94b54a6f852f01bb0b"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/native-custom-agents.stdout.log",
+      "sha256": "aa05e43b4d76b9edb1096a42b8b1cf6c5c1aaef50586183b69d1befcdc3c6a63"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/crewbee-config.stdout.log",
+      "sha256": "b94742df584f7c540713974fbbeeca1fdba28231192f8a248ecdb058221a388f"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/crewbee-r1.stdout.log",
+      "sha256": "18164e9d000ee06f25f82574d7fe9a972b036bceb4603a3bb99ab987fe750ae3"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/crewbee-r1.stderr.log",
+      "sha256": "e4842f46cd3ef3d625de27ad4c3c9fca7282196c74b75961a0caf123a81b2b69"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/crewbee-r2.stdout.log",
+      "sha256": "694d16aafb8f5b2fa2e0583da2128897be3cfeb0fc2a4e8e4e5c92692fe0b0d1"
+    },
+    {
+      "path": "integrations/opencode/.artifacts/native-round-k9WGIO/source-inspection-r1.json",
+      "sha256": "cb28bb19d6bd9fbe100dfe1dfa8c6c55a4db3f29a0617e4179c4d388e7230dd0"
+    }
+  ],
+  "limits": [
+    "No GUI editing, model execution, native subagent notifications, follow-up or human intervention was tested.",
+    "Reload starts a fresh standalone host process; this does not establish live-session hot reload.",
+    "Unknown-field byte preservation during loading is not a template upgrade/conflict/rollback test."
+  ]
+}

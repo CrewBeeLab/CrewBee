@@ -1,0 +1,15 @@
+Usage: codebuddy agents [options]
+
+Open agent view to dispatch and manage background sessions
+
+Options:
+  --jobs                    Print sessions as a JSON array and exit (default:
+                            false)
+  --all                     Include completed sessions in --jobs output
+                            (default: false)
+  --cwd <path>              Only list sessions started under this directory
+  --model <model>           Model used for sessions dispatched from agent view
+  --permission-mode <mode>  Permission mode for sessions dispatched from agent
+                            view
+  --agent <agent>           Default main agent for dispatched sessions
+  -h, --help                display help for command

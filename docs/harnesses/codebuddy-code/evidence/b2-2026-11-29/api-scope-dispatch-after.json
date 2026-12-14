@@ -1,0 +1,25 @@
+{
+  "data": {
+    "cwd": "<workspace>\\integrations\\codebuddy-code\\.artifacts\\host-api-IuAD1r\\workspace",
+    "defaultAgentName": "cli",
+    "agents": [
+      {
+        "name": "cli",
+        "displayName": "cli",
+        "description": "cli agent",
+        "custom": false,
+        "modelInherited": true,
+        "source": "built-in"
+      },
+      {
+        "name": "cb-scope-probe",
+        "displayName": "cb-scope-probe",
+        "description": "CB-SCOPE-PROJECT-A (project)",
+        "custom": true,
+        "modelInherited": true,
+        "source": "project"
+      }
+    ],
+    "repoTargets": []
+  }
+}

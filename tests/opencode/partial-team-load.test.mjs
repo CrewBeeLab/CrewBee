@@ -230,7 +230,7 @@ responsibility_core:
 `;
 }
 
-test("invalid configured file-based teams are skipped without blocking valid teams or plugin startup", async () => {
+test("legacy loader can skip invalid Teams but plugin requires explicit disabling before startup", async () => {
   const workspace = mkdtempSync(path.join(os.tmpdir(), "crewbee-partial-load-"));
   const previousConfigDir = process.env.OPENCODE_CONFIG_DIR;
 
@@ -295,10 +295,7 @@ test("invalid configured file-based teams are skipped without blocking valid tea
     const library = loadDefaultTeamLibrary(workspace);
     const issues = validateTeamLibrary(library);
     const logs = [];
-    const plugin = await OpenCodeCrewBeePlugin(createPluginInput(workspace, logs));
-    const config = { agent: {} };
-
-    await plugin.config?.(config);
+    await assert.rejects(OpenCodeCrewBeePlugin(createPluginInput(workspace, logs)), /Skipped Team/);
 
     assert.ok(library.teams.some((team) => team.manifest.id === "coding-team"));
     assert.ok(library.teams.some((team) => team.manifest.id === "valid-team"));
@@ -307,13 +304,21 @@ test("invalid configured file-based teams are skipped without blocking valid tea
     assert.ok(!library.teams.some((team) => team.manifest.id === "legacy-team"));
     assert.ok(issues.some((issue) => issue.message.includes("Skipped Team 'broken-team'")));
     assert.ok(issues.some((issue) => issue.message.includes("Leader agent 'hidden-leader' must be user-selectable.")));
+    // An explicit user choice restores startup; implicit fallback is refused.
+    writeFile(path.join(configRoot, "crewbee.json"), createCrewBeeConfig([
+      { id: "coding-team", enabled: true },
+      { path: "@tmp/ValidTeam", enabled: true },
+      { path: "@tmp/BrokenTeam", enabled: false },
+      { path: "@tmp/HiddenLeaderTeam", enabled: false },
+    ]));
+    const plugin = await OpenCodeCrewBeePlugin(createPluginInput(workspace, logs));
+    const config = { agent: {} };
+    await plugin.config?.(config);
     assert.ok(config.agent["coding-leader"]);
     assert.ok(config.agent["valid-leader"]);
     assert.ok(!config.agent["broken-leader"]);
     assert.ok(!config.agent["hidden-leader"]);
     assert.ok(!config.agent["legacy-leader"]);
-    assert.ok(logs.some((entry) => entry.message.includes("Skipped Team 'broken-team'")));
-    assert.ok(logs.some((entry) => entry.message.includes("Leader agent 'hidden-leader' must be user-selectable.")));
   } finally {
     if (previousConfigDir === undefined) {
       delete process.env.OPENCODE_CONFIG_DIR;
@@ -325,7 +330,7 @@ test("invalid configured file-based teams are skipped without blocking valid tea
   }
 });
 
-test("invalid non-leader agents are skipped without invalidating the containing team", async () => {
+test("plugin rejects skipped non-leader profiles even when legacy loader returns the Team", async () => {
   const workspace = mkdtempSync(path.join(os.tmpdir(), "crewbee-agent-partial-load-"));
   const previousConfigDir = process.env.OPENCODE_CONFIG_DIR;
 
@@ -359,10 +364,7 @@ test("invalid non-leader agents are skipped without invalidating the containing 
     const library = loadDefaultTeamLibrary(workspace);
     const issues = validateTeamLibrary(library);
     const team = library.teams.find((entry) => entry.manifest.id === "partially-broken-team");
-    const plugin = await OpenCodeCrewBeePlugin(createPluginInput(workspace, logs));
-    const config = { agent: {} };
-
-    await plugin.config?.(config);
+    await assert.rejects(OpenCodeCrewBeePlugin(createPluginInput(workspace, logs)), /agent_profile_load_failed/);
 
     assert.ok(team);
     assert.deepEqual(
@@ -373,12 +375,9 @@ test("invalid non-leader agents are skipped without invalidating the containing 
       defaultConsults: [],
       defaultHandoffs: [],
     });
-    assert.ok(config.agent["partially-broken-partial-leader"]);
-    assert.ok(!config.agent["broken-extra"]);
     assert.ok(issues.some((issue) => issue.level === "error" && issue.blocking === false && issue.message.includes("Skipped Agent 'broken-extra.agent.md'")));
     assert.ok(!issues.some((issue) => issue.level === "error" && issue.blocking !== false));
-    assert.ok(logs.some((entry) => entry.level === "error" && entry.message.includes("Skipped Agent 'broken-extra.agent.md'")));
-    assert.ok(logs.some((entry) => entry.extra?.code === "agent_profile_load_failed"));
+    assert.deepEqual(logs, []);
   } finally {
     if (previousConfigDir === undefined) {
       delete process.env.OPENCODE_CONFIG_DIR;
@@ -500,7 +499,7 @@ test("plugin startup uses project crewbee config as default agent source", async
   }
 });
 
-test("plugin startup repairs invalid crewbee.json automatically", async () => {
+test("plugin startup preserves invalid crewbee.json and refuses implicit repair", async () => {
   const workspace = mkdtempSync(path.join(os.tmpdir(), "crewbee-plugin-config-invalid-"));
   const previousConfigDir = process.env.OPENCODE_CONFIG_DIR;
   const invalidContent = "{broken json";
@@ -512,24 +511,15 @@ test("plugin startup repairs invalid crewbee.json automatically", async () => {
     process.env.OPENCODE_CONFIG_DIR = configRoot;
     writeFile(path.join(configRoot, "crewbee.json"), invalidContent);
 
-    const plugin = await OpenCodeCrewBeePlugin(createPluginInput(workspace, logs));
-    const config = { agent: {} };
-
-    await plugin.config?.(config);
+    await assert.rejects(OpenCodeCrewBeePlugin(createPluginInput(workspace, logs)), /crewbee_config_parse_failed/);
 
     const configPath = path.join(configRoot, "crewbee.json");
     const backupPath = `${configPath}.bak`;
 
-    assert.deepEqual(
-      JSON.parse(readFileSync(configPath, "utf8")),
-      JSON.parse(readFileSync(path.join(process.cwd(), "templates", "crewbee.json"), "utf8")),
-    );
-    assert.equal(existsSync(path.join(configRoot, "teams", "general-team", "team.manifest.yaml")), true);
-    assert.equal(readFileSync(backupPath, "utf8"), invalidContent);
-    assert.ok(config.agent["coding-leader"]);
-    assert.ok(logs.some((entry) => entry.message.includes("CrewBee auto-repaired Team config")));
-    assert.ok(logs.some((entry) => entry.extra?.reason === "repaired-invalid"));
-    assert.ok(logs.some((entry) => entry.extra?.backupPath === backupPath));
+    assert.equal(readFileSync(configPath, "utf8"), invalidContent);
+    assert.equal(existsSync(backupPath), false);
+    assert.equal(existsSync(path.join(configRoot, "teams")), false);
+    assert.deepEqual(logs, []);
   } finally {
     if (previousConfigDir === undefined) {
       delete process.env.OPENCODE_CONFIG_DIR;

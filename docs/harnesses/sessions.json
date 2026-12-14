@@ -1,100 +1,1539 @@
 {
   "createdAt": "2026-11-28",
   "projectId": "23437c43-4947-4d40-8702-cd2b043cd827",
-  "stage": "dispatched-not-validated",
+  "stage": "preview-adapters-and-release-preparation-integrated-main",
   "threads": [
     {
       "slug": "codex",
       "harness": "Codex",
       "threadId": "01a222b4-0b94-7a11-81bb-991737c3269e",
       "hostId": "local",
-      "branch": "harness/codex"
+      "branch": "harness/codex",
+      "commit": "f6524ff78f02e751b0e5c62d78a7b57072ea4a70",
+      "pushed": true,
+      "pullRequest": {
+        "number": 14,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/14",
+        "state": "OPEN",
+        "isDraft": true,
+        "baseRefName": "harness/shared",
+        "headRefName": "harness/codex",
+        "headRefOid": "f6524ff78f02e751b0e5c62d78a7b57072ea4a70",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "f6524ff78f02e751b0e5c62d78a7b57072ea4a70",
+          "checkCounts": {
+            "SUCCESS": 9
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188561316"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "296b57bcdbefa4761c41685bb52af32a46681e82",
+          "finalHead": "f6524ff78f02e751b0e5c62d78a7b57072ea4a70",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "打包先构建后动态 import；显式输入清单、摘要与 .pending；声明快照非源备份",
+          "targetedValidation": "仅静态自审、node --check、diff 检查；新运行断言未执行",
+          "remainingLimitations": "本机接入与验收继续暂停；新包未验证",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/14",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "status": "static-design-only-local-work-paused",
+        "published": false
+      }
     },
     {
       "slug": "claude-code",
       "harness": "Claude Code",
       "threadId": "01a222b4-0e91-7660-b7b8-d3d34c67b10e",
       "hostId": "local",
-      "branch": "harness/claude-code"
+      "branch": "harness/claude-code",
+      "commit": "f08a199f2b1e870547834d1ddd3a88b10415a0c1",
+      "pushed": true,
+      "pullRequest": {
+        "number": 16,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/16",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/claude-code",
+        "headRefOid": "f08a199f2b1e870547834d1ddd3a88b10415a0c1",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
+          "checkCounts": {
+            "SUCCESS": 11
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188666116",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188666139"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "5b93650436df1ec2cc2a0bb526d656b397656146",
+          "finalHead": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "保留 consult/handoff 说明与投影路径；候选隔离、拒绝链接源文件；预检环境白名单",
+          "targetedValidation": "本地新增 3 通过、1 文件 symlink 跳过；局部类型及受影响归档检查",
+          "remainingLimitations": "原生发现/Hook 身份、GUI/模型未验收；有限验证",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/16",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "fc3f6b7a38df5bdb5b1e4d04107bbe328e23b180",
+          "evidence": "核对当前候选归档摘要和四个角色 ID，确认官方无凭据验证入口。",
+          "remaining": "缺完整且可校验的 Windows x64 2.1.332 CLI。"
+        },
+        "mergedAt": "2026-12-01T20:26:07Z",
+        "mergeCommit": "d2662df99c86dd19d99246b9521c67c231b70149",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "17 项通过、1 权限跳过，归档解包通过；原生发现后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/claude-code/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/30",
+          "checksAtSnapshot": {
+            "FAILURE": 1,
+            "IN_PROGRESS": 2,
+            "SUCCESS": 10,
+            "QUEUED": 1
+          },
+          "ciHead": "f08a199f2b1e870547834d1ddd3a88b10415a0c1"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/claude-code",
+        "head": "5d357eec9c7d7c606a954c7e9b2b502311844b6d",
+        "pullRequest": {
+          "number": 52,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/52",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "5773ec8f9773fb71b3cb684d48babe63104e51c3"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924346759",
+          "head": "5d357eec9c7d7c606a954c7e9b2b502311844b6d",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/claude-code",
+        "releaseGuide": "docs/harnesses/claude-code/release.md",
+        "published": false
+      }
     },
     {
       "slug": "workbuddy",
       "harness": "WorkBuddy",
       "threadId": "01a222b4-10e1-7d23-8d57-692acc28cf18",
       "hostId": "local",
-      "branch": "harness/workbuddy"
+      "branch": "harness/workbuddy",
+      "commit": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2",
+      "pushed": true,
+      "pullRequest": {
+        "number": 13,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/13",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/workbuddy",
+        "headRefOid": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
+          "checkCounts": {
+            "SUCCESS": 9
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188774045"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "4eaf7217b4ff46f78111dba301e2b2d058961e46",
+          "finalHead": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文与唯一来源选择；未映射字段诊断；包/ZIP 白名单、摘要与不覆盖输出",
+          "targetedValidation": "新增 7 项及受影响 3 项通过；局部类型检查",
+          "remainingLimitations": "专家团导入/升级与 settings 契约未确认；硬链接文件系统前置",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/13",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "e4c4c2cc66b91530c049b999bed0d6e58edcd019",
+          "evidence": "核对官方项目 Agent 字段、项目优先级和工作区信任条件，准备两份隔离项目供验证发现和覆盖。",
+          "remaining": "待桌面隔离时段。斜杠补全只能证明项目发现，Agent 与规则加载仍需单独核验。专家团 ZIP 继续暂缓。"
+        },
+        "mergedAt": "2026-12-01T20:24:59Z",
+        "mergeCommit": "df2682631258e79b0f3e85cc2de9b9aea338d7e0",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "通用与 Coding 项目 ZIP 通过；完整专家团导入暂缓",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/workbuddy/project-preview.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/28",
+          "checksAtSnapshot": {
+            "QUEUED": 11,
+            "IN_PROGRESS": 2
+          },
+          "ciHead": "fdd7978e41fa2dbbcf94bfcd46ea960030cb2fe2"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/workbuddy",
+        "head": "ca1429f315aa5d38fee3bb65707ea4e10cf0d051",
+        "pullRequest": {
+          "number": 50,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/50",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "e7b8f63cd97cede8081afa9a1dd024e5973483db"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46925749809",
+          "head": "ca1429f315aa5d38fee3bb65707ea4e10cf0d051",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/workbuddy",
+        "releaseGuide": "docs/harnesses/workbuddy/release.md",
+        "published": false
+      }
     },
     {
       "slug": "deepseek-harness",
       "harness": "DeepSeek Harness",
       "threadId": "01a222b4-1358-7192-b0df-a20ec1b148cb",
       "hostId": "local",
-      "branch": "harness/deepseek-harness"
+      "branch": "harness/deepseek-harness",
+      "commit": "42f13c4735dd11bac81b17b298b85fe5810250b7",
+      "pushed": true,
+      "pullRequest": {
+        "number": 24,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/24",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/deepseek-harness",
+        "headRefOid": "42f13c4735dd11bac81b17b298b85fe5810250b7",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-30T12:52:33+08:00",
+          "headRefOid": "2f7cf932dff44474e8ee0145442569b463ade070",
+          "checkCounts": {
+            "SUCCESS": 13,
+            "SKIPPED": 2
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292597",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292614",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292525"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "GitHub Actions on PR synthetic merge 971b5fc against main at 268a8f7. Preview artifact and native checks are recorded separately."
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "9f46467171e8984074f73e78ddc7dae6a7d89b63",
+          "finalHead": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "拒绝链接源、按字节复制；保留合法特殊文件名；转换预检、manifest 最后写入",
+          "targetedValidation": "新增 4 通过、1 文件 symlink 跳过；junction、源保留与失败输出覆盖",
+          "remainingLimitations": "旧包不含修复；源回写、原子 revision、模型/GUI 未验收",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "10a86febfc908c88ae1aaf0567c0cb742c792179",
+          "evidence": "当前提交重建包的 23 个文件逐项哈希一致。手工解包到隔离 profile 后，官方 0.2.3-alpha.3 Plugin Manager 按包名发现并启用，四个 preset 健康。Leader 自定义名可保存、冷启动保留，源和包配置字节未变。",
+          "remaining": "排除旧实验同名包后通过。包管理器安装、GUI、源回写、原子升级和模型协作待验证。"
+        },
+        "nativeAcceptance": {
+          "date": "2026-11-29",
+          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+          "installAndAccurateLoad": "官方 DSH 0.2.3-alpha.3 通过 `dsh plugin --profile web add` 安装两版本地归档，锁文件完整性和各 23 个文件均核对通过。真实空会话发现旧过滤把已授权工具全部隐藏。修复后四个角色提示匹配包内原文，实际可见工具为 read、glob、grep 加四个 CrewBee 协作工具。写入、Shell 和宿主默认委派被过滤且被守卫拒绝。",
+          "customizationRetention": "原生更新保留 Leader 自定义名，整行覆盖会挡住同一行的新描述，Reviewer 未定制行的新默认值直接生效。以 v2 配置为基础只重放名称改动后，冷启动同时保留用户值和新默认。",
+          "modelRequests": 0,
+          "limitedValidation": true,
+          "evidence": "https://github.com/CrewBeeLab/CrewBee/blob/23721993650dfa2c29c832c9d399a880da55597b/docs/harnesses/deepseek-harness/evidence/native-install-2026-11-29.json"
+        },
+        "modelAcceptance": {
+          "date": "2026-11-29",
+          "recordedDate": "2026-11-30",
+          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+          "hostVersion": "0.2.3-alpha.3",
+          "packageVersion": "0.1.0-preview.1",
+          "archiveSha256": "da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad",
+          "teamDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+          "provider": "deepseek-account",
+          "model": "deepseek-flash",
+          "outcome": "PASS for one fixed three-file read-only G3 case",
+          "supportStage": "C limited validation preview",
+          "submittedTasks": 1,
+          "modelStreams": 17,
+          "additionalModelRequestsForEvidence": 0,
+          "completedChildRoles": [
+            "researcher",
+            "executor",
+            "reviewer"
+          ],
+          "memberOverlapMs": 2202,
+          "handoff": "Both findings and file citations reached the reviewer through the third native delegation.",
+          "reviewedFindings": 2,
+          "fixtureBytesUnchanged": true,
+          "unauthorizedToolExecutions": 0,
+          "remaining": [
+            "Additional crewbee_message paths, delivery and recovery cases beyond the one verified sibling edge",
+            "User intervention, cancellation and recovery",
+            "Other host versions or models",
+            "GUI Team editing and source writeback",
+            "Production upgrade, atomic migration, remote distribution and G6 value"
+          ],
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24"
+        },
+        "directMessageAcceptance": {
+          "date": "2026-11-30",
+          "headRefOid": "23721993650dfa2c29c832c9d399a880da55597b",
+          "hostVersion": "0.2.3-alpha.3",
+          "packageVersion": "0.1.0-preview.1",
+          "archiveSha256": "da7d0fae3e3c8c67ac5d5700935057d1aef646998c8d2b4eae23388e6c34d2ad",
+          "directProjectionDigest": "91665f55910720a00d8742573f548463749dab3e74f705d00241249359249414",
+          "defaultOwnerDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+          "provider": "deepseek-account",
+          "model": "deepseek-flash",
+          "edge": [
+            "research-preview-researcher",
+            "research-preview-executor"
+          ],
+          "outcome": "PASS for one direct sibling edge with same-process cold resume",
+          "senderCallAndResultSeq": [
+            15,
+            16
+          ],
+          "receiverInboxInputAckAndCompletionSeq": [
+            18,
+            22,
+            24,
+            26
+          ],
+          "sameMessageId": true,
+          "source": "agent-message",
+          "modelStreams": 4,
+          "additionalModelRequestsForEvidence": 0,
+          "initialProbeLimitation": "Cold-resume notification woke a Leader turn. The probe blocked its inference; durable records verified delivery and receipt without replay.",
+          "fixtureBytesUnchanged": true,
+          "remaining": [
+            "Active receiver and other edges",
+            "Owner rejection and retries",
+            "Process-restart recovery and notification policy"
+          ],
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/24"
+        },
+        "previewCandidate": {
+          "date": "2026-11-30",
+          "headRefOid": "2f7cf932dff44474e8ee0145442569b463ade070",
+          "baseRefOid": "268a8f7a709b6c33fc9e8133a71cda36bc3a12cd",
+          "syntheticMergeCommit": "971b5fcaa10dbcfed80b52af677debfd1aa90bc8",
+          "syntheticMergeTree": "cbeacd081315c7d9c02cabf16ec874695eec274e",
+          "mergeability": "MERGEABLE",
+          "mergeStateStatus": "CLEAN",
+          "autoMergeEnabled": false,
+          "package": "crewbee-deepseek-harness@0.1.0-preview.1",
+          "npmChannel": "preview",
+          "archiveSha256": "f6f3083b5b26b708a1c5ca456149677590a3b56f2193397847c63d745558d116",
+          "archiveSRI": "sha512-yIukPUpdl/Wp8jTPjzxvXq8e72DZFrk8swxImJgb31FT3wIAjGyvU2IYZPQT2h/1ojO2rPtKlViiL2ghMll/Wg==",
+          "archiveFiles": 23,
+          "nativeInstall": {
+            "hostVersion": "0.2.3-alpha.3",
+            "teamDigest": "39dde33bd7ad7cd9542505074cf510d93c8aeee1ec0ffefb58f6bf05fc0b5af1",
+            "matchedRolePromptsAndToolAllowlist": 4,
+            "modelStreams": 0
+          },
+          "targetedTests": {
+            "linuxCiPassed": 17,
+            "windowsLocalPassed": 16,
+            "windowsLocalSkippedForPermissions": 1
+          },
+          "ciUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603",
+          "artifactUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46305292603/artifacts/15326679744",
+          "published": false,
+          "remaining": [
+            "PR review and approved merge",
+            "Main-commit candidate and npm publisher package permission",
+            "Post-publication registry integrity and official package-name install"
+          ]
+        },
+        "mergedAt": "2026-12-01T20:25:43Z",
+        "mergeCommit": "7a1019c6fec010b0618db9c1cf82e07528549449",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "原生安装、四 preset、卸载通过；固定旧归档模型协作已有证据",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/deepseek-harness/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/35",
+          "checksAtSnapshot": {
+            "QUEUED": 11,
+            "SKIPPED": 2,
+            "SUCCESS": 1,
+            "IN_PROGRESS": 1
+          },
+          "ciHead": "42f13c4735dd11bac81b17b298b85fe5810250b7"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/deepseek-harness",
+        "head": "61d4bfe65c4843e3a557dd4d982897173790eedf",
+        "pullRequest": {
+          "number": 49,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/49",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "aaee70d03305a9a2b5a741491fc85d3744cf6871"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924409736",
+          "head": "61d4bfe65c4843e3a557dd4d982897173790eedf",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/deepseek-harness",
+        "releaseGuide": "docs/harnesses/deepseek-harness/release.md",
+        "published": false
+      }
     },
     {
       "slug": "kimi-code",
       "harness": "Kimi Code",
       "threadId": "01a222b4-37cb-7c02-b93a-07726162a4f8",
       "hostId": "local",
-      "branch": "harness/kimi-code"
+      "branch": "harness/kimi-code",
+      "commit": "78957496531a387b7cd487dc00df5504a4698d36",
+      "pushed": true,
+      "pullRequest": {
+        "number": 15,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/15",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/kimi-code",
+        "headRefOid": "78957496531a387b7cd487dc00df5504a4698d36",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T19:03:50+08:00",
+          "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+          "checkCounts": {
+            "SUCCESS": 9
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46255144454"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "GitHub Actions on the current draft head. Native validation is recorded separately."
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "ce80e24e1a95c1ac45f4015aa15be4d3a3da7afa",
+          "finalHead": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文、Team 投影/治理保留；工具 own-property 检查；独立包白名单、原生入口与 ZIP 晋升保护",
+          "targetedValidation": "新增 9 项及受影响旧用例 3 项通过；局部类型与 adapter 编译；包含 Windows junction",
+          "remainingLimitations": "原生加载/协作/GUI 未验收；ZIP 晋升需硬链接，强制退出可能留临时收据",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/15",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "a0d4dcd55946cf949d0281c3d3a508954dbff8da",
+          "evidence": "官方 2.8.1 固定二进制通过 SHA-256 验证。本地 REST 安装诊断为空，四个角色可分别绑定空会话，角色文件字节与投影一致。安装前、未知角色、禁用后三个反例均拒绝，模型请求为 0。",
+          "remaining": "同名遮蔽、会话中正文实际应用、模型协作及 GUI 定制升级待验证。"
+        },
+        "nativeAcceptance": {
+          "date": "2026-11-29",
+          "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+          "installAndAccurateLoad": "官方 CLI 2.8.1 本地 REST 安装 v1 和 v2 候选通过。四个角色的空会话记录验证渲染后的提示和工具。用各作用域独有标记和工具确认同名优先级为项目、用户、插件。",
+          "customizationRetention": "Kimi 原生重装会替换托管文件，手改定制会丢失。将定制并入独立 v2 源后再导出重装，冷启动保留角色规则、Team 规则及新版使命。新增只读 `preflight-reinstall`，将托管副本与独立旧导出按字节比较，有改动时返回失败并提示先保留副本。",
+          "modelRequests": 0,
+          "limitedValidation": true,
+          "evidence": "https://github.com/CrewBeeLab/CrewBee/blob/9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376/docs/harnesses/kimi-code/status.md"
+        },
+        "modelAcceptance": {
+          "date": "2026-11-30",
+          "headRefOid": "9e3493c58c2b9f61f99c709cfad3f2e8fdcdf376",
+          "hostVersion": "2.8.1",
+          "model": "kimi-code/kimi-for-coding",
+          "outcome": "BLOCKED by provider account entitlement",
+          "submittedTasks": 1,
+          "failureCode": "provider.auth_error",
+          "completedChildRoles": [],
+          "handoff": "Not run",
+          "independentReview": "Not run",
+          "fixtureBytesUnchanged": true,
+          "remaining": [
+            "Use an entitled Kimi Code account in the isolated profile before another attempt",
+            "Actual member execution, handoff and review"
+          ]
+        },
+        "mergedAt": "2026-12-01T20:25:07Z",
+        "mergeCommit": "8d75d33f469543099adee8c05b268b1abb3fcf0d",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "32 项通过，原生安装与卸载通过；模型账号权限后续处理",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/kimi-code/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/34",
+          "checksAtSnapshot": {
+            "QUEUED": 10,
+            "SKIPPED": 2,
+            "SUCCESS": 2
+          },
+          "ciHead": "78957496531a387b7cd487dc00df5504a4698d36"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/kimi-code",
+        "head": "0248be39674da2290ecb1b85174d68ebb41a530b",
+        "pullRequest": {
+          "number": 51,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/51",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "aa10d103d97257785022b38f662489fdb4cd7f09"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924171908",
+          "head": "0248be39674da2290ecb1b85174d68ebb41a530b",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/kimi-code",
+        "releaseGuide": "docs/harnesses/kimi-code/release.md",
+        "published": false
+      }
     },
     {
       "slug": "qwen-code",
       "harness": "Qwen Code",
       "threadId": "01a222b4-3a46-7a80-97a8-1a2227392372",
       "hostId": "local",
-      "branch": "harness/qwen-code"
+      "branch": "harness/qwen-code",
+      "commit": "619f9c1bfb279158d00ec359f26ea72899dc6128",
+      "pushed": true,
+      "pullRequest": {
+        "number": 21,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/21",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/qwen-code",
+        "headRefOid": "619f9c1bfb279158d00ec359f26ea72899dc6128",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "9837146763596236d42dc0a2a5feb35591835a05",
+          "checkCounts": {
+            "SUCCESS": 11
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188696165",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188696169"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "b8011ad4c30cc6af11f504f34022834cc28c97b1",
+          "finalHead": "9837146763596236d42dc0a2a5feb35591835a05",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文、角色 ID 与边级配置拒绝；Leader 指令/治理保留；构建摘要与候选白名单",
+          "targetedValidation": "新增 7/7；局部构建与类型检查；真实 tar 清单及 junction",
+          "remainingLimitations": "宿主未可运行；源/原生副本双编辑来源未解决",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/21",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "9837146763596236d42dc0a2a5feb35591835a05",
+          "evidence": "用 v0.29.0 官方解析器验证独立命名副本及可编辑字段，三方差异预览检出描述和提示正文冲突，源文件字节保持不变。",
+          "remaining": "官方更新解析会丢弃未知字段，整段提示正文无法可靠还原为结构化 Team。真实客户端与无损写回待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:28Z",
+        "mergeCommit": "acf1c0889fadacd0a34ab88624a3bff393b63697",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "8 文件候选及两项回归通过；原生安装和 GUI 副本后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/qwen-code/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/37",
+          "checksAtSnapshot": {
+            "QUEUED": 10,
+            "IN_PROGRESS": 2,
+            "SKIPPED": 2,
+            "SUCCESS": 2
+          },
+          "ciHead": "619f9c1bfb279158d00ec359f26ea72899dc6128"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/qwen-code",
+        "head": "b85043c6f98c4db5c25012fb8873215fffbb6c40",
+        "pullRequest": {
+          "number": 45,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/45",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "acf6138b66e82f23036b7a1aaf6da8a34755cc5f"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924073273",
+          "head": "b85043c6f98c4db5c25012fb8873215fffbb6c40",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/qwen-code",
+        "releaseGuide": "docs/harnesses/qwen-code/release.md",
+        "published": false
+      }
     },
     {
       "slug": "codebuddy-code",
       "harness": "CodeBuddy Code",
       "threadId": "01a222b4-3cbe-7e41-9e0b-513c4dacc70c",
       "hostId": "local",
-      "branch": "harness/codebuddy-code"
+      "branch": "harness/codebuddy-code",
+      "commit": "4e672cc382fc6cbcde25d872175888080f215aa2",
+      "pushed": true,
+      "pullRequest": {
+        "number": 17,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/17",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/codebuddy-code",
+        "headRefOid": "4e672cc382fc6cbcde25d872175888080f215aa2",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "df2de34f46a1b56ba74d13558359b2a829958108",
+          "checkCounts": {
+            "SUCCESS": 13
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188815552",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188815635"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "370d657ed933c65f9cac8badff7116c565c30511",
+          "finalHead": "df2de34f46a1b56ba74d13558359b2a829958108",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "公共严格预检；完整已映射 manifest 投影；候选绑定干净提交、摘要与路径；.partial 归档",
+          "targetedValidation": "新增 5/5、局部类型检查；受影响 owner 包/回读 12 文件通过",
+          "remainingLimitations": "tar 失败注入未做；Leader/UI 绑定、未知字段和真实协作未解决",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/17",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "df2de34f46a1b56ba74d13558359b2a829958108",
+          "evidence": "Windows 官方 2.187.0 验证并启用了当前 preview.3，原生 reload 计数为 4 个 Agent、0 错误。插件根 `settings.json` 的 Leader 字段能被读取，显式 `--agent` 也能改变宿主报告的默认字符串。",
+          "remaining": "两条路径的 job dispatch 目录仍只列内置 `cli`。ACP 空会话要求认证，Leader 实际绑定和逐角色执行待验证。Web UI 方向仍缺公开绑定机制。"
+        },
+        "mergedAt": "2026-12-01T20:24:01Z",
+        "mergeCommit": "413eba08303c728d7da793bbb18287f6b9e44cf7",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "15 项测试及双模式归档通过；原生 manifest 通过，Leader 绑定后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/docs/harnesses/codebuddy-code/quickstart.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/36",
+          "checksAtSnapshot": {
+            "FAILURE": 1,
+            "IN_PROGRESS": 2,
+            "SUCCESS": 9,
+            "QUEUED": 4
+          },
+          "ciHead": "4e672cc382fc6cbcde25d872175888080f215aa2"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/codebuddy-code",
+        "head": "97297297d72274316e25f5ad9a5e1cc2d1c76ae5",
+        "pullRequest": {
+          "number": 54,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/54",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "6a21aa012dbd420bc9d4bf213bfa06fd654a8802"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924583482",
+          "head": "97297297d72274316e25f5ad9a5e1cc2d1c76ae5",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/codebuddy-code",
+        "releaseGuide": "docs/harnesses/codebuddy-code/release.md",
+        "published": false
+      }
     },
     {
       "slug": "cursor",
       "harness": "Cursor",
       "threadId": "01a222b4-3ed2-7761-ba0e-424c61a4792a",
       "hostId": "local",
-      "branch": "harness/cursor"
+      "branch": "harness/cursor",
+      "commit": "4ec362fe10c5b3aefcea5127c360039b9518c151",
+      "pushed": true,
+      "pullRequest": {
+        "number": 22,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/22",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/cursor",
+        "headRefOid": "4ec362fe10c5b3aefcea5127c360039b9518c151",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T18:02:51+08:00",
+          "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
+          "checkCounts": {
+            "SUCCESS": 11
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249862510",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249862511"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "GitHub Actions snapshot on the updated draft PR head"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "d36cbab283d1a04d8581a03bebff669e03f37125",
+          "finalHead": "52ba27f9c576c6b69be11824c51ef70447887e0f",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文与空路径拒绝；按源重建核对收据/文件全集；打包白名单与失败候选隔离",
+          "targetedValidation": "新增 6 项与受影响 4 项，共 10 个不同用例通过；局部类型检查",
+          "remainingLimitations": "原生加载、权限及 GUI 未验收；旧包不含修复",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/22",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "b4375bbac5e48a1e589b0cf875d662e139b5b363",
+          "evidence": "`b4375bb` 修复生成 Skill 名称和描述超限。4 项定向检查、2 份官方 schema 校验、11 项 PR CI 通过。",
+          "remaining": "未取得可用 CLI，真实客户端发现和执行待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:36Z",
+        "mergeCommit": "76f27a895233babdb239740dabc0d758673ca8c2",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "自定义 Team 的复制、验证、安装通过；真实宿主执行后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/cursor/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/32",
+          "checksAtSnapshot": {
+            "QUEUED": 9,
+            "IN_PROGRESS": 3,
+            "SUCCESS": 2
+          },
+          "ciHead": "4ec362fe10c5b3aefcea5127c360039b9518c151"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/cursor",
+        "head": "44d9b09b2158e5b3ef8bc106a496e86908176881",
+        "pullRequest": {
+          "number": 53,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/53",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "2e39e9687bab954446f3de14125e47906ccf38a5"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924346613",
+          "head": "44d9b09b2158e5b3ef8bc106a496e86908176881",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/cursor",
+        "releaseGuide": "docs/harnesses/cursor/release.md",
+        "published": false
+      }
     },
     {
       "slug": "gemini-cli",
       "harness": "Gemini CLI",
       "threadId": "01a222b4-74e8-7470-9613-8abb1b15bb17",
       "hostId": "local",
-      "branch": "harness/gemini-cli"
+      "branch": "harness/gemini-cli",
+      "commit": "9add95938d551c330571ce8a8b842dc1f97fbe2d",
+      "pushed": true,
+      "pullRequest": {
+        "number": 19,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/19",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/gemini-cli",
+        "headRefOid": "9add95938d551c330571ce8a8b842dc1f97fbe2d",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "6af9d36175ad27948354154185d7b1352ff45ff3",
+          "checkCounts": {
+            "SUCCESS": 9
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188681805"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "0e7e863c68067b78461cbcb8bf8b6f038be8e068",
+          "finalHead": "6af9d36175ad27948354154185d7b1352ff45ff3",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文；保留 Team scope/角色指导；工具 own-property 检查；输出预检与归档隔离",
+          "targetedValidation": "2 个新增用例通过；manifest-last 改动后仅重跑受影响用例；局部编译",
+          "remainingLimitations": "复杂通信、实际增益/GUI 未验收；归档晋升依赖硬链接",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/19",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "6af9d36175ad27948354154185d7b1352ff45ff3",
+          "evidence": "官方 0.71.1 在隔离目录原生发现 Extension 为 active，正确解析三名角色的正文、模型配置和工具，13 个安装文件与投影哈希一致。",
+          "remaining": "安装命令复制完成后超时。正常退出及真实会话中的 Agent、Hook、Policy 生效待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:14Z",
+        "mergeCommit": "e8caff164ed539f1eb85a8e982f90236394fc8f6",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "隔离安装、三角色发现与卸载通过；模型协作待试用",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/gemini-cli/PREVIEW.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/33",
+          "checksAtSnapshot": {
+            "IN_PROGRESS": 3,
+            "QUEUED": 8,
+            "SUCCESS": 1
+          },
+          "ciHead": "9add95938d551c330571ce8a8b842dc1f97fbe2d"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/gemini-cli",
+        "head": "8976d0e30f65bfa5568673191de38cc4c4455001",
+        "pullRequest": {
+          "number": 46,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/46",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "5b24199be45b21779e5fc11025c1e1f283c233c3"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924086949",
+          "head": "8976d0e30f65bfa5568673191de38cc4c4455001",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/gemini-cli",
+        "releaseGuide": "docs/harnesses/gemini-cli/release.md",
+        "published": false
+      }
     },
     {
       "slug": "copilot-cli",
       "harness": "GitHub Copilot",
       "threadId": "01a222b4-78fa-7681-8814-d21de0a8c122",
       "hostId": "local",
-      "branch": "harness/copilot-cli"
+      "branch": "harness/copilot-cli",
+      "commit": "9ee7ae68faddc068a2330230aaf014cf3f3ea315",
+      "pushed": true,
+      "pullRequest": {
+        "number": 18,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/18",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/copilot-cli",
+        "headRefOid": "9ee7ae68faddc068a2330230aaf014cf3f3ea315",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T18:02:51+08:00",
+          "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
+          "checkCounts": {
+            "SUCCESS": 9
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249871670"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "GitHub Actions snapshot on the updated draft PR head"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "796fc84f6aa24dff78252c0812c6678c0514307e",
+          "finalHead": "b892463f864bb1f6f2127c9316315006fd680358",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "Team 指导保留；修复 __proto__ 清单遗漏；输出键/路径整体验证；失败归档隔离",
+          "targetedValidation": "新增边界 5 项及指导/归档回读 2 项通过；局部类型检查",
+          "remainingLimitations": "新 VS Code 隔离、信任/登录、GUI/原生消息仍待安排",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/18",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "fe88bf5d7878b01ec3d22dcd17a2bf6e55c78830",
+          "evidence": "`fe88bf5` 在打包后的启动器加入只读预检，核对四个角色 ID、Leader 和源摘要，发现标准用户或项目目录内同名定义时停止启动。4 项定向检查和 9 项 PR CI 通过。",
+          "remaining": "宿主真正选用的来源、外部插件或组织策略覆盖，以及 VS Code 隔离与 GUI 仍待验证。"
+        },
+        "mergedAt": "2026-12-01T20:26:14Z",
+        "mergeCommit": "780742f51a47c7190ef8fa9649bc7d0642fbeb09",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "12 文件归档与四角色预检通过；原生 CLI/GUI 后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/copilot-cli/preview-guide.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/31",
+          "checksAtSnapshot": {
+            "QUEUED": 13
+          },
+          "ciHead": "9ee7ae68faddc068a2330230aaf014cf3f3ea315"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/copilot-cli",
+        "head": "c82c16977bd701c99b5d9d4731e15367e8fd4ac0",
+        "pullRequest": {
+          "number": 47,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/47",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "54da5fc3bc64d6f652e055576ab6ddf540121d22"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924158358",
+          "head": "c82c16977bd701c99b5d9d4731e15367e8fd4ac0",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/copilot-cli",
+        "releaseGuide": "docs/harnesses/copilot-cli/release.md",
+        "published": false
+      }
     },
     {
       "slug": "trae",
       "harness": "TRAE",
       "threadId": "01a222b4-7d2f-7523-8bd9-b2f355573191",
       "hostId": "local",
-      "branch": "harness/trae"
+      "branch": "harness/trae",
+      "commit": "e41551b52b3425dcd8433344fc81f50861088da9",
+      "pushed": true,
+      "pullRequest": {
+        "number": 25,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/25",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/trae",
+        "headRefOid": "e41551b52b3425dcd8433344fc81f50861088da9",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
+          "checkCounts": {
+            "SUCCESS": 13
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188761710",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188761859"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "a633da87599160aa98a0c206200c2c68dd6714c1",
+          "finalHead": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文；Owner 委派说明与 Team 投影继承；包白名单与验证后晋升",
+          "targetedValidation": "7 个不同受影响检查及类型/语法检查通过",
+          "remainingLimitations": "完整 Team 机制/GUI/收益未证实；旧包不含修复",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/25",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "04cccaca0a07a29d2546ff98e1c0fb9524d4ed54",
+          "evidence": "官方 CLI 2.0 文档确认 `TRAE_HOME` 隔离和角色入口。",
+          "remaining": "缺可用宿主，CLI 与桌面的角色文件兼容及来源刷新未验证。完整 Team 暂缓。"
+        },
+        "mergedAt": "2026-12-01T20:24:09Z",
+        "mergeCommit": "23a551016f81be18e0f20b9512e0e876b101088a",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "25 文件归档与四平台专项 CI 通过；原生 Team 执行后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/trae/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/27",
+          "checksAtSnapshot": {
+            "FAILURE": 1,
+            "IN_PROGRESS": 1,
+            "SKIPPED": 2,
+            "SUCCESS": 7,
+            "CANCELLED": 1,
+            "QUEUED": 6
+          },
+          "ciHead": "e41551b52b3425dcd8433344fc81f50861088da9"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/trae",
+        "head": "592dbdc8be50c0b79a7d9fbeb848d241d7b06744",
+        "pullRequest": {
+          "number": 44,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/44",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "c162352b4bd70ed28ad05770028742ad4fc63417"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924102295",
+          "head": "592dbdc8be50c0b79a7d9fbeb848d241d7b06744",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/trae",
+        "releaseGuide": "docs/harnesses/trae/release.md",
+        "published": false
+      }
     },
     {
       "slug": "opencode",
       "harness": "OpenCode",
       "threadId": "01a222b4-7fa2-7682-876d-a57767ba24b6",
       "hostId": "local",
-      "branch": "harness/opencode"
+      "branch": "harness/opencode",
+      "commit": "167f68d657ff7d4e5efdfc3f5fe4a6a0a6897f8c",
+      "pushed": true,
+      "pullRequest": {
+        "number": 23,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/23",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "main",
+        "headRefName": "harness/opencode",
+        "headRefOid": "167f68d657ff7d4e5efdfc3f5fe4a6a0a6897f8c",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "167f68d657ff7d4e5efdfc3f5fe4a6a0a6897f8c",
+          "checkCounts": {
+            "SUCCESS": 12
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46189265575",
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46189265579"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "bb83bf748858cc608c709a4a66b84d92caa81911",
+          "finalHead": "167f68d657ff7d4e5efdfc3f5fe4a6a0a6897f8c",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "既有集成加固：在宿主变更/启动修复前拒绝有损加载；模板输入白名单；失败证据与成功候选分开上传",
+          "targetedValidation": "41 个定向/受影响检查；隔离编译与 503 项打包预览；自动 CI 2.4.2 为 114/114",
+          "remainingLimitations": "损坏的已启用 Team 现阻断初始化；GUI、模型协作与完整升级器未验收",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/23",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "mergedAt": "2026-11-29T17:55:49+08:00",
+        "mergeMethod": "merge",
+        "mergeCommit": "d3469a33581f48935e54d4bd4542a662db8a11d6",
+        "preMergeVerification": {
+          "candidate": "fd6300eec6022a007e69a5ca8f0cab375399f7cd",
+          "previousCiCheckout": "48c4f567010bd5f4ec9ad1615a7ffcc76a5695cf",
+          "codeTestsAndWorkflowsIdentical": true,
+          "startupRegressionPasses": 14,
+          "directPluginEntryProbesPassed": 4,
+          "scope": "CrewBee V1/V2 initialization with isolated fixtures, source bytes preserved. Host process exit not tested."
+        },
+        "postMergeCi": {
+          "branch": "main",
+          "commit": "d3469a33581f48935e54d4bd4542a662db8a11d6",
+          "conclusion": "SUCCESS",
+          "successfulJobs": 9,
+          "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791353",
+          "releaseTagCheck": {
+            "outcome": "skipped-tag-no-version-file-change",
+            "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46249791349"
+          }
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/opencode",
+        "head": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
+        "pullRequest": {
+          "number": 55,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/55",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "9f05c80fdbb4454c5e0b0936c8b1e9d8d428ea64"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924891568",
+          "head": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/opencode",
+        "releaseGuide": "docs/harnesses/opencode/release.md",
+        "published": false
+      }
     },
     {
       "slug": "antigravity",
       "harness": "Antigravity",
       "threadId": "01a222b5-27da-7fc1-9f73-516d3beebe58",
       "hostId": "local",
-      "branch": "harness/antigravity"
+      "branch": "harness/antigravity",
+      "commit": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1",
+      "pushed": true,
+      "pullRequest": {
+        "number": 20,
+        "url": "https://github.com/CrewBeeLab/CrewBee/pull/20",
+        "state": "MERGED",
+        "isDraft": false,
+        "baseRefName": "dev",
+        "headRefName": "harness/antigravity",
+        "headRefOid": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1",
+        "dependencyPr": 12,
+        "ciReview": {
+          "checkedAt": "2026-11-29T05:03:37+08:00",
+          "headRefOid": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
+          "checkCounts": {
+            "SUCCESS": 9
+          },
+          "workflowRuns": [
+            "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188678677"
+          ],
+          "reviewCount": 0,
+          "commentCount": 0,
+          "reviewDecision": "NO_REVIEW",
+          "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+        },
+        "selfReview": {
+          "date": "2026-11-29",
+          "reviewedHead": "cd7a5e86ac61e6edb55c8c00bd8357ab56483769",
+          "finalHead": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
+          "status": "completed-with-documented-limitations",
+          "areas": [
+            "native integration",
+            "accurate loading",
+            "customization preservation",
+            "package boundaries"
+          ],
+          "summary": "严格正文/缺失成员拒绝；保留交接说明；输出链接检查、独立包白名单与残包隔离",
+          "targetedValidation": "新增 6/6；局部类型检查；成功归档清单及缺失 tar 失败用例",
+          "remainingLimitations": "未注入 tar 中途 I/O 失败；原生发现与净收益未证实",
+          "externalApproval": false,
+          "sharedDependencyHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+          "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/20",
+          "localSharedBaseline": "854ec247e7c6853efb51d11403e95ac0c4155088"
+        },
+        "compatibilityFollowUp": {
+          "date": "2026-11-29",
+          "headRefOid": "22a884beaf8c140a8cfeb3fbdaab07088aa7bf68",
+          "evidence": "校验 Google 官方 CLI 1.5.20 的 SHA-512 后，当前候选通过严格校验。隔离用户目录中发现插件及四个角色，主 Agent 列表显示 Leader。",
+          "remaining": "同包在测试项目目录中未出现在列表。App、会话内派发、刷新及相对原生方案的收益仍待验证。"
+        },
+        "mergedAt": "2026-12-01T20:25:22Z",
+        "mergeCommit": "91d5d594c93d8f69071440cdb2f2bba73a4ac5a8",
+        "mergeMethod": "merge",
+        "previewDelivery": {
+          "date": "2026-12-02",
+          "scope": "官方 CLI 严格校验、四角色发现通过；项目作用域与协作后续",
+          "guide": "https://github.com/CrewBeeLab/CrewBee/blob/dev/integrations/antigravity/README.md",
+          "followUpIssue": "https://github.com/CrewBeeLab/CrewBee/issues/29",
+          "checksAtSnapshot": {
+            "QUEUED": 13
+          },
+          "ciHead": "4aff0e49f55253d5cc5950f4a5e9c9ebc79c37e1"
+        }
+      },
+      "releasePreparation": {
+        "date": "2026-12-03",
+        "branch": "release-readiness/antigravity",
+        "head": "987b6d0fa222fc57bdfa1bfe242e6f0b05d0732a",
+        "pullRequest": {
+          "number": 48,
+          "url": "https://github.com/CrewBeeLab/CrewBee/pull/48",
+          "state": "MERGED",
+          "baseRefName": "dev",
+          "mergeCommit": "44ffbac89f40e3a03a8b0814f0482b0084b50b16"
+        },
+        "ci": {
+          "runUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46924263004",
+          "head": "987b6d0fa222fc57bdfa1bfe242e6f0b05d0732a",
+          "status": "passed"
+        },
+        "scriptDirectory": "scripts/harnesses/antigravity",
+        "releaseGuide": "docs/harnesses/antigravity/release.md",
+        "published": false
+      }
     }
   ],
   "controlBranch": "main",
-  "sharedBranch": "harness/shared"
+  "sharedBranch": "harness/shared",
+  "gitDelivery": {
+    "date": "2026-11-29",
+    "status": "harness-branches-pushed",
+    "sharedCommit": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+    "controlBranch": "dev",
+    "scope": "Git delivery only; adapter acceptance stages unchanged",
+    "reviewStatus": "eleven-preview-adapters-merged-into-dev-codex-paused",
+    "reviewCheckedDate": "2026-12-02",
+    "ciReviewCheckedAt": "2026-11-29T05:03:37+08:00",
+    "originalSharedCommit": "854ec247e7c6853efb51d11403e95ac0c4155088",
+    "selfReviewCheckedAt": "2026-11-29T05:03:37+08:00"
+  },
+  "sharedPullRequest": {
+    "number": 12,
+    "url": "https://github.com/CrewBeeLab/CrewBee/pull/12",
+    "state": "MERGED",
+    "isDraft": false,
+    "baseRefName": "main",
+    "headRefName": "harness/shared",
+    "headRefOid": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+    "ciReview": {
+      "checkedAt": "2026-11-29T05:03:37+08:00",
+      "headRefOid": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+      "checkCounts": {
+        "SKIPPED": 2,
+        "SUCCESS": 9
+      },
+      "workflowRuns": [
+        "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188479370",
+        "https://github.com/CrewBeeLab/CrewBee/actions/runs/46188479387"
+      ],
+      "reviewCount": 0,
+      "commentCount": 0,
+      "reviewDecision": "NO_REVIEW",
+      "scope": "Current-head hosted checks; author self-review is not external approval or native acceptance; Codex local pause unchanged"
+    },
+    "selfReview": {
+      "date": "2026-11-29",
+      "reviewedHead": "854ec247e7c6853efb51d11403e95ac0c4155088",
+      "finalHead": "1de157d7fb994b6f174d81c07ec7353c1af82d0e",
+      "status": "completed-with-documented-limitations",
+      "areas": [
+        "native integration",
+        "accurate loading",
+        "customization preservation",
+        "package boundaries"
+      ],
+      "summary": "strictBody 拒绝与 frontmatter 同名的正文；默认兼容，错误透传",
+      "targetedValidation": "2 个新增反例红→绿；含合法正文检查共 3/3；最小 bundle 与 diff 检查",
+      "remainingLimitations": "未知嵌套/Policy 字段仍非无损，见 C11",
+      "externalApproval": false,
+      "sharedDependencyHead": null,
+      "evidenceUrl": "https://github.com/CrewBeeLab/CrewBee/pull/12",
+      "localSharedBaseline": null
+    },
+    "mergedAt": "2026-11-29T05:14:22+08:00",
+    "mergeMethod": "merge",
+    "mergeCommit": "3d7ff9084f712a94bb9643b3bc2837f5f550134d",
+    "postMergeCi": {
+      "branch": "main",
+      "commit": "3d7ff9084f712a94bb9643b3bc2837f5f550134d",
+      "conclusion": "SUCCESS",
+      "successfulJobs": 9,
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46190557809",
+      "releaseTagCheck": {
+        "outcome": "skipped-tag-no-version-file-change",
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46190557841"
+      }
+    }
+  },
+  "devCiFollowUp": {
+    "date": "2026-12-02",
+    "status": "passed",
+    "fixPullRequest": "https://github.com/CrewBeeLab/CrewBee/pull/39",
+    "resolvedIssue": "https://github.com/CrewBeeLab/CrewBee/issues/38",
+    "mergeCommit": "4710462b883fb9ff064058ee1c5c5a04d3cbbdf0",
+    "mainUnchanged": "6b748d7056d6609e6cfe1c23e0c1990a671a93fa",
+    "preMergeSuccessfulChecks": 16,
+    "postMergeRuns": [
+      {
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46741569798",
+        "successfulJobs": 9,
+        "conclusion": "SUCCESS"
+      },
+      {
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46741570004",
+        "successfulJobs": 1,
+        "conclusion": "SUCCESS"
+      }
+    ],
+    "localTests": {
+      "total": 399,
+      "passed": 397,
+      "skipped": 2,
+      "failed": 0
+    },
+    "fixes": [
+      "Separate exact-version OpenCode V1 SDK preparation from real host loading; retain native assertions and upload diagnostics",
+      "Fix Linux exclusive directory-copy behavior in Qwen fixtures and WorkBuddy entry point",
+      "Accept main/dev push provenance with exact SHA validation for DeepSeek preview"
+    ],
+    "evidenceBoundary": "Both V1 native loading paths passed. The exact request behind the original timeout remains unconfirmed. No model or GUI acceptance rerun.",
+    "publication": "not-published",
+    "codexLocalAcceptance": "paused",
+    "documentationOnlyFollowUp": "Reuses CI for the exact merge commit above; no duplicate code validation."
+  },
+  "mainPromotion": {
+    "date": "2026-12-03",
+    "pullRequest": 56,
+    "url": "https://github.com/CrewBeeLab/CrewBee/pull/56",
+    "status": "MERGED",
+    "priorMain": "4a0423ac3be8ae8baf81de591332759f6479b46d",
+    "sourceCommit": "f83019ae49eebc9ccc8c5b270de16c199237d3e2",
+    "mergeCommit": "3f2d85809d33473351d9444d07080cd137f30c6f",
+    "method": "merge",
+    "integratedCi": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46927022293",
+      "successfulJobs": 9,
+      "tests": 462,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "postMergeCi": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928591586",
+      "status": "passed",
+      "successfulJobs": 9,
+      "tests": 462,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "deepseekPreviewCi": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928590813",
+      "status": "passed",
+      "successfulJobs": 1,
+      "artifactUrl": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928590813/artifacts/15632851550",
+      "archiveSha256": "beeded937cfbf59b9efbc7456b126949815f8685228beabef35d17a4dfbf5a4d",
+      "source": "push / refs/heads/main / 3f2d85809d33473351d9444d07080cd137f30c6f",
+      "downloadVerified": true,
+      "modelCallsDuringDownloadReview": 0
+    },
+    "releaseTagCheck": {
+      "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46928591027",
+      "status": "passed",
+      "result": "version-unchanged-0.2.0-no-tag-created"
+    },
+    "publication": "not-published",
+    "codexLocalAcceptance": "paused",
+    "runtimeReview": {
+      "reviewedCandidate": "cf2076eb947d3fef3d26b0ac461ff3a674aa34fe",
+      "integratedOpenCodePackageAndSharedPathsUnchanged": true,
+      "productionArchiveFiles": 503,
+      "otherAdapterArchiveFiles": 0,
+      "declaredDependencyClosureMissingFiles": 0
+    }
+  },
+  "releaseReadiness": {
+    "updatedAt": "2026-12-03",
+    "baseline": "4a0423ac3be8ae8baf81de591332759f6479b46d",
+    "stage": "main-integrated-ci-passed-publication-pending",
+    "codeIntegrationCommit": "e7b8f63cd97cede8081afa9a1dd024e5973483db",
+    "scriptIndex": "scripts/harnesses/README.md",
+    "publishingGuide": "docs/harnesses/PUBLISHING.md",
+    "publicationPerformed": false,
+    "codexLocalPause": true,
+    "validationNote": "All twelve exact-head harness candidate pipelines passed. Integrated and post-merge CI each passed 9 jobs and 462/462 tests with no skips. Main merge tree matches the tested source tree. Candidate integrity, native execution and marketplace acceptance remain separate; superseded runs were cancelled rather than marked passed.",
+    "integrationCommit": "f83019ae49eebc9ccc8c5b270de16c199237d3e2",
+    "promotionPr": "https://github.com/CrewBeeLab/CrewBee/pull/56",
+    "mainCommit": "3f2d85809d33473351d9444d07080cd137f30c6f"
+  },
+  "mainPromotionHistory": [
+    {
+      "date": "2026-12-02",
+      "pullRequest": 43,
+      "status": "MERGED",
+      "priorMain": "6b748d7056d6609e6cfe1c23e0c1990a671a93fa",
+      "mergeCommit": "1cefefff30300c768f9d69474bd58129a6a1e546",
+      "method": "merge",
+      "successfulPullRequestJobs": 35,
+      "skippedReleaseJobs": 2,
+      "postMergeCi": {
+        "successfulJobs": 9,
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400808"
+      },
+      "deepseekPreviewCi": {
+        "successfulJobs": 1,
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400765"
+      },
+      "releaseTagCheck": {
+        "url": "https://github.com/CrewBeeLab/CrewBee/actions/runs/46907400686",
+        "result": "version-unchanged-0.2.0-no-tag-created"
+      },
+      "runtimeReview": {
+        "opencodeSourceInputsUnchanged": 92,
+        "cliSourceInputsUnchanged": 74,
+        "otherAdaptersImported": false,
+        "extraCompiledPackageFiles": 104,
+        "extraCompiledPackageBytes": 389905
+      },
+      "publicationResearch": "PUBLISHING.md",
+      "publication": "not-published",
+      "codexLocalAcceptance": "paused"
+    }
+  ]
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="CrewBee honeycomb">
+  <rect width="256" height="256" rx="48" fill="#25201a"/>
+  <path d="M128 43l48 28v56l-48 28-48-28V71z" fill="#ffcc66"/>
+  <path d="M77 120l44 26v52l-44 26-44-26v-52zm102 0l44 26v52l-44 26-44-26v-52z" fill="#f0a83a"/>
+  <path d="M114 94h28m-14-14v28" stroke="#25201a" stroke-width="8" stroke-linecap="round"/>
+</svg>

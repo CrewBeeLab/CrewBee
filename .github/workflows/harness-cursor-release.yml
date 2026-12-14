@@ -1,0 +1,77 @@
+name: harness-cursor-release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Create GitHub prerelease after host acceptance and explicit authorization'
+        type: boolean
+        default: false
+      host_evidence:
+        description: 'Reviewed host acceptance issue/record URL; required for publish'
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    outputs:
+      archive_sha256: ${{ steps.pack.outputs.archive_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/harnesses/cursor/verify.mjs
+      - id: pack
+        run: node scripts/harnesses/cursor/pack.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cursor-release-candidate
+          path: |
+            .artifacts/harnesses/cursor/releases/**/*.tgz
+            .artifacts/harnesses/cursor/releases/**/*.sha256
+            .artifacts/harnesses/cursor/releases/**/pack-report.json
+          include-hidden-files: true
+          if-no-files-found: error
+      - run: node scripts/harnesses/cursor/build-marketplace.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cursor-desktop-marketplace-candidate
+          path: |
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/.cursor-plugin/plugin.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/agents/*.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/skills/crewbee-coding-team/SKILL.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/assets/icon.svg
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/LICENSE
+            .artifacts/harnesses/cursor/marketplace/candidate-*/plugin/README.md
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/candidate.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/SHA256SUMS.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/materials.example.json
+            .artifacts/harnesses/cursor/marketplace/candidate-*/submission/submission-draft.md
+          include-hidden-files: true
+          if-no-files-found: error
+  publish:
+    if: inputs.publish
+    needs: candidate
+    runs-on: ubuntu-latest
+    environment: cursor-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cursor-release-candidate
+          path: candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish the reviewed GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOST_EVIDENCE: ${{ inputs.host_evidence }}
+          EXPECTED_SHA256: ${{ needs.candidate.outputs.archive_sha256 }}
+        run: node scripts/harnesses/cursor/github-preview-release.mjs --candidate candidate --tag "$GITHUB_REF_NAME" --host-evidence "$HOST_EVIDENCE" --expected-sha256 "$EXPECTED_SHA256" --execute

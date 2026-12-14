@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-29",
+  "referenceVersion": "2.187.0",
+  "starts": 1,
+  "state": "integrations/codebuddy-code/.artifacts/host-api-IuAD1r",
+  "output": "integrations/codebuddy-code/.artifacts/restart-diagnostic-rGrSn2",
+  "beforeRoleSha256": "bbcb6b75e0d72ff0470a455cc09f01417875d918098df15de2a8f5248ca2d67e",
+  "requests": [
+    {
+      "endpoint": "/api/v1/jobs/dispatch-context",
+      "status": 200,
+      "evidence": "dispatch.json"
+    },
+    {
+      "endpoint": "/api/v1/plugins?includeBuiltin=false",
+      "status": 200,
+      "evidence": "plugins.json"
+    },
+    {
+      "endpoint": "/api/v1/settings?scope=user",
+      "status": 200,
+      "evidence": "settings-list.txt"
+    },
+    {
+      "endpoint": "/api/v1/settings/model?scope=user",
+      "status": 200,
+      "evidence": "settings-model.txt"
+    },
+    {
+      "endpoint": "/api/v1/settings/codebuddy.mainAgent.default?scope=user",
+      "status": 404,
+      "evidence": "settings-role.txt"
+    },
+    {
+      "endpoint": "/",
+      "status": 200,
+      "evidence": "index.html"
+    },
+    {
+      "endpoint": "/assets/index-CQNXFuZO.js",
+      "status": 200,
+      "evidence": "official-entry.js"
+    }
+  ],
+  "modelCallsRequested": 0,
+  "guiOpened": false,
+  "settingsWritesRequested": 0,
+  "catalog": [
+    {
+      "name": "cli",
+      "displayName": "cli",
+      "description": "cli agent",
+      "custom": false,
+      "modelInherited": true,
+      "source": "built-in"
+    },
+    {
+      "name": "cb-scope-probe",
+      "displayName": "cb-scope-probe",
+      "description": "CB-SCOPE-PROJECT-B (project)",
+      "custom": true,
+      "modelInherited": true,
+      "source": "project"
+    }
+  ],
+  "entrySha256": "c0f8c4fd129b5079414d647390ed774c5d61fb3c162c5d7bd14fd6917c317ea4",
+  "exitCode": null,
+  "signal": "SIGTERM",
+  "processClosed": true,
+  "afterRoleSha256": "bbcb6b75e0d72ff0470a455cc09f01417875d918098df15de2a8f5248ca2d67e"
+}

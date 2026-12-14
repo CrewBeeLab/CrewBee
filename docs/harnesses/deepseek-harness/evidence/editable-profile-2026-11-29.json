@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-29",
+  "host": "@deepseek-ai/dsh@0.2.3-alpha.3",
+  "node": "v24.22.3 (existing bundled runtime)",
+  "sourceCommit": "841f76d3c51966375ebed9b25512ebce4ac02079",
+  "evidenceRoot": ".artifacts/harnesses/deepseek-harness/native-trial-20261128-e2c43241-b758-45f0-99a6-5ca116b11230/editable-profile-b1b7d6ab-917d-4b9a-915c-3e98885ae8ec",
+  "command": "node scripts/harnesses/deepseek-harness/native-editable-trial.mjs <existing-trial>",
+  "exitCode": 0,
+  "installation": "Four preset rows inserted via real configEditor.insert into a new profile; no argv overlay",
+  "singleField": { "api": "configEditor.edit + agentPresets.list", "marker": "CB_PROFILE_NAME_20261129", "immediateReadPassed": true },
+  "roleChange": "researcher prompt adds CB_ROLE_RESEARCH_20261129",
+  "teamChange": "communication owner -> direct, matching prompt text updated",
+  "sourceDigest": "b2178e6b11bc05e3647f9e784cb2f7f2a2adcb64b9511f4e13aab91195b351be",
+  "experimentalForkDigest": "b31d2f1609387224d8bb34a5087d1cee0bb338eb6dcddd5b8684b1e8060a6ad7",
+  "checksAfterSaveAndRestart": {
+    "fourHealthyPresets": true,
+    "savedName": true,
+    "roleMarkerInRegistryDocument": true,
+    "teamRuleInRegistryDocument": true,
+    "forkDigest": true,
+    "nestedUnknownProbeFieldPreserved": true,
+    "outerProfileCommentPreserved": true,
+    "restartProfileUnchanged": true
+  },
+  "conflict": {
+    "kind": "duplicate profile root row ID",
+    "rejected": true,
+    "beforeHash": "e9a3cbb0cfad67bfa607a2ce0dbe983fc1d413c29de634dde5083d50f343e51c",
+    "afterHash": "e9a3cbb0cfad67bfa607a2ce0dbe983fc1d413c29de634dde5083d50f343e51c"
+  },
+  "shutdown": { "trialNodeProcesses": 0, "port31873Listeners": 0 },
+  "notVerified": ["GUI or Creator", "model execution", "member communication", "source round-trip", "multi-row atomicity", "v1/v2 upgrade and rollback", "arbitrary original text preservation", "package-name installation"],
+  "decision": "C limited validation; native editable source mechanism confirmed, full user flow pending"
+}

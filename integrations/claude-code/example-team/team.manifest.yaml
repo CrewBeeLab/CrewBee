@@ -1,0 +1,39 @@
+id: native-review-team
+version: 1.0.0
+name: Native Review Team
+description: Parallel repository inspection with independent review.
+mission:
+  objective: Inspect a repository using two independent readers, then verify evidence with a reviewer.
+  success_definition: [Two real worker results, Independent review, Evidence-backed Owner report]
+scope:
+  in_scope: [Read-only repository review]
+  out_of_scope: [Code edits, Shell execution, External writes]
+leader:
+  agent_ref: leader
+  responsibilities: [Assign disjoint investigations, Relay results, Request independent review]
+members:
+  explorer:
+    responsibility: Inspect implementation and cite file locations.
+    delegate_when: Implementation facts are needed.
+    delegate_mode: Background read-only task.
+  verifier:
+    responsibility: Inspect tests and identify evidence gaps.
+    delegate_when: Test coverage needs an independent investigation.
+    delegate_mode: Background read-only task.
+  reviewer:
+    responsibility: Independently review findings against cited files.
+    delegate_when: Both workers have returned.
+    delegate_mode: Independent read-only review after worker completion.
+workflow:
+  stages: [intake, parallel-inspection, review, deliver]
+governance:
+  instruction_precedence: [platform, user, repository, team, agent]
+  approval_policy:
+    required_for: [External writes, Deletion]
+    allow_assume_for: [Read-only investigation]
+  forbidden_actions: [Inventing evidence, Claiming unrun tests passed]
+  quality_floor:
+    required_checks: [Read cited files, Check independent review]
+    evidence_required: true
+  working_rules: [Owner is responsible for closure, Only review actual evidence]
+tags: [claude-code, example, read-only]

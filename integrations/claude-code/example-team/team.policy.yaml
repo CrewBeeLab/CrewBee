@@ -1,0 +1,14 @@
+kind: team-policy
+version: 1.0.0
+instruction_precedence: [platform, user, repository, team, agent]
+approval_policy:
+  required_for: [External writes, Deletion]
+  allow_assume_for: [Read-only investigation]
+forbidden_actions: [Inventing evidence, Claiming unrun tests passed]
+quality_floor:
+  required_checks: [Read cited files, Check independent review]
+  evidence_required: true
+working_rules:
+  - Keep original user scope and preserve existing work.
+  - Two independent investigations should run concurrently when the task benefits.
+  - Owner relays results to a separate reviewer and verifies evidence before closure.

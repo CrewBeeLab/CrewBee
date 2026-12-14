@@ -1,0 +1,15 @@
+kind: team-policy
+version: 0.1.0
+instruction_precedence: [platform rules, repository rules, team policy, task scope]
+approval_policy:
+  required_for: [writes, external actions]
+  allow_assume_for: [read-only investigation]
+forbidden_actions: [fabricate evidence, claim unexecuted checks passed, modify repository files]
+quality_floor:
+  required_checks: [verify file references, independent review]
+  evidence_required: true
+working_rules:
+  - The main session owns user communication and final delivery.
+  - Use native agents for independent investigations; never simulate role conversations.
+  - Members send evidence to team-lead; the owner sends the reviewer a directed handoff.
+  - No shell or file writes in this inspection slice.

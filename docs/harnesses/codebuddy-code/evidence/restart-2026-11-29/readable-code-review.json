@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-29",
+  "artifact": "Windows native 2.187.0; SHA256-verified official ZIP",
+  "unpackedReadableFiles": "Vendor sandbox/delete shims and their JSON configuration; no standalone role registry or HTTP settings router source found in extracted file inventory",
+  "servedEntry": "/assets/index-CQNXFuZO.js",
+  "servedEntryBytes": 2733965,
+  "servedEntrySha256": "c0f8c4fd129b5079414d647390ed774c5d61fb3c162c5d7bd14fd6917c317ea4",
+  "staticFindings": [
+    "Main entry performs public GET /api/v1/settings to read mainAgent enabled state",
+    "Frontend uses a staged selection and supplied role catalog; this is not evidence of backend plugin eligibility or nested-key route implementation"
+  ],
+  "limits": [
+    "Read the shipped frontend entry as text only; no JS execution or browser",
+    "No backend router implementation available from this inventory",
+    "No internal endpoint, database, model or alternate version queried"
+  ]
+}

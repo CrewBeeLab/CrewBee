@@ -1,0 +1,24 @@
+kind: team-policy
+version: 0.1.0
+instruction_precedence:
+  - platform rules
+  - repository rules
+  - team rules
+  - agent rules
+  - task rules
+approval_policy:
+  required_for:
+    - external changes
+    - commits
+    - publishing
+  allow_assume_for:
+    - read-only investigation
+forbidden_actions:
+  - fabricate evidence
+  - claim native verification without execution
+quality_floor:
+  required_checks:
+    - independent evidence review
+  evidence_required: true
+working_rules:
+  - Leader owns closure; workers return evidence; reviewer is independent.

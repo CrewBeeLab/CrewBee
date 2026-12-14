@@ -1,0 +1,13 @@
+{
+  "version": "2.187.0",
+  "url": "https://acc-1258344699.cos.accelerate.myqcloud.com/@tencent-ai/codebuddy-code/releases/download/2.187.0/codebuddy-code_Windows_x86_64.zip",
+  "expectedSha256": "288daf949f75df1021bebdf6be715677d4f95e504c1678dd5cf06eb9c46606db",
+  "attempts": 1,
+  "timeoutMs": 45000,
+  "maxBytes": 314572800,
+  "bytes": 100575165,
+  "status": 200,
+  "actualSha256": "288daf949f75df1021bebdf6be715677d4f95e504c1678dd5cf06eb9c46606db",
+  "integrityMatches": true,
+  "elapsedMs": 1590
+}

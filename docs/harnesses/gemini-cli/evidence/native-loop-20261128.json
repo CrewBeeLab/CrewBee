@@ -1,0 +1,145 @@
+{
+  "date": "2026-11-28",
+  "command": "node scripts/harnesses/gemini-cli/native-loop-experiment.mjs",
+  "artifactRoot": "integrations/gemini-cli/.artifacts/native-loop-20261128-Kkglj5",
+  "clientBaseline": "0.71.1 (not installed)",
+  "node": "v24.13.1",
+  "platform": "win32",
+  "conclusion": "待验证：native executable absent; no download attempted",
+  "host": {
+    "command": "gemini --version",
+    "isolatedHome": true,
+    "credentialsInherited": false,
+    "status": null,
+    "errorCode": "ENOENT",
+    "stdout": "",
+    "stderr": "",
+    "note": "Version-only process probe. No native UI/model run or extensions installed."
+  },
+  "localChecks": {
+    "uniqueRoleAndRuleProjected": true,
+    "editedValuesProjected": true,
+    "twoMembersPlusReviewerDefined": true,
+    "originalTemplateUnchanged": true,
+    "rollbackSourceByteIdentical": true,
+    "unknownFieldAndCommentPreserved": true,
+    "overlayCopiesByteIdentical": true
+  },
+  "nativeChecks": {
+    "discovered": false,
+    "uiUsed": false,
+    "modelExecuted": false,
+    "concurrentMembersObserved": false,
+    "handoffObserved": false,
+    "independentReviewObserved": false,
+    "effectiveOverrideObserved": false,
+    "upgradeOrRollbackObserved": false
+  },
+  "gates": {
+    "G1": "未验证：ENOENT",
+    "G2": "受限：offline source copies only; no UI",
+    "G3": "未验证：no native loading or execution",
+    "G4": "受限：projection values only; no reload",
+    "G5": "受限：local snapshot/fixture only; no native upgrade",
+    "G6": "未验证：no same-task native control run"
+  },
+  "conflicts": {
+    "evidence": "offline scripted scenario, no native upgrade",
+    "fields": [
+      {
+        "field": "reviewer.responsibility_core.description",
+        "v1User": "ROLE-V1",
+        "v2Default": "ROLE-DEFAULT-V2",
+        "decision": "keep v1 user source verbatim"
+      },
+      {
+        "field": "team.policy.working_rules[0]",
+        "v1User": "RULE-V1",
+        "v2Default": "RULE-DEFAULT-V2",
+        "decision": "keep v1 user source verbatim"
+      }
+    ],
+    "mergeEngineImplemented": false,
+    "sourceAndOverlayAreSeparate": true,
+    "nativeEffectiveMaxTurns": "UNVERIFIED (fixture=7, projection=30); host not executed"
+  },
+  "fixtureOverlaySha256": "235b8221663d24dda56b4fe9aecf86e279bb5c368ecbd12cebb37c7786edc198",
+  "snapshots": {
+    "v1-custom": {
+      "teamVersion": "1.0.0",
+      "sourceDigest": "83b665bb5192af9b29236f042e3c109709e9a260d9c01ef58dd2c51eb84f2f41",
+      "sourceHashes": {
+        "analyst.agent.md": "287f3602bc3a960a9e056e7bfcc6b96cb2fd14d902214c2ea1530fa5b61836c9",
+        "explorer.agent.md": "77b3ad6c30a728ef11da5afbaaf83ea288420b672041058fdfb97f46dc41067c",
+        "leader.agent.md": "96e6a054d40fe4e53b2e2d475f7837446ae372dfcd3a97dcd80094e48a052ef4",
+        "reviewer.agent.md": "91eaca070ea563cde85d930cccf7439953aeb9a430ec4d62ffb615a1baf967a6",
+        "team.manifest.yaml": "1c8ed644fd1ae2df8ffd22dda6a7f005a08a70733cd1e4c36d154a328cb39c27",
+        "TEAM.md": "afc1ca61ed80fc9bf06663019da21aa8b4145b7b07fed1d1df5a199e50968df1",
+        "team.policy.yaml": "4f74eaa1a31e41b2d442869cc20668a8d91e5005ea2d579e4c69dae75ba72bcd"
+      }
+    },
+    "v1-edited": {
+      "teamVersion": "1.0.0",
+      "sourceDigest": "e5f426cb278c608c3c203ef66ea8362a671af1651f63bedffc5f1bf4df8ec180",
+      "sourceHashes": {
+        "analyst.agent.md": "287f3602bc3a960a9e056e7bfcc6b96cb2fd14d902214c2ea1530fa5b61836c9",
+        "explorer.agent.md": "77b3ad6c30a728ef11da5afbaaf83ea288420b672041058fdfb97f46dc41067c",
+        "leader.agent.md": "96e6a054d40fe4e53b2e2d475f7837446ae372dfcd3a97dcd80094e48a052ef4",
+        "reviewer.agent.md": "c58bddf315d60f5958bef84320f8563bffc90e15dad9e7a58cf945d66e143690",
+        "team.manifest.yaml": "1c8ed644fd1ae2df8ffd22dda6a7f005a08a70733cd1e4c36d154a328cb39c27",
+        "TEAM.md": "afc1ca61ed80fc9bf06663019da21aa8b4145b7b07fed1d1df5a199e50968df1",
+        "team.policy.yaml": "38248891d522d70d38d91c5632b11ccce9caf4d0a122afe6a184a17b816aa6c9"
+      }
+    },
+    "v2-default": {
+      "teamVersion": "1.1.0",
+      "sourceDigest": "7d1ef240fec75e8b2899f014e8f70435e760391dab44c45826abf9896040cb33",
+      "sourceHashes": {
+        "analyst.agent.md": "287f3602bc3a960a9e056e7bfcc6b96cb2fd14d902214c2ea1530fa5b61836c9",
+        "explorer.agent.md": "77b3ad6c30a728ef11da5afbaaf83ea288420b672041058fdfb97f46dc41067c",
+        "leader.agent.md": "96e6a054d40fe4e53b2e2d475f7837446ae372dfcd3a97dcd80094e48a052ef4",
+        "reviewer.agent.md": "2d1256b55c48334374910a0bd0384fa28198732fcf7dd34623a86c776df5a2f0",
+        "team.manifest.yaml": "fafb7753d72c4dceb7c8db92b1744dcad5a8d5b2a1b1680559176a75b658680e",
+        "TEAM.md": "afc1ca61ed80fc9bf06663019da21aa8b4145b7b07fed1d1df5a199e50968df1",
+        "team.policy.yaml": "a093f6079c153910538667e84a0c1845a68e4f0f71007af0aa581edb7ec23e4f"
+      }
+    },
+    "v2-resolved": {
+      "teamVersion": "1.1.0",
+      "sourceDigest": "39f9f3ad5ceda611c1b03a4a3564a6c7bfc857f4bfd0ead54a0396c8794a4c4c",
+      "sourceHashes": {
+        "analyst.agent.md": "287f3602bc3a960a9e056e7bfcc6b96cb2fd14d902214c2ea1530fa5b61836c9",
+        "explorer.agent.md": "77b3ad6c30a728ef11da5afbaaf83ea288420b672041058fdfb97f46dc41067c",
+        "leader.agent.md": "96e6a054d40fe4e53b2e2d475f7837446ae372dfcd3a97dcd80094e48a052ef4",
+        "reviewer.agent.md": "91eaca070ea563cde85d930cccf7439953aeb9a430ec4d62ffb615a1baf967a6",
+        "team.manifest.yaml": "bd3b83540fa0f1d2e5c19743d26230963d56684ae6efc60662df3c1c72bf77e2",
+        "TEAM.md": "afc1ca61ed80fc9bf06663019da21aa8b4145b7b07fed1d1df5a199e50968df1",
+        "team.policy.yaml": "4f74eaa1a31e41b2d442869cc20668a8d91e5005ea2d579e4c69dae75ba72bcd"
+      }
+    },
+    "rollback-v1": {
+      "teamVersion": "1.0.0",
+      "sourceDigest": "83b665bb5192af9b29236f042e3c109709e9a260d9c01ef58dd2c51eb84f2f41",
+      "sourceHashes": {
+        "analyst.agent.md": "287f3602bc3a960a9e056e7bfcc6b96cb2fd14d902214c2ea1530fa5b61836c9",
+        "explorer.agent.md": "77b3ad6c30a728ef11da5afbaaf83ea288420b672041058fdfb97f46dc41067c",
+        "leader.agent.md": "96e6a054d40fe4e53b2e2d475f7837446ae372dfcd3a97dcd80094e48a052ef4",
+        "reviewer.agent.md": "91eaca070ea563cde85d930cccf7439953aeb9a430ec4d62ffb615a1baf967a6",
+        "team.manifest.yaml": "1c8ed644fd1ae2df8ffd22dda6a7f005a08a70733cd1e4c36d154a328cb39c27",
+        "TEAM.md": "afc1ca61ed80fc9bf06663019da21aa8b4145b7b07fed1d1df5a199e50968df1",
+        "team.policy.yaml": "4f74eaa1a31e41b2d442869cc20668a8d91e5005ea2d579e4c69dae75ba72bcd"
+      }
+    }
+  },
+  "discovery": {
+    "path": "where.exe gemini: not found",
+    "npmGlobal": "package not found",
+    "existingNpxCache": "package not found",
+    "userSettingsRead": false,
+    "downloadAttempted": false
+  },
+  "initialOfflineAttempt": {
+    "artifactRoot": "integrations/gemini-cli/.artifacts/native-loop-20261128-EmzP9t",
+    "failure": "Unquoted colon in experiment YAML value parsed as a mapping; fixture text corrected, original attempt preserved."
+  }
+}

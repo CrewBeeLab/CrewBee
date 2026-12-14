@@ -1,0 +1,65 @@
+id: audit-team
+version: 0.1.0
+name: Repository Audit Team
+description: Two parallel read-only investigations followed by independent review.
+mission:
+  objective: Audit a repository with independently checked evidence.
+  success_definition:
+    - Two worker results and one independent review reference actual files.
+scope:
+  in_scope:
+    - read-only repository investigation
+  out_of_scope:
+    - file modification
+    - command execution
+leader:
+  agent_ref: audit-leader
+  responsibilities:
+    - assign bounded parallel investigations
+    - collect independent review
+    - report gaps
+members:
+  audit-scout:
+    responsibility: Investigate one independent repository concern.
+    delegate_when: A bounded independent investigation is useful.
+    delegate_mode: subagent
+  audit-analyst:
+    responsibility: Investigate one independent repository concern.
+    delegate_when: A bounded independent investigation is useful.
+    delegate_mode: subagent
+  audit-reviewer:
+    responsibility: Check worker findings against source files.
+    delegate_when: Worker findings are ready.
+    delegate_mode: subagent
+workflow:
+  stages:
+    - scope
+    - parallel investigation
+    - independent review
+    - closure
+governance:
+  instruction_precedence:
+    - platform rules
+    - repository rules
+    - team rules
+    - agent rules
+    - task rules
+  approval_policy:
+    required_for:
+      - external changes
+      - commits
+      - publishing
+    allow_assume_for:
+      - read-only investigation
+  forbidden_actions:
+    - fabricate evidence
+    - claim native verification without execution
+  quality_floor:
+    required_checks:
+      - independent evidence review
+    evidence_required: true
+  working_rules:
+    - Leader owns closure; workers return evidence; reviewer is independent.
+tags:
+  - audit
+  - read-only

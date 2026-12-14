@@ -1,0 +1,13 @@
+# CrewBee WorkBuddy project preview
+
+This archive provides a project slash command, Agent profiles and a project rule for one CrewBee Team. It uses WorkBuddy desktop's project configuration in code development mode. The archive is an offline-verified preview. Client discovery and execution remain unverified.
+
+1. Extract the ZIP into a **new, empty folder**. Use the extracted folder containing `.codebuddy/` as the WorkBuddy project working directory. Keep hidden directories when extracting or copying. Leave existing WorkBuddy workspaces and user configuration alone.
+2. Open that project working directory in WorkBuddy and start a new project task in **code development** mode. If WorkBuddy asks whether to trust the directory, review the extracted text first. Restricted mode skips project configuration. Keep the host's default permissions.
+3. Type `/{{command}}` and check for its project suggestion. This confirms command discovery only. To select the Team workflow, choose that suggestion, add a task description, and submit when ready. For example, ask for a read-only review of a sample document. The project rule and Agent names are listed in `crewbee-project.json` and the command. Check actual role results before relying on delegation or review. If the command is absent, confirm the working directory, trust and mode, then start a fresh project task.
+
+To customize, keep the original archive and edit copies of the project files. For durable changes, edit a separate copy of the CrewBee Team source and rebuild into a new directory. To upgrade, compare the new files with your customized copy and merge deliberately. The packer refuses existing output directories. To switch Teams, open the separate workspace exported for the other Team. To uninstall, close that WorkBuddy task, move the exported workspace outside WorkBuddy, and start a fresh task in your previous workspace. For a workspace you've customized, preserve it or move only the exact generated files matching `checksums.json`; keep changed and unlisted files. Old task history can still contain prior instructions.
+
+The preview exports workflow and role instructions. WorkBuddy controls execution, permissions and model selection. The archive does not install source runtime bindings, register an Expert Team, guarantee Agent switching or parallel execution, or enforce a review gate. Use a clean project for initial testing. A project can still inherit settings from the WorkBuddy user profile.
+
+Report client version, OS, archive SHA256, the step that failed and the exact visible result. Use synthetic repro files only. [Give feedback on GitHub](https://github.com/CrewBeeLab/CrewBee/issues/new)

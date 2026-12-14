@@ -73,6 +73,36 @@ test('strict body loading preserves valid supplemental content', () => {
   assert.match(JSON.stringify(mapAgentProfile(file, { strictBody: true })), /marker 2718/);
 });
 
+test('strict body self-review rejects frontmatter-shadowed body content', () => {
+  for (const [name, heading, extra] of [
+    ['metadata', 'ID', ''],
+    ['structured', 'Responsibility Core', ''],
+    ['supplemental', 'Evidence Notes', 'evidence_notes: Existing YAML note\n'],
+  ]) {
+    const file = path.join(run, `shadowed-${name}.agent.md`);
+    const source = profileSource.replace(/^---\r?\n/, `---\n${extra}`)
+      .trimEnd() + `\n\n## ${heading}\nRetain shadowed marker 9876.`;
+    writeFileSync(file, source, { flag: 'wx' });
+    assert.doesNotThrow(() => mapAgentProfile(file), 'legacy loading remains compatible');
+    assert.doesNotMatch(JSON.stringify(mapAgentProfile(file)), /shadowed marker 9876/,
+      'the fixture must reproduce silently omitted body content');
+    assert.throws(() => mapAgentProfile(file, { strictBody: true }), /conflicts with.*frontmatter/);
+    assert.equal(readFileSync(file, 'utf8'), source, 'diagnosis must not rewrite customization');
+  }
+});
+
+test('strict body self-review reports a shadowed profile through directory issues', () => {
+  const directory = path.join(run, 'shadowed-team');
+  cpSync(path.join(root, 'templates/teams/general-team'), directory, { recursive: true, errorOnExist: true });
+  const profile = path.join(directory, 'general-researcher.agent.md');
+  writeFileSync(profile, profileSource.trimEnd() + '\n\n## ID\nRetain conflict marker.');
+  const strict = loadTeamDefinitionFromDirectoryWithIssues(directory, run, { strictBody: true });
+  assert.equal(strict.issues.length, 1);
+  assert.equal(strict.issues[0].code, 'agent_profile_load_failed');
+  assert.equal(strict.issues[0].filePath, profile);
+  assert.match(strict.issues[0].message, /conflicts with.*frontmatter/);
+});
+
 test('directory strict mode reports the affected profile and retains valid peers', () => {
   const directory = path.join(run, 'strict-team');
   cpSync(path.join(root, 'templates/teams/general-team'), directory, { recursive: true, errorOnExist: true });

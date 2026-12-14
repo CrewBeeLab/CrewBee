@@ -1,0 +1,39 @@
+id: copilot-demo-team
+version: 1.0.0
+name: Copilot Evidence Team
+description: Read-only codebase investigation with two independent investigators and a separate reviewer.
+mission:
+  objective: Investigate a codebase question using independently gathered evidence.
+  success_definition: [Answer the question, Cite file evidence, Report independent review]
+scope:
+  in_scope: [codebase investigation, evidence review]
+  out_of_scope: [file modifications, shell commands, publishing]
+leader:
+  agent_ref: leader
+  responsibilities: [Partition work, Coordinate results, Request independent review, Report to the user]
+members:
+  explorer:
+    responsibility: Locate implementation evidence.
+    delegate_when: Implementation facts are needed.
+    delegate_mode: Independent read-only investigation.
+  analyst:
+    responsibility: Locate test and contract evidence.
+    delegate_when: Behavioral evidence is needed.
+    delegate_mode: Independent read-only investigation.
+  reviewer:
+    responsibility: Challenge the combined findings against source evidence.
+    delegate_when: The two investigation results are available.
+    delegate_mode: Independent review with explicit pass or unresolved findings.
+workflow:
+  stages: [intake, parallel-investigation, independent-review, delivery]
+governance:
+  instruction_precedence: [platform, repository, team, agent, task]
+  approval_policy:
+    required_for: [external side effects, modifying files]
+    allow_assume_for: [read-only investigation]
+  forbidden_actions: [fabricated evidence, self-certified independent review]
+  quality_floor:
+    required_checks: [source-evidence, independent-review]
+    evidence_required: true
+  working_rules: [Return to the Owner, Keep parallel tasks independent]
+tags: [copilot, read-only, preview]

@@ -1,0 +1,72 @@
+name: DeepSeek Harness preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/harness-deepseek-harness-ci.yml'
+      - 'integrations/deepseek-harness/**'
+      - 'scripts/harnesses/deepseek-harness/**'
+      - 'tests/harnesses/deepseek-harness/**'
+      - 'src/**'
+      - 'templates/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE'
+  push:
+    branches: [main, dev]
+    paths:
+      - '.github/workflows/harness-deepseek-harness-ci.yml'
+      - 'integrations/deepseek-harness/**'
+      - 'scripts/harnesses/deepseek-harness/**'
+      - 'tests/harnesses/deepseek-harness/**'
+      - 'src/**'
+      - 'templates/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci
+      - name: Test, build and verify the npm archive
+        id: pack
+        run: node scripts/harnesses/deepseek-harness/package-preview.mjs --test
+      - name: Verify native install, presets, and removal with the pinned host
+        env:
+          PREVIEW_ARCHIVE: ${{ steps.pack.outputs.archive }}
+        run: node scripts/harnesses/deepseek-harness/ci-native.mjs "$PREVIEW_ARCHIVE"
+      - name: Prepare the local release plan and submission materials
+        env:
+          PACK_DIR: ${{ steps.pack.outputs.directory }}
+        run: node scripts/harnesses/deepseek-harness/release-plan.mjs --artifact "$PACK_DIR" --commit "$GITHUB_SHA" --out "$PACK_DIR/release-materials"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewbee-deepseek-preview-${{ github.event_name }}-${{ github.sha }}
+          path: |
+            ${{ steps.pack.outputs.archive }}
+            ${{ steps.pack.outputs.directory }}/verification.json
+            ${{ steps.pack.outputs.directory }}/native-verification.json
+            ${{ steps.pack.outputs.directory }}/build-provenance.json
+            ${{ steps.pack.outputs.directory }}/release-materials/release-plan.json
+            ${{ steps.pack.outputs.directory }}/release-materials/SHA256SUMS
+            ${{ steps.pack.outputs.directory }}/release-materials/RELEASE-NOTES.md
+            ${{ steps.pack.outputs.directory }}/release-materials/COMMUNITY.md
+            ${{ steps.pack.outputs.directory }}/release-materials/discover-index.draft.json
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14

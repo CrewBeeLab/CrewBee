@@ -1,0 +1,17 @@
+{
+  "data": {
+    "cwd": "<workspace>\\integrations\\codebuddy-code\\.artifacts\\host-api-q4em6F\\workspace",
+    "defaultAgentName": "cli",
+    "agents": [
+      {
+        "name": "cli",
+        "displayName": "cli",
+        "description": "cli agent",
+        "custom": false,
+        "modelInherited": true,
+        "source": "built-in"
+      }
+    ],
+    "repoTargets": []
+  }
+}

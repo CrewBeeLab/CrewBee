@@ -1,0 +1,51 @@
+name: Kimi Code preview
+
+on:
+  pull_request:
+    paths:
+      - 'src/adapters/kimi-code/**'
+      - 'src/core/**'
+      - 'src/agent-teams/**'
+      - 'src/loader/**'
+      - 'src/normalize/**'
+      - 'src/render/**'
+      - 'src/runtime/**'
+      - 'integrations/kimi-code/**'
+      - 'scripts/harnesses/kimi-code/**'
+      - 'tests/harnesses/kimi-code/**'
+      - '.github/workflows/harness-kimi-code-ci.yml'
+      - 'LICENSE'
+      - 'package*.json'
+      - 'tsconfig*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - name: Verify and prepare a Kimi Code preview candidate
+        id: candidate
+        run: node scripts/harnesses/kimi-code/verify.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kimi-code-preview-${{ matrix.os }}
+          path: ${{ steps.candidate.outputs.files }}
+          include-hidden-files: true
+          if-no-files-found: error
