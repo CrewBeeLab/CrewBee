@@ -1,0 +1,45 @@
+name: Codex plugin preview
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/codex-preview.yml'
+      - 'integrations/codex/**'
+      - 'scripts/harnesses/codex/**'
+      - 'src/adapters/codex/**'
+      - 'tests/harnesses/codex/**'
+  push:
+    branches: [main, dev]
+    paths:
+      - '.github/workflows/codex-preview.yml'
+      - 'integrations/codex/**'
+      - 'scripts/harnesses/codex/**'
+      - 'src/adapters/codex/**'
+      - 'tests/harnesses/codex/**'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test, package and check project activation without login
+        env:
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: ./scripts/harnesses/codex/verify-preview.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crewbee-codex-preview-${{ github.sha }}
+          path: integrations/codex/.artifacts/upload/*
+          if-no-files-found: error
+          retention-days: 14

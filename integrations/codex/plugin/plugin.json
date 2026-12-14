@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "crewbee-codex",
+  "version": "0.1.0-preview.3",
+  "description": "Configure the CrewBee Coding Team for one project and request explicit delegation to native roles.",
+  "author": {
+    "name": "CrewBee"
+  },
+  "repository": "https://github.com/CrewBeeLab/CrewBee",
+  "license": "MIT",
+  "keywords": [
+    "coding",
+    "team",
+    "review"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/crewbee-setup/SKILL.md",
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "CrewBee Coding Team",
+        "shortDescription": "Enable a project coding team",
+        "longDescription": "Preview and enable the Coding Team or a trusted CrewBee export in a project. With approval, add missing roles and project instructions for future chats. Project files persist after uninstall. Setup needs Node 24. Named subagent support is required for delegation. Role permissions and review rules are guidance only.",
+        "developerName": "CrewBee",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Check project roles",
+          "Create missing role files",
+          "Guide explicit delegation"
+        ],
+        "defaultPrompt": [
+          "Preview the Coding Team files for this project without writing anything.",
+          "Use native Coding Team members to review a change and report evidence."
+        ],
+        "composerIcon": "./assets/crewbee.png",
+        "logo": "./assets/crewbee.png"
+      }
+    }
+  }
+}

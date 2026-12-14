@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-15",
+  "version": "0.1.0-preview.3",
+  "teamDigest": "c33809349d7c6f1b294b391998f979e838fff97addf8fed55ceb0ce73fbd37e1",
+  "sha256": {
+    "crewbee-codex-0.1.0-preview.3.tgz": "8698a714c74d277299a86df7b90e682b132cdf38d68932498fd4b96de2789cd6",
+    "crewbee-local-0.1.0-preview.3.zip": "07d924c857042b8f01d0b5e00e6ce3ade7974aa561b919b1e59ae5272cae9d34",
+    "crewbee-skills-0.1.0-preview.3.zip": "75c8cc57f745c7eb08c254e89eb3bb2b22049ac8e4037bc063b5fdc9422457cd"
+  },
+  "tests": {
+    "passed": 38,
+    "failed": 0
+  },
+  "typescriptNoEmit": true,
+  "marketplaceFiles": 24,
+  "pluginFiles": 22,
+  "unpackedChecksumVerification": true,
+  "standaloneCliSmoke": true,
+  "probe": {
+    "host": "codex-cli 0.177.4",
+    "platform": "win32",
+    "zipSha256": "07d924c857042b8f01d0b5e00e6ce3ade7974aa561b919b1e59ae5272cae9d34",
+    "id": "crewbee-codex@crewbee-local",
+    "version": "0.1.0-preview.3",
+    "marketplaceRegistered": true,
+    "installed": true,
+    "enabled": true,
+    "skills": [
+      "crewbee-codex:crewbee-coding-team",
+      "crewbee-codex:crewbee-setup"
+    ],
+    "skillSource": "isolated plugin cache",
+    "cacheFilesComparedWithSkillsZip": [
+      "plugin.json",
+      "skills/crewbee-coding-team/SKILL.md",
+      "skills/crewbee-setup/SKILL.md",
+      "skills/crewbee-setup/scripts/setup.mjs",
+      "skills/crewbee-setup/scripts/project.mjs",
+      "skills/crewbee-coding-team/references/roles.json"
+    ],
+    "roleFilesFromInstall": false,
+    "setupCopies": 8,
+    "onboarding": "crewbee-codex:crewbee-setup",
+    "strictStartup": "0.177.4",
+    "activation": {
+      "promptBefore": false,
+      "promptAfter": true,
+      "otherProject": false,
+      "repeatPending": false
+    },
+    "duplicateRoleDiagnostics": [
+      "coding-leader",
+      "coding-coordination-leader",
+      "coding-executor",
+      "coding-reviewer",
+      "coding-principal-advisor",
+      "coding-multimodal-looker",
+      "coding-codebase-explorer",
+      "coding-web-researcher"
+    ],
+    "pluginRemoved": true,
+    "skillsAfterRemoval": [],
+    "marketplaceRemoved": true,
+    "projectCopiesPreserved": true,
+    "login": false,
+    "modelCalls": 0,
+    "roleSpawnVerified": false,
+    "parallelExecutionVerified": false
+  },
+  "guiVerified": false,
+  "submitted": false
+}

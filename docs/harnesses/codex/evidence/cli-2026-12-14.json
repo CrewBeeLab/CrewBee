@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-14",
+  "checkout": "harness/codex",
+  "baseHead": "f6524ff78f02e751b0e5c62d78a7b57072ea4a70",
+  "includesUncommittedChanges": true,
+  "team": "coding-team",
+  "teamVersion": "1.0.0",
+  "teamDigest": "c33809349d7c6f1b294b391998f979e838fff97addf8fed55ceb0ce73fbd37e1",
+  "sha256": {
+    "crewbee-codex-0.1.0-preview.2.tgz": "32b8f326b9fb19c6a3ad5d0959f8cc4000226262fd196ec48b772a4b99ce3dc0",
+    "crewbee-local-0.1.0-preview.2.zip": "e96541624763d8c06de8a0319d5a4c4713189455abcf5ef9e7f14d4229cd6fed",
+    "crewbee-skills-0.1.0-preview.2.zip": "8f6d9c847cebaf4d4af0927678bbd4d1431d55313c2b876fba4c47bc3822a834"
+  },
+  "node": "24.13.1",
+  "typescriptNoEmit": true,
+  "tests": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0
+  },
+  "unpackedChecksumVerification": true,
+  "standaloneCliSmoke": true,
+  "probe": {
+    "host": "codex-cli 0.177.4",
+    "platform": "win32",
+    "zipSha256": "e96541624763d8c06de8a0319d5a4c4713189455abcf5ef9e7f14d4229cd6fed",
+    "id": "crewbee-codex@crewbee-local",
+    "version": "0.1.0-preview.2",
+    "marketplaceRegistered": true,
+    "installed": true,
+    "enabled": true,
+    "skills": [
+      "crewbee-codex:crewbee-coding-team",
+      "crewbee-codex:crewbee-setup"
+    ],
+    "skillSource": "isolated plugin cache",
+    "cacheFilesComparedWithSkillsZip": [
+      "plugin.json",
+      "skills/crewbee-coding-team/SKILL.md",
+      "skills/crewbee-setup/SKILL.md",
+      "skills/crewbee-setup/scripts/setup.mjs",
+      "skills/crewbee-coding-team/references/roles.json"
+    ],
+    "roleFilesFromInstall": false,
+    "setupCopies": 8,
+    "onboarding": "crewbee-codex:crewbee-setup",
+    "strictStartup": "0.177.4",
+    "duplicateRoleDiagnostics": [
+      "coding-leader",
+      "coding-coordination-leader",
+      "coding-executor",
+      "coding-reviewer",
+      "coding-principal-advisor",
+      "coding-multimodal-looker",
+      "coding-codebase-explorer",
+      "coding-web-researcher"
+    ],
+    "pluginRemoved": true,
+    "skillsAfterRemoval": [],
+    "marketplaceRemoved": true,
+    "projectCopiesPreserved": true,
+    "login": false,
+    "modelCalls": 0,
+    "roleSpawnVerified": false,
+    "parallelExecutionVerified": false
+  },
+  "roleDiscoveryEvidence": "Trusted synthetic project, no duplicate warnings with original files. Adding one duplicate standalone TOML per role produced eight native name collision warnings. No spawn or task turn.",
+  "guiVerified": false,
+  "submitted": false
+}

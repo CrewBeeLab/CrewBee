@@ -1,0 +1,60 @@
+{
+  "experiment": "B1 isolated native lifecycle attempt",
+  "checkedAt": "2026-11-28T15:57:45.563Z",
+  "client": "codex-cli 0.146.0",
+  "platform": "win32",
+  "artifacts": "integrations/codex/.artifacts/loops/b1-pe98Qg",
+  "sourceTemplate": "templates/teams/general-team",
+  "sourceEditingEntry": "This Codex conversation: assistant copied template contents into new isolated version directories and changed explicit fields. No human GUI form or template approval was tested.",
+  "customizations": {
+    "role": "general-researcher responsibility_core.objective",
+    "roleV1": "CB_ROLE_20261128_V1",
+    "roleV1b": "CB_ROLE_20261128_V1B",
+    "team": "team.policy.yaml working_rules",
+    "teamV1": "CB_TEAM_20261128_V1",
+    "teamV1b": "CB_TEAM_20261128_V1B"
+  },
+  "nativeDiscovery": {
+    "revisions": ["v1-custom", "v1b-edited", "v2-resolved"],
+    "configRead": true,
+    "skill": "crewbee-general-team",
+    "exactSkillPathMatchesEachRevision": true
+  },
+  "nativeExecution": {
+    "attempts": 1,
+    "parentSandbox": "read-only",
+    "approvalPolicy": "never",
+    "events": ["thread.started", "turn.started"],
+    "mainThreadId": "01a222e0-0210-78c3-9c2e-ed1194ffba78",
+    "timeoutMs": 30000,
+    "errorCode": "ETIMEDOUT",
+    "signal": "SIGTERM",
+    "modelResultReceived": false,
+    "memberThreadEvidence": false,
+    "targetedMessageEvidence": false,
+    "reviewEvidence": false,
+    "loginStatus": { "exitCode": 1, "message": "Not logged in" },
+    "causeQualification": "Isolated login is absent. Exec emitted no authentication error; the timeout's immediate cause is unconfirmed."
+  },
+  "fileLifecycle": {
+    "newRoleAndTeamMarkersInProjection": true,
+    "sourceDigestChangedAfterEdit": true,
+    "userAndUpstreamChangedSameRoleField": true,
+    "explicitResolution": "Keep user objective and raw policy; accept v2 manifest version 1.1.0 in a new directory",
+    "userSourceVerbatimAndUnknownFieldPreserved": true,
+    "originalTemplateUnchanged": true,
+    "rollbackProjectionByteEqual": true,
+    "genericMergeOrRuntimeRollbackVerified": false
+  },
+  "nativeControl": {
+    "authoritativeFixture": "native-minimal-control",
+    "sameNarrowTask": "count 4, maximum 13, sum 29; two members plus independent editor",
+    "sharedPolicy": "AGENTS.md",
+    "sharedRuleEditLocations": { "native": 1, "crewbee": 1 },
+    "executed": false,
+    "benefitMeasured": false,
+    "supersedes": "Original local report counted six duplicated native rules using copied generated contracts. That is not a fair native baseline; this shared AGENTS.md fixture replaces it for comparison. Original evidence remains unchanged."
+  },
+  "gates": { "G1": "pass-discovery-only", "G2": "limited", "G3": "unverified-environment", "G4": "limited", "G5": "limited", "G6": "limited" },
+  "conclusion": "pending-authenticated-runtime-validation"
+}
