@@ -128,6 +128,14 @@ export class DelegateStateStore {
     return this.read().continuity[sessionID]?.checkpoint;
   }
 
+  clearCheckpoint(sessionID: string): void {
+    const state = this.read();
+    const current = state.continuity[sessionID];
+    if (!current?.checkpoint) return;
+    delete current.checkpoint;
+    this.write(state);
+  }
+
   setTodos(sessionID: string, todos: TodoSnapshot[]): void {
     const state = this.read();
     const current = state.continuity[sessionID] ?? {};

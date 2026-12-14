@@ -29,7 +29,7 @@ async function finalizeBackgroundTask(ctx: PluginInput, store: DelegateStateStor
   });
 }
 
-export function createEventHook(ctx: PluginInput, store: DelegateStateStore) {
+export function createEventHook(ctx: PluginInput, store: DelegateStateStore, onDelete?: (sessionID: string) => void) {
   return async (input: { event: PluginEvent }) => {
     const sessionID = resolveSessionID(input.event);
     if (!sessionID) {
@@ -67,6 +67,7 @@ export function createEventHook(ctx: PluginInput, store: DelegateStateStore) {
     }
 
     if (input.event.type === "session.deleted") {
+      onDelete?.(sessionID);
       const task = store.getTaskBySession(sessionID);
       if (task && task.status !== "completed" && task.status !== "failed") {
         store.setTaskStatus(task.taskRef, "cancelled", { message: "Delegated session deleted." });

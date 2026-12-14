@@ -7,6 +7,7 @@ import path from "node:path";
 
 import agentTeams from "../../dist/src/agent-teams/index.js";
 import { installCrewBee } from "../../dist/src/install/index.js";
+import { createOpenCodeBootstrap } from "../../dist/src/adapters/opencode/bootstrap.js";
 
 const { ensureCrewBeeConfigFile, resolveCrewBeeConfigPath } = agentTeams;
 
@@ -76,6 +77,26 @@ test("installCrewBee supports registry source in dry-run mode", async () => {
   assert.equal(existsSync(configPath), false);
 });
 
+test("a global custom Team stays ahead of the implicit Coding Team through startup and install", () => {
+  for (const mode of ["startup", "install"]) {
+    const root = mkdtempSync(path.join(os.tmpdir(), "crewbee-custom-only-"));
+    ensureCrewBeeConfigFile({ configRoot: root, mode: "install" });
+    const custom = { path: "@teams/general-team", enabled: true };
+    const file = resolveCrewBeeConfigPath(root);
+    writeFileSync(file, JSON.stringify({ teams: [custom] }));
+    const selected = () => createOpenCodeBootstrap({
+      teamLibrary: agentTeams.loadDefaultTeamLibrary({ globalConfigRoot: root, projectWorktree: root }),
+      defaults: { defaultMode: "single-executor" },
+    }).configPatch.defaultAgent;
+    assert.equal(selected(), "general-leader");
+    ensureCrewBeeConfigFile({ configRoot: root, mode });
+    assert.equal(selected(), "general-leader");
+    assert.deepEqual(JSON.parse(readFileSync(file, "utf8")).teams[0], custom);
+    writeFileSync(file, JSON.stringify({ teams: [custom, { id: "coding-team", priority: 0 }] }));
+    assert.equal(selected(), "coding-leader");
+  }
+});
+
 test("ensureCrewBeeConfigFile adds default coding-team during install mode", () => {
   const configRoot = mkdtempSync(path.join(os.tmpdir(), "crewbee-team-config-"));
   const configPath = resolveCrewBeeConfigPath(configRoot);
@@ -94,8 +115,8 @@ test("ensureCrewBeeConfigFile adds default coding-team during install mode", () 
 
   assert.equal(result.changed, true);
   assert.equal(result.reason, "added-default-coding-team");
-  assert.deepEqual(written.teams[0], readExpectedCrewBeeConfigTemplate().teams[0]);
-  assert.deepEqual(written.teams[1], {
+  assert.deepEqual(written.teams[1], { ...readExpectedCrewBeeConfigTemplate().teams[0], priority: 3 });
+  assert.deepEqual(written.teams[0], {
     path: "@tmp/custom-team",
     enabled: true,
     priority: 3,
@@ -175,10 +196,9 @@ test("ensureCrewBeeConfigFile preserves existing non-object team entries while a
   assert.equal(result.reason, "added-default-coding-team");
   // Migration also adds config_version and appends missing default teams.
   assert.equal(written.config_version, readExpectedCrewBeeConfigTemplate().config_version);
-  // First team is the default coding-team, followed by preserved user entries.
-  assert.deepEqual(written.teams[0], readExpectedCrewBeeConfigTemplate().teams[0]);
-  assert.equal(written.teams[1], "legacy-entry");
-  assert.deepEqual(written.teams[2], { path: "@tmp/custom-team", enabled: true });
+  assert.equal(written.teams[0], "legacy-entry");
+  assert.deepEqual(written.teams[1], { path: "@tmp/custom-team", enabled: true });
+  assert.deepEqual(written.teams[2], { ...readExpectedCrewBeeConfigTemplate().teams[0], priority: 1 });
   // Additional default teams appended by migration.
   const template = readExpectedCrewBeeConfigTemplate();
   for (let i = 1; i < template.teams.length; i++) {

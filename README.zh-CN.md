@@ -30,7 +30,7 @@ npx crewbee@latest setup --with-opencode
 npx crewbee@latest setup
 ```
 
-进入任意真实工程目录，启动 `opencode` 并选择 **`coding-leader`** 执行任务：
+在项目目录启动 `opencode`，直接描述任务。新会话优先使用项目配置的 Team Leader。内置 Coding Team 的默认入口是 **`coding-leader`**。
 
 ```bash
 cd /path/to/your-project

@@ -51,7 +51,7 @@ export async function runInstallCommand(argv: string[], io: {
       "Next:",
       "  cd /path/to/your/project",
       "  opencode",
-      "  select coding-leader",
+      "  Start a task with your Team's default agent (coding-leader for the built-in Coding Team).",
       "",
       "CrewBee installs into the OpenCode user-level workspace and does not modify your repository files.",
     ].filter(Boolean).join("\n") + "\n");
