@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { buildMarketplace } from './marketplace.mjs';
 
 // ESM resolves static imports before evaluating build.mjs. Load only after it finishes.
 await import('./build.mjs');
@@ -35,34 +37,22 @@ async function copyInput(relative, target) {
   await mkdir(path.dirname(target), { recursive: true });
   await copyFile(source, target);
 }
-const documents = [
-  'collaboration.md', 'design.md', 'integration-requests.md', 'release.md',
-  'research.md', 'resume.md', 'status.md',
-  'evidence/host-probe.json', 'evidence/loop-2026-11-28.json',
-  'evidence/resume-preflight-2026-11-29.json',
-];
-for (const file of documents) await copyInput(`docs/harnesses/codex/${file}`, path.join(bundle, 'docs', file));
-// Repository README links/commands assume a source checkout and are not a portable package guide.
-await writeFile(path.join(bundle, 'README.md'), '# CrewBee Codex preview\n\nUncertified review candidate; not an installer or a supported host release.\n\nRead [status](docs/status.md) and [release limits](docs/release.md). Repository build and experiment commands in those historical documents require the source checkout; they are not package commands. Local Codex integration and acceptance remain paused.\n\n`bin/crewbee-codex.mjs` is the standalone CLI. `project/` contains generated roles and a Leader skill; `plugin/` distributes only the skill and does not install the roles. No user configuration is modified.\n', { flag: 'wx' });
-await mkdir(path.join(bundle, 'licenses'));
-for (const [from, to] of [['LICENSE', 'CrewBee-LICENSE'], ['node_modules/yaml/LICENSE', 'yaml-LICENSE'], ['node_modules/zod/LICENSE', 'zod-LICENSE']]) {
-  await copyInput(from, path.join(bundle, 'licenses', to));
+await copyInput('integrations/codex/plugin/README.md', path.join(bundle, 'README.md'));
+await copyInput('LICENSE', path.join(bundle, 'licenses/CrewBee-LICENSE'));
+const lock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'));
+const require = createRequire(import.meta.url);
+for (const dep of ['yaml', 'zod']) {
+  const pkg = require.resolve(dep + '/package.json');
+  if (JSON.parse(await readFile(pkg, 'utf8')).version !== lock.packages['node_modules/' + dep].version) throw Error('Dependency version mismatch: ' + dep);
+  const license = path.join(path.dirname(pkg), 'LICENSE');
+  if (!(await lstat(license)).isFile()) throw Error('Invalid license: ' + dep);
+  await copyFile(license, path.join(bundle, 'licenses', dep + '-LICENSE'));
 }
-// Plugin distributes the entry workflow. Roles remain explicit project assets, not plugin-discovered agents.
-for (const [relative, content] of Object.entries(projection.files)) {
-  if (!relative.startsWith('.agents/skills/')) continue;
-  const target = path.join(bundle, 'plugin/skills', relative.slice('.agents/skills/'.length));
-  await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, content, { flag: 'wx' });
-}
-await writeFile(path.join(bundle, 'plugin/plugin.json'), JSON.stringify({
-  $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
-  name: 'crewbee-codex', version: CODEX_ADAPTER_VERSION,
-  description: 'CrewBee Team entry workflows for local Codex. Install companion project role assets; native collaboration is not yet acceptance-certified.',
-}, null, 2) + '\n');
+const market = path.join(bundle, 'marketplace');
+await buildMarketplace(market, projection, copyInput);
 await writeFile(path.join(bundle, 'release.json'), JSON.stringify({
   name: 'crewbee-codex', version: CODEX_ADAPTER_VERSION, maturity: 'preview',
-  node: '>=24', baseline: 'codex-cli 0.146.0', sourceDigest: projection.sourceDigest,
+  node: '>=24', target: 'codex-cli 0.177.4', sourceDigest: projection.sourceDigest,
   collaborationAcceptance: 'not-run', policyMode: 'guidance',
 }, null, 2) + '\n');
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -96,8 +86,32 @@ for (const [relative, hash] of Object.entries(expected)) {
 verifyCodexArtifact(path.join(unpacked, 'crewbee-codex/project'));
 const smoke = spawnSync(process.execPath, [path.join(unpacked, 'crewbee-codex/bin/crewbee-codex.mjs'), '--help'], { encoding: 'utf8', cwd: unpacked, windowsHide: true });
 if (smoke.status !== 0 || !smoke.stdout.includes('CrewBee Codex')) throw new Error(`Packed CLI smoke failed: ${smoke.stderr}`);
-// Failed candidates remain .pending for diagnosis; only a verified archive gets a .tgz name.
+// Local marketplace ZIP always has the catalog at archive root, never a plugin-only portal ZIP.
+const zip = path.join(release, 'crewbee-local-' + CODEX_ADAPTER_VERSION + '.zip');
+const skillsZip = path.join(release, 'crewbee-skills-' + CODEX_ADAPTER_VERSION + '.zip');
+async function zipAndVerify(file, src, paths, output) {
+  const staging = file + '.pending';
+  const dest = path.join(release, output);
+  await mkdir(dest);
+  for (const args of [['--format', 'zip', '-cf', staging, '-C', src, ...paths], ['-xf', staging, '-C', dest]]) {
+    const run = spawnSync('tar', args, { encoding: 'utf8', windowsHide: true });
+    if (run.status !== 0) throw Error('ZIP operation failed: ' + (run.error?.message ?? run.stderr));
+  }
+  const hashes = await hashFiles(src);
+  if (JSON.stringify(await hashFiles(dest)) !== JSON.stringify(hashes)) throw Error('ZIP drift: ' + output);
+  return Object.keys(hashes).length;
+}
+const marketplaceFiles = await zipAndVerify(zip, market, ['.agents', 'plugins', 'README.md'], 'market-check');
+const pluginFiles = await zipAndVerify(skillsZip, path.join(market, 'plugins/crewbee-codex'),
+  ['plugin.json', 'assets', 'skills', 'LICENSE'], 'skills-check');
+const sha256 = {};
+for (const file of [tarball, zip, skillsZip]) sha256[path.basename(file)] = digest(await readFile(file + '.pending'));
+await writeFile(path.join(release, 'SHA256SUMS'), Object.entries(sha256).map(([file, hash]) => hash + '  ' + file + '\n').join(''));
 await rename(pendingTarball, tarball);
-const report = { version: CODEX_ADAPTER_VERSION, tarball, files: Object.keys(hashes).length, unpackedChecksumVerification: true, standaloneCliSmoke: true, published: false };
+await rename(zip + '.pending', zip);
+await rename(skillsZip + '.pending', skillsZip);
+const report = { version: CODEX_ADAPTER_VERSION, tarball, zip, skillsZip, sha256, teamDigest: projection.sourceDigest,
+  files: Object.keys(hashes).length, marketplaceFiles, pluginFiles,
+  unpackedChecksumVerification: true, standaloneCliSmoke: true, published: false };
 await writeFile(path.join(release, 'pack-report.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));

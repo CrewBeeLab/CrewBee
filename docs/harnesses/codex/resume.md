@@ -23,7 +23,7 @@ node scripts/harnesses/codex/loop-experiment.mjs --resume-root integrations/code
 ```powershell
 $previousCodexHome = $env:CODEX_HOME
 try {
-  $env:CODEX_HOME = 'F:\1-CrewBeeLab\CrewBee\integrations\codex\.artifacts\loops\b1-pe98Qg\codex-home'
+  $env:CODEX_HOME = '<isolated-test-home>'
   codex login
 } finally {
   $env:CODEX_HOME = $previousCodexHome

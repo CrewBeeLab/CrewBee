@@ -1,6 +1,8 @@
 # CrewBee Codex 有限验证原型
 
-> **当前暂停构建、安装及验收（2026-11-29）**：用户要求仅在项目内修改，不操作或影响现有本机 Codex 环境。以下命令保留为开发记录，当前不执行；不要求登录或恢复实验。以 [status](../../docs/harnesses/codex/status.md) 的最新执行边界为准。
+> **2026-12-15 项目启用预览**　[0.1.0-preview.3 安装和启用说明](plugin/README.md)支持在新会话自动加入已批准的团队指令。原生 CLI 已核实新会话输入，未证明实际模型派工。当前状态见[发布计划](../../docs/harnesses/codex/release.md)。以下为历史说明。
+
+> **2026-12-14 有限恢复**　仅限离线构建、打包、测试与独立临时配置下的无模型 CLI 验证。当前使用 [插件说明](plugin/README.md) 和 [发布候选核查入口](../../docs/harnesses/codex/release.md)。不操作日常配置、登录、模型或桌面。下文命令保留为开发历史，当前以 [status](../../docs/harnesses/codex/status.md) 为准。
 
 本原型验证 Team 资产转换与原生入口，**没有完成真实多 Agent 验收**。当前工具/权限不能等价映射，strict 会阻断现有 Team。状态与重新启动条件见 [status](../../docs/harnesses/codex/status.md)。
 
