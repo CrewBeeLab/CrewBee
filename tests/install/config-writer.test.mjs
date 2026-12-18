@@ -80,6 +80,13 @@ test("removeCrewBeePluginEntries removes all CrewBee references and preserves fo
   assert.deepEqual(config.plugins, ["foreign-plugin"]);
 });
 
+test("uninstall recognizes V2 local package directories without touching similarly named plugins", () => {
+  const foreign = { package: "file:///tmp/node_modules/crewbee-tools", options: { enabled: false } };
+  const config = { plugins: [foreign, { package: "file:///tmp/node_modules/crewbee" }] };
+  assert.equal(removeCrewBeePluginEntries(config).changed, true);
+  assert.deepEqual(config.plugins, [foreign]);
+});
+
 test("upsertCrewBeePluginEntry preserves non-string plugin entries", () => {
   const customPlugin = { name: "foreign-object-plugin" };
   const config = {

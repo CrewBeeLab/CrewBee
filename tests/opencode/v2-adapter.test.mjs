@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as tick } from "node:timers/promises";
@@ -33,8 +33,9 @@ async function fixture(t, options = {}) {
     events.push({ type, data: { sessionID, ...extra } });
     notify?.();
   }
+  const directory = options.prepare?.(root) ?? root;
   const ctx = {
-    location: { directory: root }, app: { version: "2.2.0" },
+    location: { directory, project: { directory: root } }, app: { version: "2.2.0" },
     model: {
       list: async () => ({ data: options.models ?? [{ providerID: "test", id: "default" }] }),
       default: async () => ({ data: { providerID: "test", id: "default" } }),
@@ -164,6 +165,49 @@ test("V2 explicit non-strict background model fallback can recover a failed atte
   f.complete(task.session_id);
   await tick();
   assert.equal(JSON.parse((await f.tools.get("delegate_status").execute({ task_ref: task.task_ref }, f.toolContext())).content).status, "completed");
+});
+
+test("V2 uses the project Leader from a subdirectory even against a higher global priority", async (t) => {
+  const f = await fixture(t, { prepare(root) {
+    const project = path.join(root, ".crewbee");
+    const sub = path.join(root, "src");
+    mkdirSync(sub);
+    mkdirSync(path.join(root, "config"));
+    writeFileSync(path.join(root, "config", "crewbee.json"), JSON.stringify({ teams: [{ id: "coding-team", priority: 0 }] }));
+    cpSync(path.resolve("templates/teams/general-team"), path.join(project, "teams", "custom"), { recursive: true });
+    writeFileSync(path.join(project, "crewbee.json"), JSON.stringify({ teams: [{ path: "@teams/custom", priority: 99, enabled: true }] }));
+    return sub;
+  } });
+  assert.equal(f.ctx.defaultAgent, "general-leader");
+  assert.equal(f.agents.get("general-leader").mode, "primary");
+  const read = async (agent) => {
+    f.sessions.get("parent").agent = agent;
+    await f.hooks.get("prompt")({ sessionID: "parent" });
+    const event = { sessionID: "parent", agent, system: [], options: {} };
+    await f.hooks.get("context")(event);
+    return event.system.map((part) => part.text).join("\n");
+  };
+  assert.match(await read("general-leader"), /Team: general-team/);
+  assert.match(await read("coding-executor"), /Team: coding-team/);
+  assert.match(await read("general-leader"), /Active Owner: general-leader/);
+});
+
+test("V2 honors the active context agent even if session.get still reports the previous one", async (t) => {
+  const f = await fixture(t);
+  const context = async (agent) => {
+    const event = { sessionID: "parent", agent, system: [], options: {} };
+    await f.hooks.get("context")(event);
+    return event.system.map((part) => part.text).join("\n");
+  };
+  assert.match(await context("coding-executor"), /Active Owner: coding-executor/);
+  assert.equal(await context("personal"), "");
+  const compact = { sessionID: "parent", agent: "personal", system: [] };
+  await f.hooks.get("compaction")(compact);
+  assert.deepEqual(compact.system, []);
+  f.sessions.get("parent").agent = "personal";
+  await f.hooks.get("prompt")({ sessionID: "parent" });
+  assert.equal(await context("personal"), "");
+  assert.match(await context("coding-leader"), /Entry Agent: coding-leader/);
 });
 
 test("V2 projects Team agents, runs foreground delegation, and preserves compaction continuity", async (t) => {

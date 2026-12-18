@@ -32,7 +32,7 @@ npx crewbee@latest setup --with-opencode
 npx crewbee@latest setup
 ```
 
-Open any repository, select **`coding-leader`**, and run a real engineering task:
+Open a repository and describe your task. New sessions use the project's Team Leader when configured. The built-in Coding Team starts with **`coding-leader`**.
 
 ```bash
 cd /path/to/your-project

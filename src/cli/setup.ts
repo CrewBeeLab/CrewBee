@@ -63,7 +63,7 @@ export async function runSetupCommand(argv: string[], io: {
       "Next:",
       "  cd /path/to/your/project",
       "  opencode",
-      "  select coding-leader",
+      "  Start a task with your Team's default agent (coding-leader for the built-in Coding Team).",
     ].filter(Boolean).join("\n") + "\n");
 
     return result.doctorResult && !result.doctorResult.healthy ? 1 : 0;

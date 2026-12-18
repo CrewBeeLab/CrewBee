@@ -19,11 +19,7 @@ cd /path/to/your/project
 opencode
 ```
 
-Select:
-
-```text
-coding-leader
-```
+Start a task with the selected Team Leader. The built-in Coding Team uses `coding-leader`. To check a custom default, run `npx crewbee@latest doctor` at the project root and look for `Configured default agent`.
 
 CrewBee installs into the OpenCode user-level workspace, writes the canonical plugin entry `"crewbee"`, runs doctor checks, and prints the next step. It does not install into your business project's `node_modules` and does not modify repository files.
 
@@ -59,7 +55,7 @@ Detect runtime and OpenCode
 → write OpenCode plugin entry: "crewbee"
 → create or repair CrewBee's user-level crewbee.json
 → run crewbee doctor
-→ show how to start OpenCode and select coding-leader
+→ show how to start OpenCode with your Team's default agent
 ```
 
 Default roots:
@@ -91,7 +87,7 @@ Three-step section:
 ```text
 1. Setup CrewBee for OpenCode
 2. Open your project with opencode
-3. Select coding-leader and run a real task
+3. Give your Team's default agent a real task
 ```
 
 ## Installation Tabs
@@ -126,7 +122,7 @@ Do not install CrewBee into this project's node_modules.
 Do not manually edit business project files.
 CrewBee should be installed into the OpenCode user-level workspace.
 The OpenCode plugin entry should be "crewbee".
-After installation, tell the user to open a project with `opencode` and select `coding-leader`.
+After installation, tell the user to open a project with `opencode` and describe the task.
 ```
 
 ## CLI Reference
