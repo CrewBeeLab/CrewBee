@@ -10,11 +10,11 @@ English | [简体中文](README.zh-CN.md)
 
 [![CrewBee — Turn scattered agents into real teams.](./assets/web-home-en.png?v=2)](https://www.crewbee.art)
 
-**CrewBee** is an open-source **Agent Team definition and task execution system**, starting with **OpenCode**. You define a Team once — its Leader, members, collaboration rules, review gates, and completion criteria — and CrewBee runs your tasks with it. Specialist agents work in **separate contexts, in parallel**, each pushing the task forward and constraining it from a different angle, while the Leader keeps the whole picture. The trade is deliberate: **spend more tokens, get higher project quality**.
+**CrewBee** is an open-source **Agent Team definition and task execution system**, starting with **OpenCode**. It turns scattered prompts, custom subagents, collaboration rules, project policies, review checklists, and completion criteria into **versioned, maintainable, reusable Agent Team assets**, and executes complex tasks across **parallel isolated contexts** with independent multi-angle review.
 
-- **Define Teams, not prompts.** A Team is a versioned 4-file asset: mission, Leader, member responsibilities, `delegate_when` rules, policy, review flow, and completion criteria. Reuse proven Teams across projects and override a single role without forking.
-- **Define how agents collaborate.** Who leads, who explores, who researches, who implements, who reviews independently, and when each one is called is written into the Team instead of improvised per session.
-- **Run tasks with many contexts and many perspectives.** Exploration, external research, implementation, and review run in isolated contexts (foreground, or in the background in parallel), so the work is checked from several dimensions instead of by one self-grading thread.
+- **Define Teams, not prompt packs.** A Team is a versioned 4-file asset covering mission, Leader, member responsibilities, `delegate_when` rules, policy, review flow, and completion criteria—reusable across projects and partially overridable without forking.
+- **Define how agents collaborate.** Who leads, who explores, who researches, who implements, who reviews independently, and when each role activates is encoded in the Team instead of improvised per session.
+- **Execute with parallel isolated contexts and multi-angle constraints.** Exploration, external research, implementation, and independent review run in isolated contexts (foreground or background in parallel), keeping the Leader's context clean while constraining work from multiple dimensions.
 
 CrewBee runs inside the host you already use: today it ships as an **OpenCode plugin** (`crewbee` on npm) for OpenCode 1.x and 2.x.
 
@@ -49,25 +49,16 @@ Check installation health anytime with `npx crewbee@latest doctor`. Full guide: 
 
 ---
 
-## Why CrewBee? Trade Tokens for Quality
+## Why CrewBee? (Where It Sits in the AI Coding Stack)
 
-A single agent in a single context is cheap, but it explores, implements, and judges its own work from one viewpoint — so it closes early and misses what it never looked at. Adding more rules to one long prompt does not change that. CrewBee spends extra tokens on purpose: separate contexts for exploration, research, implementation, and review, each adding a constraint from a different dimension, with one Leader integrating the evidence and owning the result.
+Code generation is no longer the bottleneck in AI-assisted software engineering. Real delivery breaks down when **requirements scoping, codebase localization, implementation, independent review, and verification evidence** drift across copied prompts and ad-hoc conventions—or when a single Coder agent writes code and declares itself "done."
 
 | Approach | Primary Unit | How It Scales Across Projects | Where CrewBee Differs |
 | --- | --- | --- | --- |
-| **Prompt Packs** | Static `.md` prompt snippets | Manual copy-paste; rules and completion standards quickly drift | Defines **mission, Leader, members, collaboration rules, tools/skills strategy, policy, review flow, and completion criteria** as one maintainable Team |
-| **Flat Subagent Lists** | Unordered role configs | User must manually decide who to call and when | Defines a formal **Leader** (`coding-leader`) with explicit `delegate_when` boundaries and an independent review gate |
-| **Heavy Runtimes & Execution Enhancers** (e.g., `oh-my-openagent`) | Deeper host hooks, extra tools, autonomous loops | Optimizes raw execution power and automation inside a specific runtime | Works at a different layer: defines Teams and how their agents collaborate, then runs tasks through the host's own agent runtime |
-| **CrewBee** | **Agent Team: definition + execution** | Versioned, partially overridable (`reviewer.agent.md` only), reused across projects | Multi-context, multi-perspective execution with independent review; ships a **Built-in Coding Team** today and an open model for domain Teams (`Code Review`, `Bug Triage`, `ReleaseOps`, `Docs`) |
-
----
-
-## How CrewBee Runs a Task
-
-1. **The Leader takes the task** and judges size and risk. Small changes stay on a single-agent fast path.
-2. **Complex work is split by the Team's rules.** The Leader delegates to support roles according to `delegate_when`; each runs in its own context, in the foreground or in the background in parallel (`task`, `delegate_status`, `delegate_cancel`).
-3. **An independent reviewer checks the result** against the Team's completion criteria in a fresh context.
-4. **The Leader integrates the evidence** from every context and closes the task.
+| **Prompt Packs** | Static `.md` prompt snippets | Manual copy-paste; rules and completion standards quickly drift | Defines **mission, Leader, members, collaboration rules, tools/skills strategy, policy, review flow, and completion criteria** as one maintainable Team asset |
+| **Flat Subagent Lists** | Unordered role configs | User must manually decide who to call and when | Defines a formal **Leader** (`coding-leader`) with explicit `delegate_when` boundaries and mandatory independent review closure |
+| **Heavy Runtimes & Execution Enhancers** (e.g., `oh-my-openagent`) | Deeper host hooks, extra tools, autonomous loops | Optimizes raw execution power and automation inside a specific runtime | Operates at a different layer: defines Teams and intra-team collaboration rules, then executes tasks through the host's own runtime—simple tasks stay lightweight while complex work gets parallel contexts and structured review |
+| **CrewBee** | **Agent Team: Definition + Execution** | Versioned, partially overridable (`reviewer.agent.md` only), portable across projects | Multi-context, multi-perspective execution with independent review; ships a battle-tested **Built-in Coding Team** today + an open model for domain-specific Teams (`Code Review`, `Bug Triage`, `ReleaseOps`, `Docs`) |
 
 ---
 
@@ -125,10 +116,10 @@ coding-leader (Main Context & Decision Owner)
 
 ### Four Engineering Principles Behind `coding-team`
 
-1. **One continuous context owner**: `coding-leader` holds user intent, repository constraints, research evidence, and final sign-off — preventing multi-agent telephone-game drift.
-2. **Parallel isolated contexts**: `codebase-explorer` and `web-researcher` gather evidence in their own contexts, in parallel when useful, so the Leader's context stays clean and each question gets a dedicated view.
-3. **The highest-leverage independent role is `Reviewer`, not `Planner`**: Planning, coding, and testing form a tight loop; an independent check against completion criteria before declaring done catches real omissions.
-4. **Spend tokens where they buy quality**: CrewBee never forces multi-agent ceremony on a 5-line fix. Support agents activate only when complexity or risk warrants them.
+1. **One continuous context owner**: `coding-leader` holds user intent, repository constraints, research evidence, and final sign-off—preventing multi-agent telephone-game drift.
+2. **Simple tasks stay lightweight**: CrewBee never forces multi-agent ceremony on a 5-line fix. Support agents activate only when complexity or risk warrants them.
+3. **The highest-leverage independent role is `Reviewer`, not `Planner`**: Planning, coding, and testing form a tight loop; independent verification before declaring completion catches real omissions.
+4. **Parallel isolated contexts**: `codebase-explorer` and `web-researcher` gather evidence in their own contexts, in parallel when useful, so the Leader's context stays clean and each question gets a dedicated perspective.
 
 ---
 
