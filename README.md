@@ -119,7 +119,7 @@ coding-leader (Main Context & Decision Owner)
 1. **One continuous context owner**: `coding-leader` holds user intent, repository constraints, research evidence, and final sign-off—preventing multi-agent telephone-game drift.
 2. **Simple tasks stay lightweight**: CrewBee never forces multi-agent ceremony on a 5-line fix. Support agents activate only when complexity or risk warrants them.
 3. **The highest-leverage independent role is `Reviewer`, not `Planner`**: Planning, coding, and testing form a tight loop; independent verification before declaring completion catches real omissions.
-4. **Parallel isolated contexts**: `codebase-explorer` and `web-researcher` gather evidence in their own contexts, in parallel when useful, so the Leader's context stays clean and each question gets a dedicated perspective.
+4. **Parallel isolated contexts**: `codebase-explorer` and `web-researcher` gather evidence in their own contexts, in parallel when useful, so the Leader's context stays clean and each question gets a dedicated perspective—deliberately trading extra tokens for higher project quality on complex work.
 
 ---
 
