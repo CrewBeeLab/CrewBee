@@ -7,6 +7,7 @@ English | [简体中文](README.zh-CN.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-crewbee.art-f59e0b)](https://www.crewbee.art)
 [![Discussions](https://img.shields.io/badge/discussions-Show%20your%20Team-8b5cf6)](https://github.com/CrewBeeLab/CrewBee/discussions)
+[![GitHub Stars](https://img.shields.io/github/stars/CrewBeeLab/CrewBee?style=social)](https://github.com/CrewBeeLab/CrewBee/stargazers)
 
 [![CrewBee — Turn scattered agents into real teams.](./assets/web-home-en.png?v=2)](https://www.crewbee.art)
 
@@ -17,6 +18,8 @@ English | [简体中文](README.zh-CN.md)
 - **Execute with parallel isolated contexts and multi-angle constraints.** Exploration, external research, implementation, and independent review run in isolated contexts (foreground or background in parallel), keeping the Leader's context clean while constraining work from multiple dimensions.
 
 CrewBee runs inside the host you already use: today it ships as an **OpenCode plugin** (`crewbee` on npm) for OpenCode 1.x and 2.x.
+
+> **Exploring multi-agent coding workflows?** Give [CrewBee a ⭐ Star](https://github.com/CrewBeeLab/CrewBee) to bookmark it and follow new Team templates and host adapters.
 
 ---
 
@@ -154,7 +157,13 @@ CrewBee's core product focus today is **OpenCode**. In addition, the `main` bran
 
 - **[CrewBee Website (`crewbee.art`)](https://www.crewbee.art)** — Product overview and visual guide.
 - **[CrewBeeLab/Waggle](https://github.com/CrewBeeLab/Waggle)** — Software-first governed AI Agent Harness & Control Plane (`RunPermissionBoundary`, `Tool Proxy`, product confirmations, and audit evidence).
+- **[PerrinYong/jops-for-jenkins](https://github.com/PerrinYong/jops-for-jenkins)** — Agent-first Skill, Plugin, and zero-dependency Go CLI (`jops`) for Jenkins CI/CD engineering ([featured guest post on `jenkins.io/blog`](https://www.jenkins.io/blog/2026/12/23/why-ai-agents-still-need-jenkins/)).
+- **[PilotDeckAgentLabs/PilotDeck](https://github.com/PilotDeckAgentLabs/PilotDeck)** — Lightweight self-hosted `ProjectOps × AgentOps` console (`Flask + Vue 3 + SQLite`) for cross-project agent supervision and token cost tracking.
 - **Engineering Case Study on `pystone.net`**: [How to Evaluate an Agent Harness: Debugging a Real OpenCode Context-Compaction Failure with Codex and OpenCode + CrewBee](https://www.pystone.net/en/notes/agent-harness-context-overflow-case-study/) ([中文版](https://www.pystone.net/notes/agent-harness-context-overflow-case-study/)).
+
+## Support & Feedback
+
+If CrewBee helps structure your AI coding workflow, please consider giving the repository a ⭐ **[Star on GitHub](https://github.com/CrewBeeLab/CrewBee)** and sharing your Team setup in [GitHub Discussions](https://github.com/CrewBeeLab/CrewBee/discussions).
 
 ## License
 

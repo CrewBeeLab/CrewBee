@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-crewbee.art-f59e0b)](https://www.crewbee.art)
 [![Discussions](https://img.shields.io/badge/discussions-Show%20your%20Team-8b5cf6)](https://github.com/CrewBeeLab/CrewBee/discussions)
+[![GitHub Stars](https://img.shields.io/github/stars/CrewBeeLab/CrewBee?style=social)](https://github.com/CrewBeeLab/CrewBee/stargazers)
 
 [![CrewBee — 把分散的智能体变成真正的团队。](./assets/web-home-cn.png?v=2)](https://www.crewbee.art)
 
@@ -17,6 +18,8 @@
 - **多上下文并行与多维度约束执行。** 代码探索、外部调研、实现与独立审查在隔离上下文中进行（前台或后台并行），保持主 Leader 上下文干净，同时从多个维度约束和检验交付。
 
 CrewBee 运行在你已在使用的宿主中：当前以 **OpenCode plugin**（npm 包 `crewbee`）形态支持 OpenCode 1.x 与 2.x。
+
+> **正在对比或规划多 Agent 编程工作流？** 欢迎点亮右上角 ⭐ **[Star 收藏本仓库](https://github.com/CrewBeeLab/CrewBee)**，方便随时查阅并跟进后续 Team 模板与多宿主适配器更新。
 
 ---
 
@@ -148,7 +151,13 @@ CrewBee 当前唯一正式稳定发布的宿主为 **OpenCode**；同时 `main` 
 
 - **[CrewBee 官方网站 (`crewbee.art`)](https://www.crewbee.art)** —— 产品理念与可视化导览。
 - **[CrewBeeLab/Waggle](https://github.com/CrewBeeLab/Waggle)** —— 软件产品优先的受控 Agent Harness 与控制面（`RunPermissionBoundary`、`Tool Proxy`、产品侧确认协议与审计证据）。
+- **[PerrinYong/jops-for-jenkins](https://github.com/PerrinYong/jops-for-jenkins)** —— 面向 AI Agent 的 Jenkins CI/CD 工程 Skill 与零依赖 Go CLI `jops`（[设计文章已刊载于 `jenkins.io/blog` 官方博客](https://www.jenkins.io/blog/2026/12/23/why-ai-agents-still-need-jenkins/)）。
+- **[PilotDeckAgentLabs/PilotDeck](https://github.com/PilotDeckAgentLabs/PilotDeck)** —— 轻量自托管 `ProjectOps × AgentOps` 控制台（`Flask + Vue 3 + 单文件 SQLite`），覆盖多项目进度追踪、审计时间线与 Token 成本统计。
 - **`pystone.net` 实战案例复盘**：[如何看待 Agent Harness 的能力：记一次 OpenCode 上下文溢出问题的解决过程（Codex vs OpenCode + CrewBee 同题对照）](https://www.pystone.net/notes/agent-harness-context-overflow-case-study/)（[English](https://www.pystone.net/en/notes/agent-harness-context-overflow-case-study/)）。
+
+## 支持与反馈
+
+如果 CrewBee 对你的多 Agent 研发协作有所启发或帮助，欢迎点个右上角 ⭐ **[GitHub Star](https://github.com/CrewBeeLab/CrewBee)** 支持项目被更多开发者看到，也欢迎在 [GitHub Discussions](https://github.com/CrewBeeLab/CrewBee/discussions) 交流你的 Team 实践。
 
 ## 开源许可与品牌声明
 
