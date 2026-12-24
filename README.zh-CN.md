@@ -153,7 +153,7 @@ CrewBee 当前唯一正式稳定发布的宿主为 **OpenCode**；同时 `main` 
 - **[CrewBeeLab/Waggle](https://github.com/CrewBeeLab/Waggle)** —— 软件产品优先的受控 Agent Harness 与控制面（`RunPermissionBoundary`、`Tool Proxy`、产品侧确认协议与审计证据）。
 - **[PerrinYong/jops-for-jenkins](https://github.com/PerrinYong/jops-for-jenkins)** —— 面向 AI Agent 的 Jenkins CI/CD 工程 Skill 与零依赖 Go CLI `jops`（[设计文章已刊载于 `jenkins.io/blog` 官方博客](https://www.jenkins.io/blog/2026/12/23/why-ai-agents-still-need-jenkins/)）。
 - **[PilotDeckAgentLabs/PilotDeck](https://github.com/PilotDeckAgentLabs/PilotDeck)** —— 轻量自托管 `ProjectOps × AgentOps` 控制台（`Flask + Vue 3 + 单文件 SQLite`），覆盖多项目进度追踪、审计时间线与 Token 成本统计。
-- **`pystone.net` 实战案例复盘**：[如何看待 Agent Harness 的能力：记一次 OpenCode 上下文溢出问题的解决过程（Codex vs OpenCode + CrewBee 同题对照）](https://www.pystone.net/notes/agent-harness-context-overflow-case-study/)（[English](https://www.pystone.net/en/notes/agent-harness-context-overflow-case-study/)）。
+- **`perrinyong.com` 实战案例复盘**：[如何看待 Agent Harness 的能力：记一次 OpenCode 上下文溢出问题的解决过程（Codex vs OpenCode + CrewBee 同题对照）](https://perrinyong.com/notes/agent-harness-context-overflow-case-study/)（[English](https://perrinyong.com/en/notes/agent-harness-context-overflow-case-study/)）。
 
 ## 支持与反馈
 
