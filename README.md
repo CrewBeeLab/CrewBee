@@ -159,6 +159,7 @@ CrewBee's core product focus today is **OpenCode**. In addition, the `main` bran
 - **[CrewBeeLab/Waggle](https://github.com/CrewBeeLab/Waggle)** — Software-first governed AI Agent Harness & Control Plane (`RunPermissionBoundary`, `Tool Proxy`, product confirmations, and audit evidence).
 - **[PerrinYong/jops-for-jenkins](https://github.com/PerrinYong/jops-for-jenkins)** — Agent-first Skill, Plugin, and zero-dependency Go CLI (`jops`) for Jenkins CI/CD engineering ([featured guest post on `jenkins.io/blog`](https://www.jenkins.io/blog/2026/12/23/why-ai-agents-still-need-jenkins/)).
 - **[PilotDeckAgentLabs/PilotDeck](https://github.com/PilotDeckAgentLabs/PilotDeck)** — Lightweight self-hosted `ProjectOps × AgentOps` console (`Flask + Vue 3 + SQLite`) for cross-project agent supervision and token cost tracking.
+- **[PerrinYong/awesome-cli-for-agents](https://github.com/PerrinYong/awesome-cli-for-agents)** - Curated directory of 87 agent-friendly CLI tools, headless micro-engines, and shell output compressors ([searchable web directory](https://perrinyong.github.io/awesome-cli-for-agents/)).
 - **Engineering Case Study on `perrinyong.com`**: [How to Evaluate an Agent Harness: Debugging a Real OpenCode Context-Compaction Failure with Codex and OpenCode + CrewBee](https://perrinyong.com/en/notes/agent-harness-context-overflow-case-study/) ([中文版](https://perrinyong.com/notes/agent-harness-context-overflow-case-study/)).
 
 ## Support & Feedback
